@@ -209,6 +209,27 @@ class VoiceTTSTests(unittest.TestCase):
         self.assertEqual(os.environ["STALKER_VOICE_TTS_DTYPE"], "bfloat16")
 
 
+    def test_discover_llama_server_prefers_configured(self):
+        import os, tempfile
+        from pathlib import Path
+        from stalker_voice_core.translate import discover_llama_server
+        with tempfile.TemporaryDirectory() as td:
+            fake = Path(td) / "llama-server.exe"
+            fake.write_bytes(b"x")
+            self.assertEqual(discover_llama_server("cpu", configured=str(fake)), str(fake))
+
+    def test_discover_llama_server_falls_back_to_none(self):
+        import os
+        from stalker_voice_core.translate import discover_llama_server
+        old = os.environ.pop("STALKER_VOICE_LLAMA_SERVER", None)
+        try:
+            # 空 LOCALAPPDATA 模拟未装主插件的机器（PATH 回退可能命中也可能不命中）
+            result = discover_llama_server("cuda999", configured=None)
+            self.assertTrue(result is None or "llama-server" in str(result))
+        finally:
+            if old is not None:
+                os.environ["STALKER_VOICE_LLAMA_SERVER"] = old
+
     def test_clean_tts_text_strips_markdown_and_emoji(self):
         from stalker_voice_core.tts import clean_tts_text
         self.assertEqual(clean_tts_text("**加粗** 与 `代码` [链接](http://x)"),

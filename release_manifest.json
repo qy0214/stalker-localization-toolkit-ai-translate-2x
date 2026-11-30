@@ -1,15 +1,26 @@
 {
-  "generated_at": "2026-12-01T00:15:21+08:00",
+  "generated_at": "2026-12-01T02:36:42+08:00",
   "workspace": ".",
   "scope": "AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x",
   "git": {
     "branch": "main",
-    "commit": "8f327b7",
+    "commit": "c7b1f5e",
     "dirty": true,
     "dirty_files": [
-      "M CHANGELOG.md",
-      " M README.md",
-      " M compatibility.json"
+      "M compatibility.json",
+      " M core/stalker_voice_core/translate.py",
+      " D dist/zh_voice_plugin_0.3.2.manifest.json",
+      " D dist/zh_voice_plugin_0.3.2.zip",
+      " D dist/zh_voice_plugin_0.3.2.zip.sha256",
+      " M plugins/zh_voice/plugin.py",
+      " M products/zh_voice/manifest.json",
+      " M tests/test_voice_tts.py",
+      " M tools/gen_release_manifest_zh_voice.py",
+      " M versions.json",
+      "?? dist/zh_voice_plugin_0.3.3.manifest.json",
+      "?? dist/zh_voice_plugin_0.3.3.zip",
+      "?? dist/zh_voice_plugin_0.3.3.zip.sha256",
+      "?? o.wav"
     ]
   },
   "versions": {
@@ -326,7 +337,7 @@
     "termbase_meta_total": 21581
   },
   "tracked": {
-    "files": 1735,
-    "bytes": 95298592
+    "files": 1733,
+    "bytes": 94079468
   }
 }

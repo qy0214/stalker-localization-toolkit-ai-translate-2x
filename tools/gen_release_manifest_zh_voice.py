@@ -66,7 +66,7 @@ def build() -> dict[str, Any]:
         ).get("runtime_protocol"),
         "offline_package_note": (
             "离线完整包 zh_voice_offline_full_%s.zip（四组件 CPU/CUDA12/"
-            "CUDA13/Vulkan，约 7.2GB）超 GitHub 单文件上限，走网盘/直接"
+            "CUDA13/Vulkan，约 9.5GB）超 GitHub 单文件上限，走网盘/直接"
             "拷贝分发；SHA-256 见 dist 旁车文件。" % version()),
     }
     manifest_path().write_text(

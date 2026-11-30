@@ -99,21 +99,21 @@
       ]
     },
     "zh_voice": {
-      "version": "0.3.2",
+      "version": "0.3.3",
       "core": "1.0.3",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/zh_voice_plugin_0.3.2.zip",
-          "size": 1231956,
-          "sha256": "aa9d9b782059d82748fdae40f2508ed37b072583213d8979cd523a4374f583c3"
+          "path": "dist/zh_voice_plugin_0.3.3.zip",
+          "size": 1233317,
+          "sha256": "534059aee93f282967a82656eadc6b5ed31040bbfe0319f1e127fbb40f1d9fbf"
         },
         {
           "role": "manifest",
-          "path": "dist/zh_voice_plugin_0.3.2.manifest.json",
+          "path": "dist/zh_voice_plugin_0.3.3.manifest.json",
           "size": 472,
-          "sha256": "6e14f2c3e7695932a64bfac3b23474b6387e1df42c195913fad535d6b15396fe"
+          "sha256": "e49193fa1f11adde013273c0436b4fc133078cb3c2719c5c1e6722bb48097233"
         }
       ]
     }
@@ -128,7 +128,7 @@
       "mcp_online": "0.3.2",
       "skill": "0.3.2",
       "core": "1.0.3",
-      "zh_voice": "0.3.2"
+      "zh_voice": "0.3.3"
     },
     "python": {
       "core": ">=3.11",

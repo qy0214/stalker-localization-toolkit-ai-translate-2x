@@ -218,6 +218,38 @@ def translation_quality_issues(source, candidate, source_lang="auto",
     return issues
 
 
+def discover_llama_server(variant="auto", configured=None):
+    """按序发现 llama-server：显式配置 → 环境变量 → 主汉化插件已装引擎 → PATH。
+
+    返回存在的可执行文件路径（str）；找不到时返回 None。
+    主汉化插件（2.x）安装时把 llama.cpp 落在
+    %LOCALAPPDATA%\\STALKER Localization Toolkit\\ai_translate\\bin\\<variant>/，
+    语音工坊直接复用同一引擎与模型生态，不重复下载。
+    """
+    if configured:
+        cand = Path(configured).expanduser()
+        if cand.is_file():
+            return str(cand)
+    env = os.environ.get("STALKER_VOICE_LLAMA_SERVER", "").strip()
+    if env:
+        cand = Path(env).expanduser()
+        if cand.is_file():
+            return str(cand)
+    variants = [variant] if variant and variant != "auto" else ["cuda13", "cuda", "vulkan", "cpu"]
+    local = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
+    base = local / "STALKER Localization Toolkit" / "ai_translate" / "bin"
+    for v in variants:
+        cand = base / v / "llama-server.exe"
+        if cand.is_file():
+            return str(cand)
+    for v in variants:
+        cand = base / v / "llama-server"
+        if cand.is_file():
+            return str(cand)
+    from shutil import which
+    hit = which("llama-server")
+    return str(hit) if hit else None
+
 def translation_settings(config=None):
     """Merge nested/flat project config with environment defaults (no mutation)."""
     config = dict(config or {})
@@ -250,7 +282,12 @@ def translation_settings(config=None):
     settings.setdefault("custom_url", os.environ.get("STALKER_VOICE_TRANSLATE_URL", ""))
     settings.setdefault("variant", os.environ.get("STALKER_VOICE_TRANSLATE_VARIANT", "auto"))
     settings.setdefault("base_url", os.environ.get("STALKER_VOICE_TRANSLATE_BASE_URL", ""))
-    settings.setdefault("runtime_exe", os.environ.get("STALKER_VOICE_LLAMA_SERVER", "llama-server"))
+    _engine_cfg = (settings.get("runtime_exe") or "").strip()
+    _discovered = discover_llama_server(
+        os.environ.get("STALKER_VOICE_TRANSLATE_VARIANT", "auto"), _engine_cfg or None)
+    settings.setdefault(
+        "runtime_exe",
+        _discovered or os.environ.get("STALKER_VOICE_LLAMA_SERVER", "llama-server"))
     return settings
 
 

@@ -353,6 +353,8 @@ class ZhVoiceTab(object):
         self.translate_ctx_entry = ui.entry(p, "")
         ui.label(p, "并发（0/留空按显存或内存预算建议，可覆盖 1..16）")
         self.translate_parallel_entry = ui.entry(p, "0")
+        ui.label(p, "翻译引擎 llama-server 路径（留空=自动发现主汉化插件已装引擎或 PATH）")
+        self.translate_engine_entry = ui.entry(p, "")
         ui.label(p, "翻译后端")
         self.translate_variant_combo = ui.combo(
             p, ["auto | 自动", "cpu | CPU", "cuda | CUDA",
@@ -821,6 +823,7 @@ class ZhVoiceTab(object):
             "custom_url": (self.ui.get_text(self.translate_url_entry) or "").strip(),
             "custom_model": (self.ui.get_text(self.translate_local_entry) or "").strip(),
             "local_model": (self.ui.get_text(self.translate_local_entry) or "").strip(),
+            "runtime_exe": (self.ui.get_text(self.translate_engine_entry) or "").strip(),
         }
         ctx = (self.ui.get_text(self.translate_ctx_entry) or "").strip()
         parallel = (self.ui.get_text(self.translate_parallel_entry) or "").strip()

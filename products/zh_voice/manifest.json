@@ -1,7 +1,7 @@
 {
   "id": "zh_voice",
   "name": "STALKER 中文语音工坊",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "status": "active",
   "entry": "plugins/zh_voice/plugin.py",
   "web_entry": "core/stalker_voice_core/webui.py",
@@ -9,8 +9,8 @@
   "host_api": 1,
   "core": "1.0.3",
   "asset_source": null,
-  "package": "dist/zh_voice_plugin_0.3.2.zip",
-  "release_manifest": "dist/zh_voice_plugin_0.3.2.manifest.json",
+  "package": "dist/zh_voice_plugin_0.3.3.zip",
+  "release_manifest": "dist/zh_voice_plugin_0.3.3.manifest.json",
   "source_snapshot": "canonical core/stalker_voice_core + core/stalker_translate_core + plugins/zh_voice",
   "capabilities": [
     "轻量在线插件：完整共享 core 与下载器，不内置 runtime、模型或二进制工具链",
