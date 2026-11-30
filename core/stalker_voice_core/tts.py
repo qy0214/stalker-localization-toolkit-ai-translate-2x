@@ -41,6 +41,26 @@ DEFAULT_SILENCE_DBFS = -45.0
 _REFERENCE_TARGET_DURATION = 2.0
 _REFERENCE_DURATION_WEIGHT = 0.1
 _TTS_MARKUP = re.compile(r"%c\[[^\]]*\]")
+# TTS 崩溃模式护栏（2026-11-30 社区实测教训）：
+# ① Markdown 标记会被模型朗读出来（**加粗**/#/`代码`/[链接]()）；
+# ② 表情符号可能触发异常读音；
+# ③ 同字符超长重复是"无限循环合成"的已知触发器，折叠到安全长度；
+# ④ 控制字符/零宽字符剥离。
+_MD_MARKUP = re.compile(
+    r"\[([^\]]*)\]\([^)]*\)"      # [文本](链接) → 文本（组1）
+    r"|(\*\*|__)(.+?)\2"          # **加粗** / __加粗__ → 内容（组3）
+    r"|(\*|_)([^*_\n]+)\4"        # *斜体* / _斜体_ → 内容（组5）
+    r"|~~(.+?)~~"                 # ~~删除线~~ → 内容（组6）
+    r"|`+([^`]*)`+"               # `代码` → 内容（组7）
+    r"|^#{1,6}\s+"                # 行首标题符
+    r"|https?://\S+",             # 裸链接 → 移除
+    re.MULTILINE)
+_EMOJI = re.compile(
+    "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF"
+    "\U00002B00-\U00002BFF\U0000FE00-\U0000FE0F\U0000200D]")
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u2028\u2029]")
+_REPEAT_RUN = re.compile(r"(.)\1{5,}")
+_MAX_TTS_CHARS = 300
 
 # 从临时验证脚本提炼的对话文件名映射；只包含角色知识，不包含游戏路径。
 DIALOGUE_ROLE_MAP = {
@@ -141,10 +161,25 @@ def load_tts_manifest(path):
 
 
 def clean_tts_text(value):
-    """移除游戏标记并折叠空白，供角色+文本去重与模型输入共用。"""
+    """移除游戏标记/Markdown/表情/控制字符并折叠空白，供角色+文本去重与模型输入共用。
+
+    TTS 崩溃模式护栏：Markdown 会被朗读、同字符超长重复触发无限循环合成。
+    超长文本（>%d 字符）不在此截断——由调用方以 needs_review 标记人工复核。
+    """ % _MAX_TTS_CHARS
     text = _TTS_MARKUP.sub("", str(value or ""))
+    text = _MD_MARKUP.sub(r"\1\3\5\6\7", text)
+    text = _EMOJI.sub("", text)
+    text = _CONTROL.sub("", text)
+    text = _REPEAT_RUN.sub(r"\1\1\1", text)
     text = text.replace("\\n", " ").replace("\n", " ")
     return " ".join(text.split())
+
+
+def tts_text_needs_review(text):
+    """原始文本超长（>%d 字符）即标记人工复核——判断基于清洗前的输入：
+    自回归 TTS 长文本有跳字/幻觉风险；超长重复即使被折叠安全化，也说明
+    源数据异常，应人工确认而非静默合成。""" % _MAX_TTS_CHARS
+    return len(str(text or "")) > _MAX_TTS_CHARS
 
 
 def _normalise_role(value):
@@ -755,12 +790,44 @@ def _invoke_batch(provider, items, *, language, x_vector_only_mode, cancel=None)
     return [item["output_path"] for item in items]
 
 
+def _is_oom(exc: BaseException) -> bool:
+    text = "%s %s" % (type(exc).__name__, exc)
+    return "out of memory" in text.lower() or "OOM" in type(exc).__name__
+
+
+def _release_vram():
+    """尽力释放 CUDA 缓存；无 torch/无 CUDA 时静默跳过。"""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+
 def _synthesize_one(provider, item, *, language, x_vector_only_mode):
-    provider.synthesize(
-        item["text"], item["ref_audio"], item["output_path"],
-        ref_text=item.get("ref_text"), language=language,
-        x_vector_only_mode=x_vector_only_mode,
-    )
+    """单条合成，带 OOM 降级重试：显存溢出时清缓存重试一次，
+    仍失败则抛出（由批次失败隔离接住，不阻断整体任务）。"""
+    try:
+        provider.synthesize(
+            item["text"], item["ref_audio"], item["output_path"],
+            ref_text=item.get("ref_text"), language=language,
+            x_vector_only_mode=x_vector_only_mode,
+        )
+    except Exception as exc:
+        if not _is_oom(exc):
+            raise
+        _release_vram()
+        try:
+            provider.synthesize(
+                item["text"], item["ref_audio"], item["output_path"],
+                ref_text=item.get("ref_text"), language=language,
+                x_vector_only_mode=x_vector_only_mode,
+            )
+        except Exception:
+            raise RuntimeError(
+                "OOM 降级重试仍失败（sid=%s）：%s"
+                % (item.get("sid") or item.get("output_path"), exc)) from exc
 
 
 def _remove_output(path):

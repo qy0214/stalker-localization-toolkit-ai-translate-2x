@@ -208,6 +208,59 @@ class VoiceTTSTests(unittest.TestCase):
         self.assertEqual(os.environ["STALKER_VOICE_TTS_DEVICE"], "cuda:0")
         self.assertEqual(os.environ["STALKER_VOICE_TTS_DTYPE"], "bfloat16")
 
+
+    def test_clean_tts_text_strips_markdown_and_emoji(self):
+        from stalker_voice_core.tts import clean_tts_text
+        self.assertEqual(clean_tts_text("**加粗** 与 `代码` [链接](http://x)"),
+                         "加粗 与 代码 链接")
+        self.assertEqual(clean_tts_text("# 标题\n~~删除~~*斜体*"),
+                         "标题 删除斜体")
+        self.assertEqual(clean_tts_text("你好😀🙂世界"), "你好世界")
+        self.assertEqual(clean_tts_text("嗯\u200b\x07啊"), "嗯啊")
+
+    def test_clean_tts_text_folds_repeat_runs(self):
+        from stalker_voice_core.tts import clean_tts_text
+        # 同字符超长重复是"无限循环合成"的已知触发器，折叠到 3
+        folded = clean_tts_text("啊" * 20)
+        self.assertEqual(folded, "啊啊啊")
+
+    def test_tts_text_needs_review_threshold(self):
+        from stalker_voice_core.tts import tts_text_needs_review
+        self.assertFalse(tts_text_needs_review("短句"))
+        self.assertTrue(tts_text_needs_review("长" * 400))
+
+    def test_synthesize_one_oom_retries_once(self):
+        from stalker_voice_core import tts as tts_mod
+        calls = {"n": 0}
+
+        class Provider:
+            def synthesize(self, text, ref, out, **kw):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    raise RuntimeError("CUDA out of memory. Tried to allocate")
+                Path(out).write_bytes(b"wav")
+
+        item = {"text": "测试", "ref_audio": "r", "output_path": "o.wav",
+                "sid": "S1"}
+        tts_mod._synthesize_one(Provider(), item, language="Chinese",
+                                x_vector_only_mode=False)
+        self.assertEqual(calls["n"], 2)
+
+    def test_synthesize_one_non_oom_raises_immediately(self):
+        from stalker_voice_core import tts as tts_mod
+        calls = {"n": 0}
+
+        class Provider:
+            def synthesize(self, text, ref, out, **kw):
+                calls["n"] += 1
+                raise ValueError("bad ref audio")
+
+        item = {"text": "测试", "ref_audio": "r", "output_path": "o.wav"}
+        with self.assertRaises(ValueError):
+            tts_mod._synthesize_one(Provider(), item, language="Chinese",
+                                    x_vector_only_mode=False)
+        self.assertEqual(calls["n"], 1)
+
     def test_unconfigured_qwen_model_fails_explicitly(self):
         import os
         old = os.environ.pop("STALKER_VOICE_TTS_MODEL", None)
