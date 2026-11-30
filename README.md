@@ -21,7 +21,7 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 
 ## 中文语音工坊
 
-- 第六成员已接入 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.1，状态 **pending**；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。代码与双产物已全部交付（158 项测试 + 冷启动环境验证 + 全量深审六项手段通过），可分享使用；发布列车统一构建接入与真机听感/第二 MOD 验收留待后续版本迭代。
+- 第六成员 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.1，状态 **active**（已接入统一发布列车 suite-v2026.11.28，GitHub Release 已发布）；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。
 - 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。
 - 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。
 - 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、**增量预览**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。
@@ -33,20 +33,23 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 
 ## 统一发布列车
 
-当前列车：`2026.11.27`，tag：`suite-v2026.11.27`，已发布。总清单与资产哈希见
+当前列车：`2026.11.28`，tag：`suite-v2026.11.28`，已发布 GitHub Release（六产品 12 资产）。总清单与资产哈希见
 [`release_train.json`](release_train.json) 和 [`RELEASE_TRAIN.md`](RELEASE_TRAIN.md)。
 
 ```powershell
-python tools/release.py --build   # 构建五个 active 产品并生成总清单（语音工坊 pending 暂不进列车）
+python tools/release.py --build   # 构建六个 active 产品并生成总清单
 python tools/release.py --check   # 校验版本、兼容矩阵与资产哈希
 python tools/release.py --tag --dry-run   # 查看本地 tag 命令
 python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 ```
 
-脚本不会自动推送或创建 GitHub Release。旧 1.9.x 与 MCP 仓库（`stalker-localization-toolkit-ai-translate`、
+脚本不会自动推送或创建 GitHub Release（本次 suite-v2026.11.28 的 Release 由
+`gh release create` 发布）。旧 1.9.x 与 MCP 仓库（`stalker-localization-toolkit-ai-translate`、
 `stalker-translate-mcp`）**已归档**并在各自 README 顶部引导至本单仓库；首个发布列车
 [`suite-v2026.11.25`](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)
-已包含五个分享包、SHA-256 与发布说明。
+当时包含五个分享包，当前
+[`suite-v2026.11.28`](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)
+已扩展为六合一（含中文语音工坊 0.3.1）。
 
 ## 2.x 插件迭代
 
@@ -360,24 +363,26 @@ gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title "
 | `plugins/zh_voice/` / `core/stalker_voice_core/` | 中文语音工坊单一源码：宿主壳与独立 worker 内核 |
 | `skills/stalker-translate/` | 通用技能入口与 manifest |
 | `versions.json` / `compatibility.json` | 产品版本与兼容矩阵 |
-| `dist/stalker-translate-skill-0.3.1.zip` | 通用在线翻译技能包（含跨平台脚本与内置运行时） |
-| `dist/stalker-translate-skill-0.3.1.manifest.json` | 技能说明/包装脚本/运行时/资产哈希清单 |
+| `dist/stalker-translate-skill-0.3.2.zip` | 通用在线翻译技能包（含跨平台脚本与内置运行时） |
+| `dist/stalker-translate-skill-0.3.2.manifest.json` | 技能说明/包装脚本/运行时/资产哈希清单 |
 | `dist/stalker-translate-online-MCP-0.3.2.zip` | 通用在线 MCP/CLI 独立包（OpenAI 兼容、stdio、共享全链） |
-| `dist/stalker-translate-online-MCP-0.3.1.manifest.json` | 在线 MCP/CLI server/core/资产哈希清单 |
+| `dist/stalker-translate-online-MCP-0.3.2.manifest.json` | 在线 MCP/CLI server/core/资产哈希清单 |
 | `dist/stalker-translate-MCP-1.1.13.zip` | Hermes MCP 独立分享包（含便携 Python、core、资产、技能） |
-| `dist/stalker-translate-MCP-1.1.12.manifest.json` | Hermes MCP server/core/资产哈希清单（无过渡管线） |
+| `dist/stalker-translate-MCP-1.1.13.manifest.json` | Hermes MCP server/core/资产哈希清单（无过渡管线） |
 | `dist/ai_translate_plugin_v1.9.28.zip` | 1.9.x 兼容插件独立分享包 |
-| `dist/ai_translate_plugin_v1.9.27.manifest.json` | 1.9.x 入口/core/资产/包哈希清单 |
+| `dist/ai_translate_plugin_v1.9.28.manifest.json` | 1.9.x 入口/core/资产/包哈希清单 |
 | `dist/ai_translate_plugin_v2.0.31.zip` | 可直接分发的 2.x 插件包 |
-| `dist/ai_translate_plugin_v2.0.30_install.zip` | 平台安装包（顶层 `ai_translate/`） |
+| `dist/ai_translate_plugin_v2.0.31_install.zip` | 平台安装包（顶层 `ai_translate/`） |
+| `dist/zh_voice_plugin_0.3.1.zip` / `.manifest.json` | 中文语音工坊在线插件包与发布清单 |
+| `dist/zh_voice_offline_full_0.3.1.zip` | 语音工坊完全离线包（四组件，外部分发，不入库） |
 | `RELEASE_MANIFEST.md` / `release_manifest.json` | 发布清单（版本、哈希、一致性核对） |
 | `CHANGELOG.md` | 各版本完整修复明细与证据 |
 | `corpus/` | 收割用双语语料与退役软层留档（不随发布包分发） |
 | `audit-reports/` | 审计报告与测试原始输出（可复跑核对） |
 | `tests/` | 契约 / 功能回归 / 各版本专项 / 分享包一致性测试，`fake_host.py` 为严格宿主假件 |
-| `tools/build.py` | 统一构建入口；五个 active 产品分别生成独立分享包 |
+| `tools/build.py` | 统一构建入口；六个 active 产品分别生成独立分享包 |
 | `tools/release.py` | 统一发布列车：构建、总清单、哈希校验、本地 tag |
-| `release_train.json` / `RELEASE_TRAIN.md` | 五产品版本、资产 SHA-256、兼容矩阵与旧仓库切换说明 |
+| `release_train.json` / `RELEASE_TRAIN.md` | 六产品版本、资产 SHA-256、兼容矩阵与旧仓库切换说明 |
 | `tools/check.py` | 结构、版本、入口、core/资产镜像哈希门禁 |
 | `tools/test_all.py` | 共享 core + 当前 active 产品回归 |
 | `tools/sync_core.py` / `tools/sync_assets.py` | 把根 core/assets 同步到产品 vendored 镜像 |
@@ -393,24 +398,24 @@ gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title "
 
 ## 版本与校验
 
-- 2.x 插件版本：`ai_translate 2.0.30`　宿主插件 API：`1`
-- 2.x 入口 SHA-256：`05a82aea4d21024382485fa2266da31143ceead8250a02f721c17c52ce133d2b`
-- 2.x 发布 zip SHA-256：`c0d3a2d44ab70696d3c2b48ce7f182796ba92ec6b105396c6994e4b1b4301090`
-- 2.x 平台安装包 SHA-256：`79faa6a89e326db96f4c199a9c18394571338d45f691d4bcaf6dc4c91a3b8a8a`
-- 1.9.x 插件版本：`ai_translate 1.9.27`
-- 1.9.x 入口 SHA-256：`1437bcf3a6e09a135c52b10b7da48c0102e5ada76116459387ec5240db89205c`
-- 1.9.x 发布 zip SHA-256：`016d020306816e125e28f4a55848a563d2fae7cabba06f5661405d1ad876af87`
-- Hermes MCP 版本：`1.1.12`
+- 2.x 插件版本：`ai_translate 2.0.31`　宿主插件 API：`1`
+- 2.x 入口 SHA-256：`7b5d8a1756d29ae2544c7945b28275e76e4febf80491497e22b7dcc45c427962`
+- 2.x 发布 zip SHA-256：`8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82`
+- 2.x 平台安装包 SHA-256：`dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413`
+- 1.9.x 插件版本：`ai_translate 1.9.28`
+- 1.9.x 入口 SHA-256：`df69e8ed19a04afaacf0833221dd12d9095f0a17cab2dd31c718a1f968657b75`
+- 1.9.x 发布 zip SHA-256：`a21f427c22b00b9aeb1fe3296a23f229c6a0091689a33b583aa1df4e72ca6035`
+- Hermes MCP 版本：`1.1.13`
 - Hermes MCP server SHA-256：`e2219adeb7b7215e3a275d4c8ff06c9cd71e9399df6fa604beae89f140331dc4`
-- Hermes MCP 发布 zip SHA-256：`1130ed45e5b9835985cf09a6fcffb86019d97514bce7d5688de442e1871dd43d`
-- 通用在线 MCP 版本：`0.3.1`
+- Hermes MCP 发布 zip SHA-256：`dc0e20b11aefe1cd3ac467b3ac59da71f6464b278f9e11126d2b1e62bc16527b`
+- 通用在线 MCP 版本：`0.3.2`
 - 在线 MCP server SHA-256：`7231f74c7ce8db8ba2716f2b47d4de4e2507f3c5f0f29e7227c367c8d2ee3756`
 - 在线 CLI SHA-256：`b5d47a4b8f872a3faee2c65f7636ed4e6e92736bb61806e24f586e7768687f66`
-- 在线 MCP/CLI 发布 zip SHA-256：`374c8b587379a409dda4c96613c49daed1cb254e81877bb446998bfbdbf77ff1`
-- 在线翻译技能版本：`0.3.1`
-- 中文语音工坊版本：`0.3.1`，**pending**（双产物已交付），不进入当前发布列车
-- 在线语音插件包 SHA-256：`201f260c7637d5e3922d0d0aae7461302cebeb6e939d55ce906f68c63b278185`
-- 完全离线语音包 SHA-256：`5b3b919f42d590d5e21511a044b54c98aa9fc0c4bb03f43581e3a5ecfb99f5c1`
+- 在线 MCP/CLI 发布 zip SHA-256：`11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8`
+- 在线翻译技能版本：`0.3.2`
+- 中文语音工坊版本：`0.3.1`，**active**（已接入发布列车）
+- 在线语音插件包 SHA-256：`4dfccfa1bf6f2459dd41c2e61a7c54ba2b47387f501a936328252aee0a9b15dd`
+- 完全离线语音包 SHA-256：`04cbab0f53ba1061f5d7957cbbf90d8d61be046909e35202953bb889dc1dc839`
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
@@ -425,7 +430,8 @@ Get-FileHash 'dist\ai_translate_plugin_v2.0.31.zip' -Algorithm SHA256
 Get-FileHash 'dist\ai_translate_plugin_v1.9.28.zip' -Algorithm SHA256
 Get-FileHash 'dist\stalker-translate-MCP-1.1.13.zip' -Algorithm SHA256
 Get-FileHash 'dist\stalker-translate-online-MCP-0.3.2.zip' -Algorithm SHA256
-Get-FileHash 'dist\stalker-translate-skill-0.3.1.zip' -Algorithm SHA256
+Get-FileHash 'dist\stalker-translate-skill-0.3.2.zip' -Algorithm SHA256
+Get-FileHash 'dist\zh_voice_plugin_0.3.1.zip' -Algorithm SHA256
 ```
 
 完整核对结果见 [`RELEASE_MANIFEST.md`](RELEASE_MANIFEST.md)。

@@ -1,13 +1,14 @@
 {
-  "generated_at": "2026-11-30T23:30:53+08:00",
+  "generated_at": "2026-11-30T23:41:17+08:00",
   "workspace": ".",
   "scope": "AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x",
   "git": {
     "branch": "main",
-    "commit": "f257452",
+    "commit": "59546aa",
     "dirty": true,
     "dirty_files": [
-      "D o.wav"
+      "M README.md",
+      " M tools/release.py"
     ]
   },
   "versions": {
@@ -325,6 +326,6 @@
   },
   "tracked": {
     "files": 1736,
-    "bytes": 95293001
+    "bytes": 95293593
   }
 }

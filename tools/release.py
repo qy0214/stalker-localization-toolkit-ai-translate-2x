@@ -141,7 +141,7 @@ def render_md(data: dict[str, Any]) -> str:
         lines.append("- %s：%s（%s）" % (
             name, info["url"], info["state"]))
     lines += [
-        "", "归档前确认：主仓库 tag、五个分享包、SHA-256 与注册表条目均已发布。", "",
+        "", "归档前确认：主仓库 tag、六个分享包、SHA-256 与注册表条目均已发布。", "",
     ]
     return "\n".join(lines)
 
