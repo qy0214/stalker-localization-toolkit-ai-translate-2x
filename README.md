@@ -1,7 +1,7 @@
 # STALKER AI Translate Suite
 
-单一仓库维护共享翻译核心、术语库和五个 active 产品：2.x 离线插件、1.9.x 兼容插件、
-Hermes MCP、通用在线 MCP/CLI、通用翻译技能；另已接入一个 pending 成员：中文语音工坊。
+单一仓库维护共享翻译核心、术语库和六个产品：2.x 离线插件、1.9.x 兼容插件、
+Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 核心与资产只保留一份源，发布时生成独立分享包。
 
 仓库：<https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x>
@@ -15,22 +15,21 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能；另已接入一个 pend
 | Hermes MCP | 1.1.13 | active（共享 core，完整离线作业） |
 | 通用在线 MCP / CLI | 0.3.2 | active（OpenAI 兼容、stdio、共享全链） |
 | 通用翻译技能 | 0.3.2 | active（知识技能+三薄命令，与 2.x 共享全链） |
-| 中文语音工坊 | 0.3.0 | **pending**（真实 GPU/ASR/OGG/离线包通过，待真机听感与多档显卡） |
+| 中文语音工坊 | 0.3.1 | pending（双产物已交付可分享：代码完成、158 项测试+两轮独立审计通过；发布列车构建接入待下次版本迭代） |
 
 未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。
 
 ## 中文语音工坊（pending）
 
-- 第六成员已接入 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.0，状态 **pending**；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`，当前发布列车仍只包含五个 active 产品。
-- 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，内置 Python/torch/CUDA、Qwen/Whisper 模型、ffmpeg、xrkit 与 JSGME，解压即用。
-- 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树。
-- 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标。
-- 插件按 B250 宿主约定复用 `api.host.http_*` 小请求门面、`ui.post` 与零参页面 builder；GB 模型断点下载、测速、取消和 torch/CUDA 隔离保留在 worker 内自实现，宿主相对路径可发现内置 ffmpeg。
-- 环境扫描、pip 6 源、CUDA PyTorch 2 源、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退，权重校验大小与 SHA-256，元数据站点不可用时可回退到内置官方清单。依赖安装固定 `av<19`，避免 PyAV 19 与 faster-whisper 1.2.1 的接口冲突。
-- **Python 版本边界**：产品按 Python 3.11/3.12 设计。若宿主使用 **Python 3.13**，标准库 `audioop` 已被移除，必须额外安装 `audioop-lts`；语音链路（TTS/组包/E2E）另需 `numpy`、`soundfile`、`scipy`（时间拉伸 `_time_stretch` 依赖 scipy）。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
-- 在线插件会真实检测系统/架构、Python、GPU/显存、磁盘、ffmpeg、依赖与模型，并汇总所有下载源可用性；缺少条件时逐项列出缺项、CPU/显存风险，无法在线运行或下载时明确引导 Windows x64 完全离线包，不以本机网络结果剔除其他用户可用源。
-- 真实 Qwen3-TTS/Whisper 权重已下载；RTX 3060 6GB 上 CUDA 2.11.0 克隆合成通过（24kHz 单声道，峰值显存约 2.38GB），Whisper ASR 与真实 OGG Vorbis 44100Hz 组包均通过。M4 离线包已在非默认目录解压并用包内 Python/torch/模型完成真实 GPU 合成；真实游戏单 NPC 已 staged，待 JSGME 启用与听感验收。
-- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.0.zip`](dist/zh_voice_plugin_0.3.0.zip)（约 1.1MB，不含 runtime/模型）；完全离线包 [`dist/zh_voice_offline_0.3.0.zip`](dist/zh_voice_offline_0.3.0.zip)（约 5.4GB，内置全部运行库、模型与工具链）。
+- 第六成员已接入 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.1，状态 **pending**；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。代码与双产物已全部交付（158 项测试 + 冷启动环境验证 + 全量深审六项手段通过），可分享使用；发布列车统一构建接入与真机听感/第二 MOD 验收留待后续版本迭代。
+- 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。
+- 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。
+- 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、**增量预览**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。
+- **TTS 模型可插拔**：UI 可切换 qwen3_tts/command 适配器，本机基线 0.6B 仅是低门槛默认，硬件更好的用户可指向更大权重或接任意本地 TTS 引擎；设备/精度均可指定。
+- 环境扫描、pip 多源、CUDA PyTorch 三档（cu126/cu128/cu130，阿里云镜像优先）、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退；安装失败带 pip 输出摘要可定位根因（如 Python 3.14 无 torch wheel 的显式警告）。依赖安装固定 `av<19`。
+- **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
+- NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
+- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.1.zip`](dist/zh_voice_plugin_0.3.1.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 [`dist/zh_voice_offline_full_0.3.1.zip`](dist/zh_voice_offline_full_0.3.1.zip)（约 7.2GB，SHA256 `04cbab0f…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
 
 ## 统一发布列车
 
@@ -38,7 +37,7 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能；另已接入一个 pend
 [`release_train.json`](release_train.json) 和 [`RELEASE_TRAIN.md`](RELEASE_TRAIN.md)。
 
 ```powershell
-python tools/release.py --build   # 构建五个产品并生成总清单
+python tools/release.py --build   # 构建五个 active 产品并生成总清单（语音工坊 pending 暂不进列车）
 python tools/release.py --check   # 校验版本、兼容矩阵与资产哈希
 python tools/release.py --tag --dry-run   # 查看本地 tag 命令
 python tools/release.py --tag     # 仅工作区干净时创建本地 tag
@@ -349,8 +348,8 @@ gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title "
 | `assets/` | 唯一资产源：术语库、内置 glossary、X-Ray 解析器、来源声明 |
 | `plugins/ai_translate/plugin.py` | 2.x 宿主适配器；`stalker_translate_core/` 为构建时 vendored 镜像 |
 | `plugins/ai_translate/assets/` | 2.x 发布兼容镜像，由根 `assets/` 自动同步 |
-| `products/` | 1.9.x、Hermes MCP、通用在线 MCP 的产品入口与 manifest；`zh_voice/` 为 pending 语音成员清单 |
-| `plugins/zh_voice/` / `core/stalker_voice_core/` | 中文语音工坊单一源码：宿主壳与独立 worker 内核（pending） |
+| `products/` | 1.9.x、Hermes MCP、通用在线 MCP、zh_voice 的产品入口与 manifest |
+| `plugins/zh_voice/` / `core/stalker_voice_core/` | 中文语音工坊单一源码：宿主壳与独立 worker 内核 |
 | `skills/stalker-translate/` | 通用技能入口与 manifest |
 | `versions.json` / `compatibility.json` | 产品版本与兼容矩阵 |
 | `dist/stalker-translate-skill-0.3.1.zip` | 通用在线翻译技能包（含跨平台脚本与内置运行时） |
@@ -401,7 +400,7 @@ gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title "
 - 在线 CLI SHA-256：`b5d47a4b8f872a3faee2c65f7636ed4e6e92736bb61806e24f586e7768687f66`
 - 在线 MCP/CLI 发布 zip SHA-256：`374c8b587379a409dda4c96613c49daed1cb254e81877bb446998bfbdbf77ff1`
 - 在线翻译技能版本：`0.3.1`
-- 中文语音工坊版本：`0.3.0`，**pending**，不进入当前发布列车
+- 中文语音工坊版本：`0.3.1`，**pending**（双产物已交付），不进入当前发布列车
 - 在线语音插件包 SHA-256：`201f260c7637d5e3922d0d0aae7461302cebeb6e939d55ce906f68c63b278185`
 - 完全离线语音包 SHA-256：`5b3b919f42d590d5e21511a044b54c98aa9fc0c4bb03f43581e3a5ecfb99f5c1`
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
@@ -429,8 +428,8 @@ Get-FileHash 'dist\stalker-translate-skill-0.3.1.zip' -Algorithm SHA256
 python tests/test_core_contracts.py       # 共享 core 契约
 python tests/test_monorepo_layout.py      # 结构、版本、镜像哈希
 python tests/test_zh_voice_shell.py        # 语音 worker/插件全链路
-python tools/build_voice_plugin.py --output dist/zh_voice_plugin_0.3.0.zip  # 在线插件代码包
-python tools/build_voice_offline.py --python-runtime <Python根> --worker-env <语音venv> --models <模型根> --bin <bin目录> --xrkit <xrkit目录> --output dist/zh_voice_offline_0.3.0.zip
+python tools/build_voice_plugin.py --output dist/zh_voice_plugin_0.3.1.zip  # 在线插件代码包
+python tools/build_voice_offline.py --python-runtime <Python根> --worker-env <语音venv> --models <模型根> --bin <bin目录> --xrkit <xrkit目录> --output dist/zh_voice_offline_full_0.3.1.zip
 python tools/check.py                     # Monorepo 总门禁
 python tools/test_all.py                  # core + 当前 active 产品回归
 python tests/test_1_9x_core_adapter.py    # 1.9.x 适配器与独立包
