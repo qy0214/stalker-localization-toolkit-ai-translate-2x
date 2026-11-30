@@ -15,13 +15,13 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 | Hermes MCP | 1.1.13 | active（共享 core，完整离线作业） |
 | 通用在线 MCP / CLI | 0.3.2 | active（OpenAI 兼容、stdio、共享全链） |
 | 通用翻译技能 | 0.3.2 | active（知识技能+三薄命令，与 2.x 共享全链） |
-| 中文语音工坊 | 0.3.1 | active（双产物交付：增量预览/引擎规则/TTS 可插拔；离线包四组件走外部分发） |
+| 中文语音工坊 | 0.3.2 | active（增量预览/引擎规则/TTS 可插拔/TTS 崩溃护栏；离线包四组件走外部分发） |
 
 未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。
 
 ## 中文语音工坊
 
-- 第六成员 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.1，状态 **active**（已接入统一发布列车 suite-v2026.11.28，GitHub Release 已发布）；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。
+- 第六成员 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.2，状态 **active**（已接入统一发布列车 suite-v2026.11.28，GitHub Release 已发布）；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。
 - 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。
 - 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。
 - 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、**增量预览**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。
@@ -29,7 +29,7 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 - 环境扫描、pip 多源、CUDA PyTorch 三档（cu126/cu128/cu130，阿里云镜像优先）、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退；安装失败带 pip 输出摘要可定位根因（如 Python 3.14 无 torch wheel 的显式警告）。依赖安装固定 `av<19`。
 - **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
 - NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
-- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.1.zip`](dist/zh_voice_plugin_0.3.1.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 [`dist/zh_voice_offline_full_0.3.1.zip`](dist/zh_voice_offline_full_0.3.1.zip)（约 7.2GB，SHA256 `04cbab0f…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
+- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA256 `04cbab0f…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
 
 ## 统一发布列车
 
@@ -57,8 +57,8 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **2.0.31**（2026.11.28 本地列车） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、五产品同步重建。 |
-| **2.0.30**（2026.11.27 本地列车） | Hy-MT3 Q4_K_M/Q8_0 双正式档，MT2-1.8B 保持默认基线；8192 上下文与官方采样，Q4/Q8 真实 CUDA 冒烟通过。扫描按真实可译文件/条目/字符估算总体及每路 ETA，多路显示次线性吞吐和显存；同源 A/B Q4 约 1.94×、Q8 约 1.67× MT2。新增 Termbase v3 治理/TBX/TMX、数字型号保真、统一筛选追踪、round-trip/provenance、360 条 LQA 金标与 SARIF/JUnit；词库由 24455 精简到 21581。 |
+| **2.0.31**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、五产品同步重建。 |
+| **2.0.30**（2026.11.27 列车） | Hy-MT3 Q4_K_M/Q8_0 双正式档，MT2-1.8B 保持默认基线；8192 上下文与官方采样，Q4/Q8 真实 CUDA 冒烟通过。扫描按真实可译文件/条目/字符估算总体及每路 ETA，多路显示次线性吞吐和显存；同源 A/B Q4 约 1.94×、Q8 约 1.67× MT2。新增 Termbase v3 治理/TBX/TMX、数字型号保真、统一筛选追踪、round-trip/provenance、360 条 LQA 金标与 SARIF/JUnit；词库由 24455 精简到 21581。 |
 | **2.0.29**（2026.11.25 列车） | 五合一单仓库归库并首次 GitHub Release（suite-v2026.11.25）：两轮深度审计全修复（未定义名/调用点/只读化/畸形 XML 告警/锁退避/CI 加固/XML 非法字符，见 MONOREPO_DEEP_AUDIT_20261125.md）；wzyddg 解析器来源注释补全；`strip_output_wrappers` 输出外壳剥离（代码栅栏/"译文："前缀/引号包裹）接入单条+批量出口——小模型提示词不可依赖时由代码硬闸门兜底；术语库健康门 10 项回归纳入 CI；测试 34/34 全绿、ruff F821=0、bandit High=0。 |
 | **2.0.28** | 小模型交付可靠性修复：纯符号/零变化文本不再生成文件或记账，旧账本按 pipeline + SHA-256 强制迁移；取消/异常/写盘失败均撤销完成记录，生成 ID 定义表按文件事务落盘并补齐中断恢复；终检升级为结构化硬门禁（悬空 ID、占位符损坏、漏译、硬术语次数、语义方向冲突），失败不再显示「全部完成」；补齐严格 token 序列、提示词串入、多语言字段保真和原子替换并发保护。新增 60 项真实解析器/假模型边界回归，21 个测试文件全绿，发布一致性 25/25 |
 | 2.0.27 | 术语库交叉一致性审计（新方法，弃用旧脚本）：同源跨类冲突 15 组全部统一（Loners→独行者、Wolf→狼、Cap→帽子、Mama's Beads→妈妈的念珠、Generator→发电机 等）、中文半角标点 1087 条规范化、俄英同源（Мамины бусы 系列）对齐；交叉审计 S1/S4a 归零，两仓四副本同步，测试 20/20 全绿 |
@@ -79,7 +79,8 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **1.9.27**（2026.11.27 本地列车） | 同步 core 1.0.2：完整 round-trip/provenance、Termbase v3、数字型号保真、统一筛选与 21581 条精简词库；旧构造签名和数据根兼容保持不变。 |
+| **1.9.28**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)） | 同步 core 1.0.3 双轮 12 项缺陷修复：基础设施故障（引擎未运行/断线）整批作废不落盘、取消只在文件边界生效、cfgxml 恢复源 XML 注释、InfrastructureError 连锁缺口（会话词表/启动自检/GUI 兜底）与 failed_strings 并发加锁；旧构造签名与数据根兼容保持不变。 |
+| **1.9.27**（2026.11.27 列车） | 同步 core 1.0.2：完整 round-trip/provenance、Termbase v3、数字型号保真、统一筛选与 21581 条精简词库；旧构造签名和数据根兼容保持不变。 |
 | **1.9.26**（2026.11.25 列车） | 纳入五合一单仓库（products/plugin_1_9x），切换共享 `OfflineTranslationJob` 完整作业，保留旧构造签名与数据根闸门；同步 core 1.0.1 全部修复和 `strip_output_wrappers` 出口外壳剥离。旧独立仓库已归档并引导至本库（[Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)）。 |
 | **1.9.25** | 小模型交付可靠性：零变化不落盘、旧账本强制迁移、取消/异常/写盘失败不记完成、生成 ID 事务、终检硬门禁与 54 项交付回归。 |
 | 1.9.24 | 同步 2.0.27 术语交叉审计：15 组同源冲突统一、1087 条中文标点规范化。 |
@@ -94,7 +95,8 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **1.1.12**（2026.11.27 本地列车） | 同步 core 1.0.2 的回写校验、溯源、术语策略与筛选追踪；修复带颜色码玩家文本被误判为标识符，管线账本断言升级为 runtime fingerprint。 |
+| **1.1.13**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)） | 同步 core 1.0.3 双轮 12 项缺陷修复（InfrastructureError 全链捕获、取消文件边界、cfgxml 注释恢复、源继承 XML 误报、provenance 真实模型名、needs_review 点名、并发加锁）。 |
+| **1.1.12**（2026.11.27 列车） | 同步 core 1.0.2 的回写校验、溯源、术语策略与筛选追踪；修复带颜色码玩家文本被误判为标识符，管线账本断言升级为 runtime fingerprint。 |
 | **1.1.11**（2026.11.25 列车） | 纳入五合一单仓库并删除过渡内核，完整作业改由共享 core 提供。`translate_mod` 异步化，新增 `translation_plan/job_status/job_cancel`、MCP 取消通知、本地令牌控制端点与进度页暂停/继续/停止；无 elicitation 时安全回退 1.8B 单路。进度改用全局分母且运行中封顶 99%，只显示验收译文；排除嵌套旧输出，新增相邻条目污染、人物名一致性、英文碎片终检；端点 429/5xx/断连指数退避，UTF-8 日志，`allowed_roots` 文件边界。旧独立仓库已归档并引导至本库（[Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)）。 |
 | **1.1.10** | 修复中断悬空 ID、零变化输出、占位符损坏、漏译和完成状态误报；增加语义方向、硬术语终检、问题文件重译与旧账本迁移。 |
 | 1.1.9 | 修复进度页回归，统一 MCP 主线，清理旧 CLI 支线。 |
@@ -110,7 +112,8 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.1**（2026.11.27 本地列车） | 同步 core 1.0.2；项目回写接受 vendor 归一化的裸 `&` 源文，同时保留属性/注释/BOM/换行结构校验与条目溯源。 |
+| **0.3.2**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)） | 同步 core 1.0.3 双轮 12 项缺陷修复与发布列车接入。 |
+| **0.3.1**（2026.11.27 列车） | 同步 core 1.0.2；项目回写接受 vendor 归一化的裸 `&` 源文，同时保留属性/注释/BOM/换行结构校验与条目溯源。 |
 | **0.3.0** | 协议重铸：账本三命令整体退役（pending_entries/apply_batch 移除），换为知识技能薄工具 `plan_translation`/`extract_batch`/`merge_answers`——批次落紧凑 TSV（sid 短哈希，六十四位键零泄露），stdout 只回摘要；plan 内嵌规模熔断（unique>3000 建议引擎、>20000 判定 engine_required）。| 
 | **0.2.2** | 批次协议两处关键修正：**同源多键折叠**（同一句在不同场景提示键只须作答一次，答任意键全键生效）与 **stale 清理**（本轮未再问起的旧 pending 键自动出清单，杜绝“循环至零”空转）。0.2.0 接入共享 core 全链（与 2.x 同源判定链/词库直取/运行期掩码/闸门回写/断点账本）、`pending_entries`/`apply_batch` 协议、core 提示词统一与 MCP stdout 隔离。 |
 | **0.1.1**（2026.11.25 列车） | 纳入五合一单仓库，同步 core 1.0.1 全部修复与统一发布列车（tag suite-v2026.11.25）。 |
@@ -120,18 +123,39 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.1**（2026.11.27 本地列车） | 核心定译表随精简词库重新生成；共享 core 升级到 1.0.2，保留 plan/extract/merge 薄命令与规模熔断。 |
+| **0.3.2**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28)） | 核心定译表随 core 1.0.3 重新生成；同步双轮 12 项缺陷修复。 |
+| **0.3.1**（2026.11.27 列车） | 核心定译表随精简词库重新生成；共享 core 升级到 1.0.2，保留 plan/extract/merge 薄命令与规模熔断。 |
 | **0.3.0** | 技能回归知识本体：随包 `GLOSSARY-CORE.md`（24455 条主库自动切出~650 条宇宙正字法：地名/阵营/怪物/硬词，约 2.6K token）；工作流三拍 `plan→extract→merge`，AI 不再见请求键/不再读整库/不再逐轮重吐清单；统一性三层执法=核心表(事前)+逐行hint(事中)+merge回填闸门(事后)；plan 报价含模式判定，大 MOD 对话硬翻在第一步被熔断。 |
 | **0.2.2** | 发布三连修：0.2.0 包装层白名单漏转发 pending/apply-batch（用户第一步即报错，0.2.1 补齐）；0.2.2 修同源折叠与 stale 清理保证清单收敛。工作流定稿**对话 AI 批量协议**（收集 pending → 平台 AI 作答 → apply-batch → 填充遍，循环至 pending=0）：筛选/直取/掩码/回写全部程序侧完成，模型只答筛后残余、一遍过；SKILL.md 硬护栏改为「禁止本地小模型代答、技能不做 API 编排」（自动 API 需求指向通用在线 MCP 独立包）。 |
 | **0.1.2**（未发布） | 护栏版 SKILL.md 重打包，因并入 0.2.0 回收产物。 |
 | **0.1.1**（2026.11.25 列车） | 纳入五合一单仓库，同步 core 1.0.1 与统一发布列车（tag suite-v2026.11.25）。 |
 | **0.1.0** | 首个通用技能包：平台中立工作流、MCP 优先/CLI 回退、跨平台包装脚本、内置运行时与独立分享包。 |
 
+### 中文语音工坊功能
+
+- **六页向导**：①环境与 worker（自动扫描 Python/GPU/显存/磁盘/依赖/模型，worker Python 校验与 3.14 警告）→ ②依赖（CUDA torch 三档自动安装，多源回退，失败带 pip 摘要）→ ③模型（Qwen3-TTS/Whisper 7 源测速下载 + 翻译模型档位）→ ④解包/台词（体检→扫描语音→xrkit 解包→Whisper ASR 台词表→共享运行时翻译）→ ⑤合成（按角色参考音克隆，增量预览）→ ⑥组包（WAV→OGG、JSGME 组包、全量验收、ZIP+SHA-256）。
+- **增量预览**：合成中每 20/50/100/200 组质量通过条目自动发布可跨电脑测试的 Preview MOD+ZIP；失败/近静音条目不进预览；原子替换 + versioned 快照。
+- **TTS 可插拔**：qwen3_tts（0.6B 基线）与 command 适配器（接任意本地 TTS 引擎如 GPT-SoVITS）；设备/精度可指定。
+- **TTS 崩溃护栏**：Markdown/表情/控制字符清洗、同字符重复折叠（防无限循环合成）、CUDA OOM 自动清缓存降级重试、超长文本人工复核。
+- **高级引擎规则**：fsgame 完整别名层序、存档头 entry_point（不猜测）、IX-Ray addon.init 依赖拓扑排序、本地化包按语言选择、`.xrignore` 排除、MO2 层序。
+
+### 中文语音工坊安装
+
+- **在线插件**（需网络，全程在线下载依赖与模型）：
+  1. 从 [Releases](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28) 下载 `zh_voice_plugin_0.3.2.zip`；
+  2. 解压到宿主工具集 `plugins/` 目录，重启工具集；
+  3. 按①→⑥页顺序执行；worker Python 请填 Python 3.12/3.13 的 `python.exe`（3.14 暂无 torch wheel）。
+- **完全离线包**（任意网络/硬件，解压即用零联网）：
+  1. 获取 `zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA-256 见旁车 `.sha256`；超 GitHub 上限走网盘分发）；
+  2. 解压到任意目录（支持中文/空格路径），双击 `启动语音工坊.bat`；
+  3. 启动器按本机硬件自动选后端（CUDA13→CUDA→Vulkan→CPU），无 N 卡回退 CPU 依然完整可用。
+
 ### 中文语音工坊迭代
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.1**（2026.11.30） | 阶段 A/B/C 全量落地：**增量预览 #94/#95**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音隔离、原子替换、versioned 快照、磁盘不足降级）；**高级引擎规则 #97**（fsgame 完整别名/存档头不猜测/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序，接入发现流程）；**TTS 模型可插拔**（qwen3_tts/command 双适配器，0.6B 基线可换任意权重/引擎）；六页流程真机修复（CUDA 阿里云镜像、安装失败 pip 摘要、UI 默认 Python 走 resolve_python、Python 3.14 无 torch wheel 显式警告、测速全败诊断）；audioop 3.13 兼容层；离线包升级四组件架构（CPU/CUDA12/CUDA13/Vulkan，7.2GB，国内镜像构建）；全量深审六项全新手段（冷启动 158 项全绿/产物解压/自写 AST/契约比对/SQLite 六不变量/哈希交叉）发现并修复 file_count 歧义；CHANGELOG 与验收清单齐备。 |
+| **0.3.2**（2026.11.30） | **TTS 崩溃模式护栏**：Markdown/表情/控制字符清洗（`**加粗**`、`#`、链接语法会被模型朗读）；同字符超长重复折叠（无限循环合成触发器）；CUDA OOM 自动清缓存降级重试一次，失败进批次隔离不阻断；原始文本超 300 字符标记人工复核（自回归长文本跳字/幻觉风险）；转 active 接入发布列车与 GitHub Release。 |
+| **0.3.1**（2026.11.30） | 阶段 A/B/C 全量落地并转 active 接入列车：**增量预览 #94/#95**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音隔离、原子替换、versioned 快照、磁盘不足降级）；**高级引擎规则 #97**（fsgame 完整别名/存档头不猜测/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序，接入发现流程）；**TTS 模型可插拔**（qwen3_tts/command 双适配器，0.6B 基线可换任意权重/引擎）；六页流程真机修复（CUDA 阿里云镜像、安装失败 pip 摘要、UI 默认 Python 走 resolve_python、Python 3.14 无 torch wheel 显式警告、测速全败诊断）；audioop 3.13 兼容层；离线包升级四组件架构（CPU/CUDA12/CUDA13/Vulkan，7.2GB，国内镜像构建）；全量深审六项全新手段（冷启动 158 项全绿/产物解压/自写 AST/契约比对/SQLite 六不变量/哈希交叉）发现并修复 file_count 歧义；CHANGELOG 与验收清单齐备。 |
 | **0.3.0**（2026.11.27–11.29） | 六页插件向导与独立 Web UI 首版；NS7 全量实证交付（10,170 组真实合成、21,015 条 OGG、0 失败，真机 GPU 合成/Whisper ASR/OGG 组包全链通过）；双产物架构首次交付（在线插件 + 离线分享包）；两轮深度审计（IWP 独立交叉审 + 真实硬件矩阵探测）。 |
 | **0.3.0 之前**（2026.11.26 起） | 产品定位确立（任意用户/任意网络/任意环境/任意硬件，汉语化任意潜行者 MOD，不绑定单一 MOD）；语音链路技术验证（Qwen3-TTS 克隆、faster-whisper ASR、xrkit 解包、WAV→OGG、JSGME 组包与时长红标）。 |
 
@@ -373,8 +397,8 @@ gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "
 | `dist/ai_translate_plugin_v1.9.28.manifest.json` | 1.9.x 入口/core/资产/包哈希清单 |
 | `dist/ai_translate_plugin_v2.0.31.zip` | 可直接分发的 2.x 插件包 |
 | `dist/ai_translate_plugin_v2.0.31_install.zip` | 平台安装包（顶层 `ai_translate/`） |
-| `dist/zh_voice_plugin_0.3.1.zip` / `.manifest.json` | 中文语音工坊在线插件包与发布清单 |
-| `dist/zh_voice_offline_full_0.3.1.zip` | 语音工坊完全离线包（四组件，外部分发，不入库） |
+| `dist/zh_voice_plugin_0.3.2.zip` / `.manifest.json` | 中文语音工坊在线插件包与发布清单 |
+| `dist/zh_voice_offline_full_0.3.2.zip` | 语音工坊完全离线包（四组件，外部分发，不入库） |
 | `RELEASE_MANIFEST.md` / `release_manifest.json` | 发布清单（版本、哈希、一致性核对） |
 | `CHANGELOG.md` | 各版本完整修复明细与证据 |
 | `corpus/` | 收割用双语语料与退役软层留档（不随发布包分发） |
@@ -413,9 +437,9 @@ gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "
 - 在线 CLI SHA-256：`b5d47a4b8f872a3faee2c65f7636ed4e6e92736bb61806e24f586e7768687f66`
 - 在线 MCP/CLI 发布 zip SHA-256：`11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8`
 - 在线翻译技能版本：`0.3.2`
-- 中文语音工坊版本：`0.3.1`，**active**（已接入发布列车）
-- 在线语音插件包 SHA-256：`4dfccfa1bf6f2459dd41c2e61a7c54ba2b47387f501a936328252aee0a9b15dd`
-- 完全离线语音包 SHA-256：`04cbab0f53ba1061f5d7957cbbf90d8d61be046909e35202953bb889dc1dc839`
+- 中文语音工坊版本：`0.3.2`，**active**（已接入发布列车）
+- 在线语音插件包 SHA-256：`aa9d9b782059d82748fdae40f2508ed37b072583213d8979cd523a4374f583c3`
+- 完全离线语音包 SHA-256：重建完成后以 `dist/zh_voice_offline_full_0.3.2.zip.sha256` 旁车为准
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
@@ -431,7 +455,7 @@ Get-FileHash 'dist\ai_translate_plugin_v1.9.28.zip' -Algorithm SHA256
 Get-FileHash 'dist\stalker-translate-MCP-1.1.13.zip' -Algorithm SHA256
 Get-FileHash 'dist\stalker-translate-online-MCP-0.3.2.zip' -Algorithm SHA256
 Get-FileHash 'dist\stalker-translate-skill-0.3.2.zip' -Algorithm SHA256
-Get-FileHash 'dist\zh_voice_plugin_0.3.1.zip' -Algorithm SHA256
+Get-FileHash 'dist\zh_voice_plugin_0.3.2.zip' -Algorithm SHA256
 ```
 
 完整核对结果见 [`RELEASE_MANIFEST.md`](RELEASE_MANIFEST.md)。

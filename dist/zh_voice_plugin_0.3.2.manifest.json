@@ -1,0 +1,10 @@
+{
+  "product": "zh_voice",
+  "version": "0.3.2",
+  "core": "1.0.3",
+  "package": "zh_voice_plugin_0.3.2.zip",
+  "package_size": 1231956,
+  "package_sha256": "aa9d9b782059d82748fdae40f2508ed37b072583213d8979cd523a4374f583c3",
+  "runtime_protocol": 1,
+  "offline_package_note": "离线完整包 zh_voice_offline_full_0.3.2.zip（四组件 CPU/CUDA12/CUDA13/Vulkan，约 7.2GB）超 GitHub 单文件上限，走网盘/直接拷贝分发；SHA-256 见 dist 旁车文件。"
+}

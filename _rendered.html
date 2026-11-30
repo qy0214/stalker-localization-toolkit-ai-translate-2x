@@ -1,0 +1,848 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">STALKER AI Translate Suite</h1><a id="user-content-stalker-ai-translate-suite" class="anchor" aria-label="Permalink: STALKER AI Translate Suite" href="#stalker-ai-translate-suite"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">单一仓库维护共享翻译核心、术语库和六个产品：2.x 离线插件、1.9.x 兼容插件、
+Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
+核心与资产只保留一份源，发布时生成独立分享包。</p>
+<p dir="auto">仓库：<a href="https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x">https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x</a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">产品矩阵</h2><a id="user-content-产品矩阵" class="anchor" aria-label="Permalink: 产品矩阵" href="#产品矩阵"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>产品</th>
+<th>当前版本</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.x 离线桌面插件</td>
+<td>2.0.31</td>
+<td>active</td>
+</tr>
+<tr>
+<td>1.9.x 兼容离线插件</td>
+<td>1.9.28</td>
+<td>active</td>
+</tr>
+<tr>
+<td>Hermes MCP</td>
+<td>1.1.13</td>
+<td>active（共享 core，完整离线作业）</td>
+</tr>
+<tr>
+<td>通用在线 MCP / CLI</td>
+<td>0.3.2</td>
+<td>active（OpenAI 兼容、stdio、共享全链）</td>
+</tr>
+<tr>
+<td>通用翻译技能</td>
+<td>0.3.2</td>
+<td>active（知识技能+三薄命令，与 2.x 共享全链）</td>
+</tr>
+<tr>
+<td>中文语音工坊</td>
+<td>0.3.1</td>
+<td>active（双产物交付：增量预览/引擎规则/TTS 可插拔；离线包四组件走外部分发）</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">中文语音工坊</h2><a id="user-content-中文语音工坊" class="anchor" aria-label="Permalink: 中文语音工坊" href="#中文语音工坊"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>第六成员 <a href="products/zh_voice/manifest.json"><code>products/zh_voice/manifest.json</code></a>，版本 0.3.1，状态 <strong>active</strong>（已接入统一发布列车 suite-v2026.11.28，GitHub Release 已发布）；单一源码为 <code>plugins/zh_voice/</code> 与 <code>core/stalker_voice_core/</code>。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。</li>
+<li>交付边界：<strong>插件形态全程在线</strong>，只提供多源测速与下载，不内置 runtime/模型；<strong>独立分享包全程离线</strong>，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。</li>
+<li>目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。</li>
+<li>已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（<code>python -m stalker_voice_core.webui</code>）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、<strong>增量预览</strong>（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。</li>
+<li><strong>TTS 模型可插拔</strong>：UI 可切换 qwen3_tts/command 适配器，本机基线 0.6B 仅是低门槛默认，硬件更好的用户可指向更大权重或接任意本地 TTS 引擎；设备/精度均可指定。</li>
+<li>环境扫描、pip 多源、CUDA PyTorch 三档（cu126/cu128/cu130，阿里云镜像优先）、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退；安装失败带 pip 输出摘要可定位根因（如 Python 3.14 无 torch wheel 的显式警告）。依赖安装固定 <code>av&lt;19</code>。</li>
+<li><strong>Python 版本边界</strong>：产品按 Python 3.12 设计。Python 3.13+ 需 <code>audioop-lts</code>（产品内置兼容层自动处理）；语音链路另需 <code>numpy</code>、<code>soundfile</code>、<code>scipy</code>。缺任一项时 worker 会以明确错误码报告，不会伪造成功。</li>
+<li>NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/<code>.xrignore</code>/MO2 层序）已实现并接入发现流程。</li>
+<li>两个产物已分离：在线插件代码包 <a href="dist/zh_voice_plugin_0.3.1.zip"><code>dist/zh_voice_plugin_0.3.1.zip</code></a>（约 1.2MB，不含 runtime/模型）；完全离线包 <a href="dist/zh_voice_offline_full_0.3.1.zip"><code>dist/zh_voice_offline_full_0.3.1.zip</code></a>（约 7.2GB，SHA256 <code>04cbab0f…</code>，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">统一发布列车</h2><a id="user-content-统一发布列车" class="anchor" aria-label="Permalink: 统一发布列车" href="#统一发布列车"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">当前列车：<code>2026.11.28</code>，tag：<code>suite-v2026.11.28</code>，已发布 GitHub Release（六产品 12 资产）。总清单与资产哈希见
+<a href="release_train.json"><code>release_train.json</code></a> 和 <a href="RELEASE_TRAIN.md"><code>RELEASE_TRAIN.md</code></a>。</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="python tools/release.py --build   # 构建六个 active 产品并生成总清单
+python tools/release.py --check   # 校验版本、兼容矩阵与资产哈希
+python tools/release.py --tag --dry-run   # 查看本地 tag 命令
+python tools/release.py --tag     # 仅工作区干净时创建本地 tag"><pre>python tools<span class="pl-k">/</span>release.py <span class="pl-k">--</span>build   <span class="pl-c"><span class="pl-c">#</span> 构建六个 active 产品并生成总清单</span>
+python tools<span class="pl-k">/</span>release.py <span class="pl-k">--</span>check   <span class="pl-c"><span class="pl-c">#</span> 校验版本、兼容矩阵与资产哈希</span>
+python tools<span class="pl-k">/</span>release.py <span class="pl-k">--</span>tag <span class="pl-k">--</span>dry<span class="pl-k">-</span>run   <span class="pl-c"><span class="pl-c">#</span> 查看本地 tag 命令</span>
+python tools<span class="pl-k">/</span>release.py <span class="pl-k">--</span>tag     <span class="pl-c"><span class="pl-c">#</span> 仅工作区干净时创建本地 tag</span></pre></div>
+<p dir="auto">脚本不会自动推送或创建 GitHub Release（本次 suite-v2026.11.28 的 Release 由
+<code>gh release create</code> 发布）。旧 1.9.x 与 MCP 仓库（<code>stalker-localization-toolkit-ai-translate</code>、
+<code>stalker-translate-mcp</code>）<strong>已归档</strong>并在各自 README 顶部引导至本单仓库；首个发布列车
+<a href="https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25"><code>suite-v2026.11.25</code></a>
+当时包含五个分享包，当前
+<a href="https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.28"><code>suite-v2026.11.28</code></a>
+已扩展为六合一（含中文语音工坊 0.3.1）。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2.x 插件迭代</h2><a id="user-content-2x-插件迭代" class="anchor" aria-label="Permalink: 2.x 插件迭代" href="#2x-插件迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">完整明细（修复清单、证据与量化结果）见 <a href="CHANGELOG.md"><code>CHANGELOG.md</code></a>。</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2.0.31</strong>（2026.11.28 本地列车）</td>
+<td>共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、五产品同步重建。</td>
+</tr>
+<tr>
+<td><strong>2.0.30</strong>（2026.11.27 本地列车）</td>
+<td>Hy-MT3 Q4_K_M/Q8_0 双正式档，MT2-1.8B 保持默认基线；8192 上下文与官方采样，Q4/Q8 真实 CUDA 冒烟通过。扫描按真实可译文件/条目/字符估算总体及每路 ETA，多路显示次线性吞吐和显存；同源 A/B Q4 约 1.94×、Q8 约 1.67× MT2。新增 Termbase v3 治理/TBX/TMX、数字型号保真、统一筛选追踪、round-trip/provenance、360 条 LQA 金标与 SARIF/JUnit；词库由 24455 精简到 21581。</td>
+</tr>
+<tr>
+<td><strong>2.0.29</strong>（2026.11.25 列车）</td>
+<td>五合一单仓库归库并首次 GitHub Release（suite-v2026.11.25）：两轮深度审计全修复（未定义名/调用点/只读化/畸形 XML 告警/锁退避/CI 加固/XML 非法字符，见 MONOREPO_DEEP_AUDIT_20261125.md）；wzyddg 解析器来源注释补全；<code>strip_output_wrappers</code> 输出外壳剥离（代码栅栏/"译文："前缀/引号包裹）接入单条+批量出口——小模型提示词不可依赖时由代码硬闸门兜底；术语库健康门 10 项回归纳入 CI；测试 34/34 全绿、ruff F821=0、bandit High=0。</td>
+</tr>
+<tr>
+<td><strong>2.0.28</strong></td>
+<td>小模型交付可靠性修复：纯符号/零变化文本不再生成文件或记账，旧账本按 pipeline + SHA-256 强制迁移；取消/异常/写盘失败均撤销完成记录，生成 ID 定义表按文件事务落盘并补齐中断恢复；终检升级为结构化硬门禁（悬空 ID、占位符损坏、漏译、硬术语次数、语义方向冲突），失败不再显示「全部完成」；补齐严格 token 序列、提示词串入、多语言字段保真和原子替换并发保护。新增 60 项真实解析器/假模型边界回归，21 个测试文件全绿，发布一致性 25/25</td>
+</tr>
+<tr>
+<td>2.0.27</td>
+<td>术语库交叉一致性审计（新方法，弃用旧脚本）：同源跨类冲突 15 组全部统一（Loners→独行者、Wolf→狼、Cap→帽子、Mama's Beads→妈妈的念珠、Generator→发电机 等）、中文半角标点 1087 条规范化、俄英同源（Мамины бусы 系列）对齐；交叉审计 S1/S4a 归零，两仓四副本同步，测试 20/20 全绿</td>
+</tr>
+<tr>
+<td>2.0.26</td>
+<td>术语库深度审查与优化：16 个 MOD / 1623 文件 / 64.2 MB 全量词频扫描 + 人工复核，新增「高频硬词」分类 51 条并挂入 canon 层（主产地名格变补位：Зона 主语单数、Припяти/Болотах/Кордоне/Агропроме/Янтаре/Радаре/Юпитере/Лощина 四格变；英文地名、CNPP/ЧАЭС 机组、Lab X-8/10/16/18、固定物品与 UI）；修正 9 处错译（Russian→俄语、НИИ→研究所、Director→主管、Darkscape→幽暗地带、Исполнитель желаний→许愿石、Крота→鼹鼠、Шурупа→螺丝、Стрелка 三格变→史特列洛克，删除 S.T.A.L.K.E.R.→潜行者）；词库 24456→24455（13 分类），本机用户层同步写入 51 条；测试 20/20 全绿</td>
+</tr>
+<tr>
+<td>2.0.25</td>
+<td>aera MOD 审计（188 文件 / 36138 应译条目）+ 人工对照包按 id 全量比对驱动的修复（不做 A/B 开关）：ident 假跳过修复（<code>_name/_descr/_text/_title</code> 等 id 后缀豁免，2206 条找回）；强制术语长文阈值（≥600 字符走分段链，1.8B 长文保不住占位符）；上下文串入切片级兜底；字面换行收敛 11 条；CHS 人工对照收割 1932 条入「人工对照」硬层（P1/P2/P4）；口语化提示词锚例（P6）；审计/清单工具口径修正。词库 22524→24456，测试 20/20 全绿，全 MOD 重放零漂移</td>
+</tr>
+<tr>
+<td>2.0.24</td>
+<td>IWP 已翻译产物全量深度审计（186 文件 / 18978 应译条目）驱动的 6 项修复：批量对话路径补齐占位符掩码/还原/数字/粘连/错位校验（P0，实测 <code>%c[default]→%c[默认]</code> 等 16 条运行期破坏全部来自该无掩码旁路）；「（原文数字/型号 …）」注记退役（年代误报 38 条清零 + 定向重试 + 裸数字兜底 + 型号数字双注记修复）；短名回显新增定名指令兜底；粘连残词（克里门enko 类）新增确定性闸门；未解析引用报告收紧；汉字间空格收敛。全 MOD 重放零漂移，测试 19/19 全绿</td>
+</tr>
+<tr>
+<td>2.0.23</td>
+<td>界面选项精简：11 个勾选逐项核对后，5 个「关闭只有坏处」的收编为内部固定开启（引用层/完整补丁/TM-lite/会话词表/高频专名），1 个实验键移出 UI，保留 5 个各挂一行开关后果说明；强制术语/保护专名出厂默认改为开；引用层无文本表自动回退整目录模式（原先警告后终止）；词库 22524 条，测试 18/18 全绿</td>
+</tr>
+<tr>
+<td>2.0.22</td>
+<td>三轮随机文件测试（678 文件）+ 全 MOD 全文件测试（1600 文件 / 24 万条目）：GAMMA/Gunslinger 软层 13946 条整体退役（逐条语义抽检明确错率约 31%）、硬层子串替换加固（半中半英写出 112→0）、title 长句豁免找回 23 条正文、藏宝点目录豁免找回 679 条、ogg/music 保护收窄、词库内容级修正 13 条、<code>termbase_lookup</code> 带引号键 50 条不可达修复；词库 22524 条，测试 16/16 全绿</td>
+</tr>
+<tr>
+<td>2.0.21</td>
+<td>全库确定性错误清理 14 条 + 垃圾过滤三处口径修正 + 闸门豁免色码内数字 + 专名保护硬层子串替换；词库 36472</td>
+</tr>
+<tr>
+<td>2.0.20</td>
+<td>多源语料收割（Gunslinger / CoP 官中 / NS2016 / wiki / GAMMA），词库 21065→36323；<code>termbase_lookup</code> O(N)→O(1)（3.656→0.125 ms）</td>
+</tr>
+<tr>
+<td>2.0.19</td>
+<td>人工汉化语料收割 1.2 万+ 术语对，NS7 官方译名为权威</td>
+</tr>
+<tr>
+<td>2.0.18</td>
+<td>出口级换行对齐 + 型号语境窗口放宽 + 品牌词库</td>
+</tr>
+<tr>
+<td>2.0.17</td>
+<td>新译文复核 3 处修复（调试正则误伤 / 标题误伤 / 占位符闸门兜底）</td>
+</tr>
+<tr>
+<td>2.0.16</td>
+<td>st_characters 97 条人物绰号核实收录 + 11 处误译纠正</td>
+</tr>
+<tr>
+<td>2.0.15 及更早</td>
+<td>见 <a href="CHANGELOG.md"><code>CHANGELOG.md</code></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1.9.x 兼容插件迭代</h3><a id="user-content-19x-兼容插件迭代" class="anchor" aria-label="Permalink: 1.9.x 兼容插件迭代" href="#19x-兼容插件迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.9.27</strong>（2026.11.27 本地列车）</td>
+<td>同步 core 1.0.2：完整 round-trip/provenance、Termbase v3、数字型号保真、统一筛选与 21581 条精简词库；旧构造签名和数据根兼容保持不变。</td>
+</tr>
+<tr>
+<td><strong>1.9.26</strong>（2026.11.25 列车）</td>
+<td>纳入五合一单仓库（products/plugin_1_9x），切换共享 <code>OfflineTranslationJob</code> 完整作业，保留旧构造签名与数据根闸门；同步 core 1.0.1 全部修复和 <code>strip_output_wrappers</code> 出口外壳剥离。旧独立仓库已归档并引导至本库（<a href="https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25">Release</a>）。</td>
+</tr>
+<tr>
+<td><strong>1.9.25</strong></td>
+<td>小模型交付可靠性：零变化不落盘、旧账本强制迁移、取消/异常/写盘失败不记完成、生成 ID 事务、终检硬门禁与 54 项交付回归。</td>
+</tr>
+<tr>
+<td>1.9.24</td>
+<td>同步 2.0.27 术语交叉审计：15 组同源冲突统一、1087 条中文标点规范化。</td>
+</tr>
+<tr>
+<td>1.9.23</td>
+<td>同步 2.0.26 术语深度审查：51 条高频硬词、9 处错译修正。</td>
+</tr>
+<tr>
+<td>1.9.22</td>
+<td>同步 2.0.25 aera 审计：ident 假跳过修复、长文分段、上下文兜底、1932 条人工对照术语。</td>
+</tr>
+<tr>
+<td>1.9.21</td>
+<td>同步 2.0.24 IWP 深审：批量占位符防护、错位检测、保真注记退役、粘连残词闸门。</td>
+</tr>
+<tr>
+<td>1.9.20</td>
+<td>同步 2.0.23：界面选项精简、引用层无文本表自动回退。</td>
+</tr>
+<tr>
+<td>1.9.19</td>
+<td>同步 2.0.22：软层退役、子串替换加固、title/藏宝点/ogg 守卫修正、数据根兼容式闸门。</td>
+</tr>
+<tr>
+<td>1.9.18 及更早</td>
+<td>筛选器同步、全库错误清理、多源语料收割与词库扩充，详见 <a href="CHANGELOG.md"><code>CHANGELOG.md</code></a>。</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Hermes MCP 迭代</h3><a id="user-content-hermes-mcp-迭代" class="anchor" aria-label="Permalink: Hermes MCP 迭代" href="#hermes-mcp-迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.1.12</strong>（2026.11.27 本地列车）</td>
+<td>同步 core 1.0.2 的回写校验、溯源、术语策略与筛选追踪；修复带颜色码玩家文本被误判为标识符，管线账本断言升级为 runtime fingerprint。</td>
+</tr>
+<tr>
+<td><strong>1.1.11</strong>（2026.11.25 列车）</td>
+<td>纳入五合一单仓库并删除过渡内核，完整作业改由共享 core 提供。<code>translate_mod</code> 异步化，新增 <code>translation_plan/job_status/job_cancel</code>、MCP 取消通知、本地令牌控制端点与进度页暂停/继续/停止；无 elicitation 时安全回退 1.8B 单路。进度改用全局分母且运行中封顶 99%，只显示验收译文；排除嵌套旧输出，新增相邻条目污染、人物名一致性、英文碎片终检；端点 429/5xx/断连指数退避，UTF-8 日志，<code>allowed_roots</code> 文件边界。旧独立仓库已归档并引导至本库（<a href="https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25">Release</a>）。</td>
+</tr>
+<tr>
+<td><strong>1.1.10</strong></td>
+<td>修复中断悬空 ID、零变化输出、占位符损坏、漏译和完成状态误报；增加语义方向、硬术语终检、问题文件重译与旧账本迁移。</td>
+</tr>
+<tr>
+<td>1.1.9</td>
+<td>修复进度页回归，统一 MCP 主线，清理旧 CLI 支线。</td>
+</tr>
+<tr>
+<td>1.1.8</td>
+<td>首次调用时同时选择 1.8B/7B 模型与并发路数。</td>
+</tr>
+<tr>
+<td>1.1.7</td>
+<td>工具行进度、浏览器实时进度页与 MCP 日志通知。</td>
+</tr>
+<tr>
+<td>1.1.6</td>
+<td>修复管理员权限启动内核导致 Hermes 桌面端连接失败。</td>
+</tr>
+<tr>
+<td>1.1.5</td>
+<td>单技能安装、禁用危险工具集、加入常驻规则。</td>
+</tr>
+<tr>
+<td>1.1.2</td>
+<td>安装后自动重启 Hermes，修复 YAML UTF-8 读写。</td>
+</tr>
+<tr>
+<td>1.1.1</td>
+<td>实时进度板、暂停/继续/停止、断点续译。</td>
+</tr>
+<tr>
+<td>1.0.0</td>
+<td>独立仓库交付、Hermes 注册与首个 stdio MCP 冒烟测试。</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">通用在线 MCP / CLI 迭代</h3><a id="user-content-通用在线-mcp--cli-迭代" class="anchor" aria-label="Permalink: 通用在线 MCP / CLI 迭代" href="#通用在线-mcp--cli-迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0.3.1</strong>（2026.11.27 本地列车）</td>
+<td>同步 core 1.0.2；项目回写接受 vendor 归一化的裸 <code>&amp;</code> 源文，同时保留属性/注释/BOM/换行结构校验与条目溯源。</td>
+</tr>
+<tr>
+<td><strong>0.3.0</strong></td>
+<td>协议重铸：账本三命令整体退役（pending_entries/apply_batch 移除），换为知识技能薄工具 <code>plan_translation</code>/<code>extract_batch</code>/<code>merge_answers</code>——批次落紧凑 TSV（sid 短哈希，六十四位键零泄露），stdout 只回摘要；plan 内嵌规模熔断（unique&gt;3000 建议引擎、&gt;20000 判定 engine_required）。</td>
+</tr>
+<tr>
+<td><strong>0.2.2</strong></td>
+<td>批次协议两处关键修正：<strong>同源多键折叠</strong>（同一句在不同场景提示键只须作答一次，答任意键全键生效）与 <strong>stale 清理</strong>（本轮未再问起的旧 pending 键自动出清单，杜绝“循环至零”空转）。0.2.0 接入共享 core 全链（与 2.x 同源判定链/词库直取/运行期掩码/闸门回写/断点账本）、<code>pending_entries</code>/<code>apply_batch</code> 协议、core 提示词统一与 MCP stdout 隔离。</td>
+</tr>
+<tr>
+<td><strong>0.1.1</strong>（2026.11.25 列车）</td>
+<td>纳入五合一单仓库，同步 core 1.0.1 全部修复与统一发布列车（tag suite-v2026.11.25）。</td>
+</tr>
+<tr>
+<td><strong>0.1.0</strong></td>
+<td>首个通用版本：OpenAI 兼容 Provider、stdio MCP、CLI、术语/缓存/预算/限流、质量闸门、X-Ray XML 项目任务、断点账本、取消/进度、输出校验与文件安全边界。</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">通用翻译技能迭代</h3><a id="user-content-通用翻译技能迭代" class="anchor" aria-label="Permalink: 通用翻译技能迭代" href="#通用翻译技能迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0.3.1</strong>（2026.11.27 本地列车）</td>
+<td>核心定译表随精简词库重新生成；共享 core 升级到 1.0.2，保留 plan/extract/merge 薄命令与规模熔断。</td>
+</tr>
+<tr>
+<td><strong>0.3.0</strong></td>
+<td>技能回归知识本体：随包 <code>GLOSSARY-CORE.md</code>（24455 条主库自动切出~650 条宇宙正字法：地名/阵营/怪物/硬词，约 2.6K token）；工作流三拍 <code>plan→extract→merge</code>，AI 不再见请求键/不再读整库/不再逐轮重吐清单；统一性三层执法=核心表(事前)+逐行hint(事中)+merge回填闸门(事后)；plan 报价含模式判定，大 MOD 对话硬翻在第一步被熔断。</td>
+</tr>
+<tr>
+<td><strong>0.2.2</strong></td>
+<td>发布三连修：0.2.0 包装层白名单漏转发 pending/apply-batch（用户第一步即报错，0.2.1 补齐）；0.2.2 修同源折叠与 stale 清理保证清单收敛。工作流定稿<strong>对话 AI 批量协议</strong>（收集 pending → 平台 AI 作答 → apply-batch → 填充遍，循环至 pending=0）：筛选/直取/掩码/回写全部程序侧完成，模型只答筛后残余、一遍过；SKILL.md 硬护栏改为「禁止本地小模型代答、技能不做 API 编排」（自动 API 需求指向通用在线 MCP 独立包）。</td>
+</tr>
+<tr>
+<td><strong>0.1.2</strong>（未发布）</td>
+<td>护栏版 SKILL.md 重打包，因并入 0.2.0 回收产物。</td>
+</tr>
+<tr>
+<td><strong>0.1.1</strong>（2026.11.25 列车）</td>
+<td>纳入五合一单仓库，同步 core 1.0.1 与统一发布列车（tag suite-v2026.11.25）。</td>
+</tr>
+<tr>
+<td><strong>0.1.0</strong></td>
+<td>首个通用技能包：平台中立工作流、MCP 优先/CLI 回退、跨平台包装脚本、内置运行时与独立分享包。</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">中文语音工坊迭代</h3><a id="user-content-中文语音工坊迭代" class="anchor" aria-label="Permalink: 中文语音工坊迭代" href="#中文语音工坊迭代"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0.3.1</strong>（2026.11.30）</td>
+<td>阶段 A/B/C 全量落地：<strong>增量预览 #94/#95</strong>（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音隔离、原子替换、versioned 快照、磁盘不足降级）；<strong>高级引擎规则 #97</strong>（fsgame 完整别名/存档头不猜测/IX-Ray addon.init 拓扑排序/本地化包选择/<code>.xrignore</code>/MO2 层序，接入发现流程）；<strong>TTS 模型可插拔</strong>（qwen3_tts/command 双适配器，0.6B 基线可换任意权重/引擎）；六页流程真机修复（CUDA 阿里云镜像、安装失败 pip 摘要、UI 默认 Python 走 resolve_python、Python 3.14 无 torch wheel 显式警告、测速全败诊断）；audioop 3.13 兼容层；离线包升级四组件架构（CPU/CUDA12/CUDA13/Vulkan，7.2GB，国内镜像构建）；全量深审六项全新手段（冷启动 158 项全绿/产物解压/自写 AST/契约比对/SQLite 六不变量/哈希交叉）发现并修复 file_count 歧义；CHANGELOG 与验收清单齐备。</td>
+</tr>
+<tr>
+<td><strong>0.3.0</strong>（2026.11.27–11.29）</td>
+<td>六页插件向导与独立 Web UI 首版；NS7 全量实证交付（10,170 组真实合成、21,015 条 OGG、0 失败，真机 GPU 合成/Whisper ASR/OGG 组包全链通过）；双产物架构首次交付（在线插件 + 离线分享包）；两轮深度审计（IWP 独立交叉审 + 真实硬件矩阵探测）。</td>
+</tr>
+<tr>
+<td><strong>0.3.0 之前</strong>（2026.11.26 起）</td>
+<td>产品定位确立（任意用户/任意网络/任意环境/任意硬件，汉语化任意潜行者 MOD，不绑定单一 MOD）；语音链路技术验证（Qwen3-TTS 克隆、faster-whisper ASR、xrkit 解包、WAV→OGG、JSGME 组包与时长红标）。</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2.x 插件功能</h2><a id="user-content-2x-插件功能" class="anchor" aria-label="Permalink: 2.x 插件功能" href="#2x-插件功能"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>内置四档本地模型（Hy-MT2-7B Q4_K_M、Hy-MT2-1.8B Q8_0、Hy-MT3-1.8B Q8_0/Q4_K_M），也支持自选任意 GGUF；MT2-1.8B 为默认速度/质量基线，Q8 为推荐替代档，Q4 为速度优先档。</li>
+<li>四种后端：CPU / CUDA 12.4 / CUDA 13.4 / Vulkan，自动检测硬件并推荐档位。</li>
+<li>多路翻译按显存（GPU）或内存（CPU）动态生成 1..16 路，每档带显存、相对吞吐与 ETA；扫描后按真实可译文件/条目/字符给出总体时间范围和每路工作份额。</li>
+<li>八道译后闸门（占位符 / 换行 / 粗口 / 完整性 / 残留源文 / 长度比 / 回显等），收尾输出「提示词体检」遥测。</li>
+<li>随包术语库 21581 条（13 分类）：canon 4169 / names 4341 / reference 13053 / technical 18；内置只读层 + 用户覆盖层，含技术精确表与软提示层，另有会话词表与 TM-lite 精确复用。2026-11-27 按 17 个真实语料源、316736 条正文使用审计净精简 2874 条，回归必备别名与策略词受永久保护。</li>
+<li>场景批处理：连续短对话按上下文批量翻译，失败回退逐条；中文去翻译腔后处理。</li>
+<li>完成账本 + 原子写盘：输入或输出 SHA-256 变化即重译；取消、异常、写盘失败与终检硬失败均不记为完成，生成 ID 定义表与正文按文件保持一致，失败时保留源文供复核。</li>
+<li>模型与 llama.cpp 运行库不随包分发：自动测速选源、按官方 SHA-256 校验、断点续传、失败换源。</li>
+<li>跟随宿主：小文本请求走 <code>api.host.http_*</code>、中小产物走 <code>api.host.http_download</code>、GB 级模型走自建流式管道；UI 回调走 <code>api.ui.post</code>，老宿主自动回退，不引入第三方 Python 依赖。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2.x 界面说明</h2><a id="user-content-2x-界面说明" class="anchor" aria-label="Permalink: 2.x 界面说明" href="#2x-界面说明"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">插件只在工具集的<strong>一个工具页内</strong>再分页：<code>① 硬件 / ② 环境 / ③ 模型 / ④ 引擎 / ⑤ 翻译 / ⑥ 术语（可选）</code>，不额外注册宿主工具页。</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/ai_translate_progress.png"><img src="docs/images/ai_translate_progress.png" alt="AI 翻译插件界面（翻译进行中）" style="max-width: 100%;"></a></p>
+<ul dir="auto">
+<li>⑥ 只放附加提示词与强制术语，不影响前五步；<code>文件类型</code> 默认「auto 自动识别全部」。</li>
+<li>⑤ 翻译页勾选只留真正需取舍的 5 项，每项下挂一行开/关后果说明：
+强制术语（开=词库命中强制回填译名，关=只作软提示）、保护专名/歌名/型号
+（开=整条跳过模型只做子串替换）、只译被引用条目（开=省请求，关=全量更保险）、
+翻译脚本/XML 字面文本（关=脚本里写死的文字不翻）、先预览（试运行不写盘）。
+引用层识别 / 完整补丁 / TM-lite / 会话词表 / 高频专名定译已收编为内部固定
+行为，不再提供开关（关闭只有坏处）。</li>
+<li>底部进度条常驻：下载按字节推进，翻译按本轮处理文件数推进；旁边两行给出
+<code>阶段：翻译中 12/87 · configs\items\x.ltx</code> 与 <code>已翻译 12 / 87 个文件（14%），条目 345 条</code>。
+分母是自动识别出的真实可译文件数；扫描时同时显示条目/字符规模、各档时间范围，
+翻译中按实际文件进度更新 ETA。</li>
+<li><code>查看日志（弹窗）</code>：日志不占页面高度；完整日志在
+<code>%LOCALAPPDATA%\STALKER Localization Toolkit\ai_translate\logs\translate_run.log</code>。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2.x 插件安装</h2><a id="user-content-2x-插件安装" class="anchor" aria-label="Permalink: 2.x 插件安装" href="#2x-插件安装"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">把 <code>dist/ai_translate_plugin_v2.0.31.zip</code> 解压到工具集的 <code>plugins/</code> 目录：</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="&lt;工具集目录&gt;\plugins\ai_translate\plugin.py
+                          \stalker_translate_core\...
+                          \assets\{xray_pkg.zip, stalker_termbase.json,
+                                   glossary_builtin.json, THIRD_PARTY_NOTICES.txt}"><pre lang="text" class="notranslate"><code>&lt;工具集目录&gt;\plugins\ai_translate\plugin.py
+                          \stalker_translate_core\...
+                          \assets\{xray_pkg.zip, stalker_termbase.json,
+                                   glossary_builtin.json, THIRD_PARTY_NOTICES.txt}
+</code></pre></div>
+<p dir="auto">重启工具集后在工具页打开「AI 翻译」。本插件是<strong>目录插件</strong>，入口固定为 <code>plugin.py</code>，
+目录名 <code>ai_translate</code> 即插件 id。</p>
+<p dir="auto">插件包不含模型、运行库、配置与日志；首次运行按硬件选档下载并按官方 SHA-256 校验，
+不一致就删除并自动换源。运行数据默认落在：</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="%LOCALAPPDATA%\STALKER Localization Toolkit\ai_translate\{bin, models, downloads, logs}"><pre lang="text" class="notranslate"><code>%LOCALAPPDATA%\STALKER Localization Toolkit\ai_translate\{bin, models, downloads, logs}
+</code></pre></div>
+<p dir="auto">绿色版：在 <code>plugin.py</code> 同目录放一个空的 <code>portable.txt</code>，数据改写插件目录；
+只读安装位置自动回落 <code>%LOCALAPPDATA%</code>。</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Hy-MT3 正式双档</h3><a id="user-content-hy-mt3-正式双档" class="anchor" aria-label="Permalink: Hy-MT3 正式双档" href="#hy-mt3-正式双档"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Q8_0 为推荐替代档，Q4_K_M 为速度/显存优先档；两者均为手动可选，MT2-1.8B 保持默认基线。</li>
+<li>统一使用 8192 token 质量窗与官方采样：<code>temperature=0.7 / top_p=0.6 / top_k=20 / repetition_penalty=1.05</code>，输出上限 4096。</li>
+<li>同源 10 条（5 英 5 俄、4515 字符）A/B：MT2 25.70s、Q4 13.27s（约 1.94×）、Q8 15.41s（约 1.67×）；三模型硬终检通过。有限样本只用于速度建议，不宣称全面质量领先。</li>
+<li>Q4/Q8 均通过真实 CUDA 启动、33 层上卡、EOS、单句、批量和占位符冒烟；随机 10 文件 × 2 轮保持轮间不重复，不做全量翻译。</li>
+<li>扫描估时会按真实可译文件/条目/字符给出各档总体及每路 ETA；显存和文本难度变化会影响实际时间。</li>
+<li>证据：<a href="audit-reports/MT3_AB_5EN_5RU_20261126.md">A/B 报告</a>、
+<a href="audit-reports/MT3_RANDOM10_2ROUNDS_20261126.json">随机两轮</a>、
+<a href="audit-reports/MT3_FORMAL_Q4_Q8_SMOKE_20261126.json">正式冒烟</a>、
+<a href="audit-reports/MT3_ETA_IWP_20261126.json">IWP 估时</a>。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">1.9.x 兼容插件</h2><a id="user-content-19x-兼容插件" class="anchor" aria-label="Permalink: 1.9.x 兼容插件" href="#19x-兼容插件"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">功能</h3><a id="user-content-功能" class="anchor" aria-label="Permalink: 功能" href="#功能"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>适用于 <strong>STALKER Localization Toolkit 1.1.0 Hub</strong>，界面为旧版六步骤页。</li>
+<li>使用同一共享 core 与 21581 条术语库，支持文本 XML、cfgxml、ltx、脚本、引用层、会话词表、TM-lite、占位符/数字/换行/上下文/语义闸门。</li>
+<li>支持 1.8B/7B 本地模型、CPU/CUDA/Vulkan、动态多路、断点续译和完成账本。</li>
+<li>1.9.19 起采用兼容式数据根：默认 <code>%LOCALAPPDATA%</code>；老用户插件目录已有模型/配置时保持原样，不强制重新下载。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">安装</h3><a id="user-content-安装" class="anchor" aria-label="Permalink: 安装" href="#安装"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>解压 <code>dist/ai_translate_plugin_v1.9.28.zip</code>。</li>
+<li>将包内 <code>plugins/</code> 整个覆盖到工具集 1.1.0 目录（与 <code>STALKER Localization Toolkit 1.1.0.exe</code> 同级）。</li>
+<li>确认结构：</li>
+</ol>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="&lt;工具集目录&gt;\plugins\
+    ai_translate.py
+    stalker_translate_core\
+    ai_translate_assets\
+        xray_pkg.zip
+        stalker_termbase.json
+        glossary_builtin.json
+        THIRD_PARTY_NOTICES.txt"><pre lang="text" class="notranslate"><code>&lt;工具集目录&gt;\plugins\
+    ai_translate.py
+    stalker_translate_core\
+    ai_translate_assets\
+        xray_pkg.zip
+        stalker_termbase.json
+        glossary_builtin.json
+        THIRD_PARTY_NOTICES.txt
+</code></pre></div>
+<ol start="4" dir="auto">
+<li>重启工具集，在顶部打开「AI 翻译」。</li>
+<li>首次运行选择硬件、后端和模型；模型与 llama.cpp 运行库不随包分发，会按官方 SHA-256 自动下载校验。</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Hermes MCP</h2><a id="user-content-hermes-mcp" class="anchor" aria-label="Permalink: Hermes MCP" href="#hermes-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">功能</h3><a id="user-content-功能-1" class="anchor" aria-label="Permalink: 功能" href="#功能-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>面向 Hermes Agent 的 stdio MCP 插件，工具为 <code>check_env</code>、<code>translation_plan</code>、<code>translate_mod</code>、<code>job_status</code>、<code>job_cancel</code>、<code>translate_text</code>。</li>
+<li>自动读取 Hermes 本地模型端点与 API Key；支持 1.8B/7B 模型和并发路数选择，不支持弹窗的客户端自动使用 Hy-MT2-1.8B 单路安全默认值。</li>
+<li><code>translate_mod</code> 异步返回 <code>job_id</code>；支持 MCP 取消通知、任务取消工具、浏览器暂停/继续/停止、全局进度、日志通知、断点续译、问题文件重译和终检。</li>
+<li>共享 core 提供完整离线翻译作业、术语资产与 X-Ray 解析器；不包含过渡内核。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">安装</h3><a id="user-content-安装-1" class="anchor" aria-label="Permalink: 安装" href="#安装-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>解压 <code>dist/stalker-translate-MCP-1.1.13.zip</code>。</li>
+<li>Windows 双击 <code>install-plugin.cmd</code>；安装器会复制插件、启用工具、安装技能并尝试重启 Hermes。</li>
+<li>完全退出并重新打开 Hermes，确认工具列表出现 <code>check_env</code>、<code>translation_plan</code>、<code>translate_mod</code>、<code>job_status</code>、<code>job_cancel</code>、<code>translate_text</code>。</li>
+<li>不需要单独安装 Python 或模型，包内带便携 Python；模型端点由 Hermes 管理。</li>
+</ol>
+<p dir="auto">手动安装：把解压目录复制到 <code>&lt;HermesHome&gt;\plugins\stalker-translate</code>，在 Hermes <code>config.yaml</code> 的 <code>plugins.enabled</code> 中加入 <code>stalker-translate</code>，然后完全退出并重启 Hermes。
+安装器会关闭当前 profile 的 <code>terminal/file/browser/code_execution/computer_use</code> 工具集；需要恢复时删除 <code>config.yaml</code> 中 <code>agent.disabled_toolsets</code> 对应项及 <code>SOUL.md</code> 的标记段。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">通用在线 MCP / CLI</h2><a id="user-content-通用在线-mcp--cli" class="anchor" aria-label="Permalink: 通用在线 MCP / CLI" href="#通用在线-mcp--cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">功能</h3><a id="user-content-功能-2" class="anchor" aria-label="Permalink: 功能" href="#功能-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>适用于任何支持 <strong>MCP stdio</strong> 的客户端，也提供独立 CLI。</li>
+<li>第一版支持 OpenAI 兼容 Chat Completions；不绑定具体云厂商。</li>
+<li>MCP 工具：<code>check_env</code>、<code>scan_project</code>、<code>translate_text</code>、<code>translate_project</code>、<code>job_status</code>、<code>job_cancel</code>、<code>validate_output</code>、<code>glossary_lookup</code>。</li>
+<li>CLI 命令：<code>check</code>、<code>scan</code>、<code>translate-text</code>、<code>translate</code>、<code>status</code>、<code>cancel</code>、<code>validate</code>、<code>glossary</code>、<code>serve</code>。</li>
+<li>支持术语直取、SQLite 缓存、RPM/TPM 限流、token/费用预算、占位符/换行/中文/回显闸门、元数据审计、X-Ray XML 断点任务与输出校验。</li>
+<li>密钥只从环境变量读取；文件访问受 <code>allowed_roots</code>、realpath、防覆写与大小/数量限制。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">安装与配置</h3><a id="user-content-安装与配置" class="anchor" aria-label="Permalink: 安装与配置" href="#安装与配置"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>解压 <code>dist/stalker-translate-online-MCP-0.3.2.zip</code>，要求 Python 3.11+。</li>
+<li>复制 <code>config.example.json</code> 为 <code>config.json</code>，填写：</li>
+</ol>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;base_url&quot;: &quot;http://127.0.0.1:8080/v1&quot;,
+  &quot;model&quot;: &quot;your-model-name&quot;,
+  &quot;api_key_env&quot;: &quot;STALKER_TRANSLATE_API_KEY&quot;,
+  &quot;allowed_roots&quot;: [&quot;/absolute/path/to/mods&quot;],
+  &quot;max_concurrency&quot;: 4,
+  &quot;rpm&quot;: 60,
+  &quot;tpm&quot;: 120000
+}"><pre>{
+  <span class="pl-ent">"base_url"</span>: <span class="pl-s"><span class="pl-pds">"</span>http://127.0.0.1:8080/v1<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"model"</span>: <span class="pl-s"><span class="pl-pds">"</span>your-model-name<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"api_key_env"</span>: <span class="pl-s"><span class="pl-pds">"</span>STALKER_TRANSLATE_API_KEY<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"allowed_roots"</span>: [<span class="pl-s"><span class="pl-pds">"</span>/absolute/path/to/mods<span class="pl-pds">"</span></span>],
+  <span class="pl-ent">"max_concurrency"</span>: <span class="pl-c1">4</span>,
+  <span class="pl-ent">"rpm"</span>: <span class="pl-c1">60</span>,
+  <span class="pl-ent">"tpm"</span>: <span class="pl-c1">120000</span>
+}</pre></div>
+<p dir="auto">将 <code>base_url</code>、<code>model</code> 和 <code>allowed_roots</code> 换成你的在线服务与本地 MOD 路径。</p>
+<ol start="3" dir="auto">
+<li>设置密钥环境变量（不要写进配置文件）：</li>
+</ol>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="$env:STALKER_TRANSLATE_API_KEY = &quot;你的密钥&quot;
+python cli.py --config config.json check
+python cli.py --config config.json scan &quot;D:\mods\你的MOD&quot;
+python cli.py --config config.json translate &quot;D:\mods\你的MOD&quot;"><pre><span class="pl-smi">$<span class="pl-c1">env:</span>STALKER_TRANSLATE_API_KEY</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>你的密钥<span class="pl-pds">"</span></span>
+python cli.py <span class="pl-k">--</span>config config.json check
+python cli.py <span class="pl-k">--</span>config config.json scan <span class="pl-s"><span class="pl-pds">"</span>D:\mods\你的MOD<span class="pl-pds">"</span></span>
+python cli.py <span class="pl-k">--</span>config config.json translate <span class="pl-s"><span class="pl-pds">"</span>D:\mods\你的MOD<span class="pl-pds">"</span></span></pre></div>
+<ol start="4" dir="auto">
+<li>MCP 客户端配置使用：</li>
+</ol>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;mcpServers&quot;: {
+    &quot;stalker-translate-online&quot;: {
+      &quot;type&quot;: &quot;stdio&quot;,
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;/absolute/path/to/server.py&quot;],
+      &quot;env&quot;: {
+        &quot;STALKER_TRANSLATE_CONFIG&quot;: &quot;/absolute/path/to/config.json&quot;,
+        &quot;STALKER_TRANSLATE_API_KEY&quot;: &quot;你的密钥&quot;
+      }
+    }
+  }
+}"><pre>{
+  <span class="pl-ent">"mcpServers"</span>: {
+    <span class="pl-ent">"stalker-translate-online"</span>: {
+      <span class="pl-ent">"type"</span>: <span class="pl-s"><span class="pl-pds">"</span>stdio<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"command"</span>: <span class="pl-s"><span class="pl-pds">"</span>python<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"args"</span>: [<span class="pl-s"><span class="pl-pds">"</span>/absolute/path/to/server.py<span class="pl-pds">"</span></span>],
+      <span class="pl-ent">"env"</span>: {
+        <span class="pl-ent">"STALKER_TRANSLATE_CONFIG"</span>: <span class="pl-s"><span class="pl-pds">"</span>/absolute/path/to/config.json<span class="pl-pds">"</span></span>,
+        <span class="pl-ent">"STALKER_TRANSLATE_API_KEY"</span>: <span class="pl-s"><span class="pl-pds">"</span>你的密钥<span class="pl-pds">"</span></span>
+      }
+    }
+  }
+}</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">通用翻译技能</h2><a id="user-content-通用翻译技能" class="anchor" aria-label="Permalink: 通用翻译技能" href="#通用翻译技能"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">功能</h3><a id="user-content-功能-3" class="anchor" aria-label="Permalink: 功能" href="#功能-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>平台中立的技能说明与跨平台 Python 包装脚本。</li>
+<li>平台支持 MCP 时直接调用在线 MCP 工具；不支持 MCP 时自动回退包内 CLI。</li>
+<li>内置在线 MCP/CLI、共享 core 与术语资产，无需另行安装运行时。</li>
+<li>提供检查、扫描、整目录翻译、单段翻译、校验、术语查询的标准工作流。</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">安装</h3><a id="user-content-安装-2" class="anchor" aria-label="Permalink: 安装" href="#安装-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>解压 <code>dist/stalker-translate-skill-0.3.1.zip</code>。</li>
+<li>将整个目录放入所用平台的技能目录（不同平台路径不同）。</li>
+<li>编辑包内 <code>runtime/config.example.json</code> 并保存为 <code>runtime/config.json</code>，配置 Provider、模型、<code>allowed_roots</code> 和密钥环境变量。</li>
+<li>直接使用技能，或运行：</li>
+</ol>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="python scripts/stalker_translate.py --config runtime/config.json check
+python scripts/stalker_translate.py --config runtime/config.json translate-text &quot;Привет, сталкер.&quot;
+python scripts/stalker_translate.py --config runtime/config.json translate &quot;&lt;MOD目录&gt;&quot;"><pre lang="text" class="notranslate"><code>python scripts/stalker_translate.py --config runtime/config.json check
+python scripts/stalker_translate.py --config runtime/config.json translate-text "Привет, сталкер."
+python scripts/stalker_translate.py --config runtime/config.json translate "&lt;MOD目录&gt;"
+</code></pre></div>
+<p dir="auto">脚本会依次查找 <code>STALKER_TRANSLATE_ONLINE_CLI</code>、已安装 CLI、技能包内置 runtime 和源码树 CLI。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">接入平台插件管理（注册表 / 检查更新 / 一键安装）</h2><a id="user-content-接入平台插件管理注册表--检查更新--一键安装" class="anchor" aria-label="Permalink: 接入平台插件管理（注册表 / 检查更新 / 一键安装）" href="#接入平台插件管理注册表--检查更新--一键安装"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">平台插件管理器只认一份线上注册表
+（<code>ALittleHuman/STALKER-Localization-Toolkit-2.x-Network-Plugin/main/plugins.json</code>）。
+联网能力自 BETA.249 起已内置于平台，不需要额外的「联网插件」。
+<strong>本插件条目尚未写入该注册表</strong>，因此仅有平台的用户在插件管理里搜不到；打通三步：</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1) 改版本号 + 重建 zip/清单 + 打印可直接粘贴的注册表条目
+python tools/release_plugin.py 2.0.30
+# 2) 把安装包传成 GitHub Release 资产（tag = v&lt;版本号&gt;）
+gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title &quot;ai_translate 2.0.30&quot;
+# 3) 把第 1 步打印的条目追加进注册表 plugins 数组（需要该仓库写权限）"><pre><span class="pl-c"><span class="pl-c">#</span> 1) 改版本号 + 重建 zip/清单 + 打印可直接粘贴的注册表条目</span>
+python tools<span class="pl-k">/</span>release_plugin.py <span class="pl-c1">2.0</span>.<span class="pl-c1">30</span>
+<span class="pl-c"><span class="pl-c">#</span> 2) 把安装包传成 GitHub Release 资产（tag = v&lt;版本号&gt;）</span>
+gh release create v2.<span class="pl-c1">0.30</span> dist<span class="pl-k">/</span>ai_translate_plugin_v2.<span class="pl-c1">0.</span>30_install.zip <span class="pl-k">--</span>title <span class="pl-s"><span class="pl-pds">"</span>ai_translate 2.0.30<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> 3) 把第 1 步打印的条目追加进注册表 plugins 数组（需要该仓库写权限）</span></pre></div>
+<p dir="auto">之后用户流程：平台 → 插件管理 → 检查插件更新 → 选中 ai_translate →
+「现在下载并安装」→ 重启工具集。字段含义与已知限制见
+<a href="docs/PLUGIN_REGISTRY.md"><code>docs/PLUGIN_REGISTRY.md</code></a>。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">仓库结构</h2><a id="user-content-仓库结构" class="anchor" aria-label="Permalink: 仓库结构" href="#仓库结构"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/stalker_translate_core/</code></td>
+<td>共享翻译核心：领域对象、端口、术语、资产、流水线指纹</td>
+</tr>
+<tr>
+<td><code>assets/</code></td>
+<td>唯一资产源：术语库、内置 glossary、X-Ray 解析器、来源声明</td>
+</tr>
+<tr>
+<td><code>plugins/ai_translate/plugin.py</code></td>
+<td>2.x 宿主适配器；<code>stalker_translate_core/</code> 为构建时 vendored 镜像</td>
+</tr>
+<tr>
+<td><code>plugins/ai_translate/assets/</code></td>
+<td>2.x 发布兼容镜像，由根 <code>assets/</code> 自动同步</td>
+</tr>
+<tr>
+<td><code>products/</code></td>
+<td>1.9.x、Hermes MCP、通用在线 MCP、zh_voice 的产品入口与 manifest</td>
+</tr>
+<tr>
+<td><code>plugins/zh_voice/</code> / <code>core/stalker_voice_core/</code></td>
+<td>中文语音工坊单一源码：宿主壳与独立 worker 内核</td>
+</tr>
+<tr>
+<td><code>skills/stalker-translate/</code></td>
+<td>通用技能入口与 manifest</td>
+</tr>
+<tr>
+<td><code>versions.json</code> / <code>compatibility.json</code></td>
+<td>产品版本与兼容矩阵</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-skill-0.3.2.zip</code></td>
+<td>通用在线翻译技能包（含跨平台脚本与内置运行时）</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-skill-0.3.2.manifest.json</code></td>
+<td>技能说明/包装脚本/运行时/资产哈希清单</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-online-MCP-0.3.2.zip</code></td>
+<td>通用在线 MCP/CLI 独立包（OpenAI 兼容、stdio、共享全链）</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-online-MCP-0.3.2.manifest.json</code></td>
+<td>在线 MCP/CLI server/core/资产哈希清单</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-MCP-1.1.13.zip</code></td>
+<td>Hermes MCP 独立分享包（含便携 Python、core、资产、技能）</td>
+</tr>
+<tr>
+<td><code>dist/stalker-translate-MCP-1.1.13.manifest.json</code></td>
+<td>Hermes MCP server/core/资产哈希清单（无过渡管线）</td>
+</tr>
+<tr>
+<td><code>dist/ai_translate_plugin_v1.9.28.zip</code></td>
+<td>1.9.x 兼容插件独立分享包</td>
+</tr>
+<tr>
+<td><code>dist/ai_translate_plugin_v1.9.28.manifest.json</code></td>
+<td>1.9.x 入口/core/资产/包哈希清单</td>
+</tr>
+<tr>
+<td><code>dist/ai_translate_plugin_v2.0.31.zip</code></td>
+<td>可直接分发的 2.x 插件包</td>
+</tr>
+<tr>
+<td><code>dist/ai_translate_plugin_v2.0.31_install.zip</code></td>
+<td>平台安装包（顶层 <code>ai_translate/</code>）</td>
+</tr>
+<tr>
+<td><code>dist/zh_voice_plugin_0.3.1.zip</code> / <code>.manifest.json</code></td>
+<td>中文语音工坊在线插件包与发布清单</td>
+</tr>
+<tr>
+<td><code>dist/zh_voice_offline_full_0.3.1.zip</code></td>
+<td>语音工坊完全离线包（四组件，外部分发，不入库）</td>
+</tr>
+<tr>
+<td><code>RELEASE_MANIFEST.md</code> / <code>release_manifest.json</code></td>
+<td>发布清单（版本、哈希、一致性核对）</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>各版本完整修复明细与证据</td>
+</tr>
+<tr>
+<td><code>corpus/</code></td>
+<td>收割用双语语料与退役软层留档（不随发布包分发）</td>
+</tr>
+<tr>
+<td><code>audit-reports/</code></td>
+<td>审计报告与测试原始输出（可复跑核对）</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>契约 / 功能回归 / 各版本专项 / 分享包一致性测试，<code>fake_host.py</code> 为严格宿主假件</td>
+</tr>
+<tr>
+<td><code>tools/build.py</code></td>
+<td>统一构建入口；六个 active 产品分别生成独立分享包</td>
+</tr>
+<tr>
+<td><code>tools/release.py</code></td>
+<td>统一发布列车：构建、总清单、哈希校验、本地 tag</td>
+</tr>
+<tr>
+<td><code>release_train.json</code> / <code>RELEASE_TRAIN.md</code></td>
+<td>六产品版本、资产 SHA-256、兼容矩阵与旧仓库切换说明</td>
+</tr>
+<tr>
+<td><code>tools/check.py</code></td>
+<td>结构、版本、入口、core/资产镜像哈希门禁</td>
+</tr>
+<tr>
+<td><code>tools/test_all.py</code></td>
+<td>共享 core + 当前 active 产品回归</td>
+</tr>
+<tr>
+<td><code>tools/sync_core.py</code> / <code>tools/sync_assets.py</code></td>
+<td>把根 core/assets 同步到产品 vendored 镜像</td>
+</tr>
+<tr>
+<td><code>tools/gen_release_manifest.py</code></td>
+<td>重建 2.x zip 与清单，可做漂移门禁</td>
+</tr>
+<tr>
+<td><code>tools/release_plugin.py</code></td>
+<td>发版助手：改版本号 → 重建包 → 打印注册表条目</td>
+</tr>
+<tr>
+<td><code>tools/test_random20_per_mod.py</code></td>
+<td>每 MOD 随机 N 文件（或 <code>all</code> 全量）判定链重放测试，只读</td>
+</tr>
+<tr>
+<td><code>tools/audit_termbase_full.py</code></td>
+<td>词库全量深度审计（结构/质量/译文/软层/硬层/性能六层）</td>
+</tr>
+<tr>
+<td><code>tools/audit_iwp_full.py</code></td>
+<td>已翻译产物全量深度审计（判定链复用插件本体，切片×条目双粒度）</td>
+</tr>
+<tr>
+<td><code>tools/harvest_untranslated_terms.py</code></td>
+<td>从未译/残留审计收割待补译专名候选（只出报告不写词库）</td>
+</tr>
+<tr>
+<td><code>docs/PLUGIN_REGISTRY.md</code></td>
+<td>接入平台插件管理说明</td>
+</tr>
+<tr>
+<td><code>THIRD_PARTY_NOTICES.md</code></td>
+<td>第三方来源、许可状态与致谢</td>
+</tr>
+<tr>
+<td><code>.github/workflows/ci.yml</code></td>
+<td>CI：全量测试 + 发布清单门禁</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">版本与校验</h2><a id="user-content-版本与校验" class="anchor" aria-label="Permalink: 版本与校验" href="#版本与校验"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>2.x 插件版本：<code>ai_translate 2.0.31</code>　宿主插件 API：<code>1</code></li>
+<li>2.x 入口 SHA-256：<code>7b5d8a1756d29ae2544c7945b28275e76e4febf80491497e22b7dcc45c427962</code></li>
+<li>2.x 发布 zip SHA-256：<code>8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82</code></li>
+<li>2.x 平台安装包 SHA-256：<code>dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413</code></li>
+<li>1.9.x 插件版本：<code>ai_translate 1.9.28</code></li>
+<li>1.9.x 入口 SHA-256：<code>df69e8ed19a04afaacf0833221dd12d9095f0a17cab2dd31c718a1f968657b75</code></li>
+<li>1.9.x 发布 zip SHA-256：<code>a21f427c22b00b9aeb1fe3296a23f229c6a0091689a33b583aa1df4e72ca6035</code></li>
+<li>Hermes MCP 版本：<code>1.1.13</code></li>
+<li>Hermes MCP server SHA-256：<code>e2219adeb7b7215e3a275d4c8ff06c9cd71e9399df6fa604beae89f140331dc4</code></li>
+<li>Hermes MCP 发布 zip SHA-256：<code>dc0e20b11aefe1cd3ac467b3ac59da71f6464b278f9e11126d2b1e62bc16527b</code></li>
+<li>通用在线 MCP 版本：<code>0.3.2</code></li>
+<li>在线 MCP server SHA-256：<code>7231f74c7ce8db8ba2716f2b47d4de4e2507f3c5f0f29e7227c367c8d2ee3756</code></li>
+<li>在线 CLI SHA-256：<code>b5d47a4b8f872a3faee2c65f7636ed4e6e92736bb61806e24f586e7768687f66</code></li>
+<li>在线 MCP/CLI 发布 zip SHA-256：<code>11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8</code></li>
+<li>在线翻译技能版本：<code>0.3.2</code></li>
+<li>中文语音工坊版本：<code>0.3.1</code>，<strong>active</strong>（已接入发布列车）</li>
+<li>在线语音插件包 SHA-256：<code>4dfccfa1bf6f2459dd41c2e61a7c54ba2b47387f501a936328252aee0a9b15dd</code></li>
+<li>完全离线语音包 SHA-256：<code>04cbab0f53ba1061f5d7957cbbf90d8d61be046909e35202953bb889dc1dc839</code></li>
+<li>技能说明 SHA-256：<code>68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e</code></li>
+<li>技能核心定译表 SHA-256：<code>9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17</code></li>
+<li>技能包装脚本 SHA-256：<code>25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e</code></li>
+<li>技能发布 zip SHA-256：<code>d35e5d85b2ed730de08de2233413e36d5f6be0ef320a8b8f848d9eeeef278f87</code></li>
+<li>术语规模：两张 JSON 各 <strong>21581</strong> 条、13 个分类、条目数一致；canon 4169 /
+names 4341 / reference 13053 / technical 18。使用审计与回滚备份见
+<a href="audit-reports/TERMBASE_COMPACTION_20261126.json"><code>TERMBASE_COMPACTION_20261126.json</code></a>。</li>
+<li>下载链路官方哈希：llama.cpp <code>b11612</code> 的 6 个 Windows 包 + 4 个 HuggingFace 模型。</li>
+</ul>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Get-FileHash 'dist\ai_translate_plugin_v2.0.31.zip' -Algorithm SHA256
+Get-FileHash 'dist\ai_translate_plugin_v1.9.28.zip' -Algorithm SHA256
+Get-FileHash 'dist\stalker-translate-MCP-1.1.13.zip' -Algorithm SHA256
+Get-FileHash 'dist\stalker-translate-online-MCP-0.3.2.zip' -Algorithm SHA256
+Get-FileHash 'dist\stalker-translate-skill-0.3.2.zip' -Algorithm SHA256
+Get-FileHash 'dist\zh_voice_plugin_0.3.1.zip' -Algorithm SHA256"><pre><span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\ai_translate_plugin_v2.0.31.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256
+<span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\ai_translate_plugin_v1.9.28.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256
+<span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\stalker-translate-MCP-1.1.13.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256
+<span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\stalker-translate-online-MCP-0.3.2.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256
+<span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\stalker-translate-skill-0.3.2.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256
+<span class="pl-c1">Get-FileHash</span> <span class="pl-s"><span class="pl-pds">'</span>dist\zh_voice_plugin_0.3.1.zip<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Algorithm SHA256</pre></div>
+<p dir="auto">完整核对结果见 <a href="RELEASE_MANIFEST.md"><code>RELEASE_MANIFEST.md</code></a>。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">开发与测试</h2><a id="user-content-开发与测试" class="anchor" aria-label="Permalink: 开发与测试" href="#开发与测试"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="python tests/test_core_contracts.py       # 共享 core 契约
+python tests/test_monorepo_layout.py      # 结构、版本、镜像哈希
+python tests/test_zh_voice_shell.py        # 语音 worker/插件全链路
+python tools/build_voice_plugin.py --output dist/zh_voice_plugin_0.3.1.zip  # 在线插件代码包
+python tools/build_voice_offline.py --python-runtime &lt;Python根&gt; --worker-env &lt;语音venv&gt; --models &lt;模型根&gt; --bin &lt;bin目录&gt; --xrkit &lt;xrkit目录&gt; --output dist/zh_voice_offline_full_0.3.1.zip
+python tools/check.py                     # Monorepo 总门禁
+python tools/test_all.py                  # core + 当前 active 产品回归
+python tests/test_1_9x_core_adapter.py    # 1.9.x 适配器与独立包
+python tests/test_mcp_hermes_core_adapter.py # Hermes MCP 共享 core + stdio 全流程
+python tests/test_online_service.py        # 在线 Provider/缓存/预算/质量
+python tests/test_online_jobs.py           # 在线项目任务/断点/校验
+python tests/test_online_mcp_cli.py        # 在线 MCP stdio + CLI + 独立包
+python tests/test_skill.py                 # 通用技能包 + 跨平台包装脚本
+python tests/test_release_train.py         # 五产品发布列车清单与哈希
+python tools/build.py --product plugin_2x # 同步 core/assets 并重建 2.x 包
+python tools/build.py --product plugin_1_9x   # 重建 1.9.x 独立包
+python tools/build.py --product mcp_hermes    # 重建 Hermes MCP 独立包
+python tools/build.py --product mcp_online    # 重建通用在线 MCP/CLI 独立包
+python tools/build.py --product skill         # 重建通用翻译技能包
+python tools/build.py --product all --check   # 校验全部 active 产品
+python tools/release.py --check               # 校验五产品发布列车
+python tools/test_random20_per_mod.py &quot;&quot; 0 &quot;&quot; all   # 全 MOD 全文件判定链重放"><pre>python tests<span class="pl-k">/</span>test_core_contracts.py       <span class="pl-c"><span class="pl-c">#</span> 共享 core 契约</span>
+python tests<span class="pl-k">/</span>test_monorepo_layout.py      <span class="pl-c"><span class="pl-c">#</span> 结构、版本、镜像哈希</span>
+python tests<span class="pl-k">/</span>test_zh_voice_shell.py        <span class="pl-c"><span class="pl-c">#</span> 语音 worker/插件全链路</span>
+python tools<span class="pl-k">/</span>build_voice_plugin.py <span class="pl-k">--</span>output dist<span class="pl-k">/</span>zh_voice_plugin_0.<span class="pl-c1">3.1</span>.zip  <span class="pl-c"><span class="pl-c">#</span> 在线插件代码包</span>
+python tools<span class="pl-k">/</span>build_voice_offline.py <span class="pl-k">--</span>python<span class="pl-k">-</span>runtime <span class="pl-k">&lt;</span>Python根<span class="pl-k">&gt;</span> <span class="pl-k">--</span>worker<span class="pl-k">-</span>env <span class="pl-k">&lt;</span>语音venv<span class="pl-k">&gt;</span> <span class="pl-k">--</span>models <span class="pl-k">&lt;</span>模型根<span class="pl-k">&gt;</span> <span class="pl-k">--</span>bin <span class="pl-k">&lt;</span>bin目录<span class="pl-k">&gt;</span> <span class="pl-k">--</span>xrkit <span class="pl-k">&lt;</span>xrkit目录<span class="pl-k">&gt;</span> <span class="pl-k">--</span>output dist<span class="pl-k">/</span>zh_voice_offline_full_0.<span class="pl-c1">3.1</span>.zip
+python tools<span class="pl-k">/</span>check.py                     <span class="pl-c"><span class="pl-c">#</span> Monorepo 总门禁</span>
+python tools<span class="pl-k">/</span>test_all.py                  <span class="pl-c"><span class="pl-c">#</span> core + 当前 active 产品回归</span>
+python tests<span class="pl-k">/</span>test_1_9x_core_adapter.py    <span class="pl-c"><span class="pl-c">#</span> 1.9.x 适配器与独立包</span>
+python tests<span class="pl-k">/</span>test_mcp_hermes_core_adapter.py <span class="pl-c"><span class="pl-c">#</span> Hermes MCP 共享 core + stdio 全流程</span>
+python tests<span class="pl-k">/</span>test_online_service.py        <span class="pl-c"><span class="pl-c">#</span> 在线 Provider/缓存/预算/质量</span>
+python tests<span class="pl-k">/</span>test_online_jobs.py           <span class="pl-c"><span class="pl-c">#</span> 在线项目任务/断点/校验</span>
+python tests<span class="pl-k">/</span>test_online_mcp_cli.py        <span class="pl-c"><span class="pl-c">#</span> 在线 MCP stdio + CLI + 独立包</span>
+python tests<span class="pl-k">/</span>test_skill.py                 <span class="pl-c"><span class="pl-c">#</span> 通用技能包 + 跨平台包装脚本</span>
+python tests<span class="pl-k">/</span>test_release_train.py         <span class="pl-c"><span class="pl-c">#</span> 五产品发布列车清单与哈希</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product plugin_2x <span class="pl-c"><span class="pl-c">#</span> 同步 core/assets 并重建 2.x 包</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product plugin_1_9x   <span class="pl-c"><span class="pl-c">#</span> 重建 1.9.x 独立包</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product mcp_hermes    <span class="pl-c"><span class="pl-c">#</span> 重建 Hermes MCP 独立包</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product mcp_online    <span class="pl-c"><span class="pl-c">#</span> 重建通用在线 MCP/CLI 独立包</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product skill         <span class="pl-c"><span class="pl-c">#</span> 重建通用翻译技能包</span>
+python tools<span class="pl-k">/</span>build.py <span class="pl-k">--</span>product all <span class="pl-k">--</span>check   <span class="pl-c"><span class="pl-c">#</span> 校验全部 active 产品</span>
+python tools<span class="pl-k">/</span>release.py <span class="pl-k">--</span>check               <span class="pl-c"><span class="pl-c">#</span> 校验五产品发布列车</span>
+python tools<span class="pl-k">/</span>test_random20_per_mod.py <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-c1">0</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> all   <span class="pl-c"><span class="pl-c">#</span> 全 MOD 全文件判定链重放</span></pre></div>
+<p dir="auto">当前全量：30 个测试文件全绿（共享 core 12、Monorepo 结构 9、1.9.x 适配器 2、
+Hermes MCP 适配器 1、在线服务 6、在线项目任务 2、在线 MCP/CLI 全流程 1、
+技能包 1、发布列车 3、契约 67、功能回归 358、动态多路 42、提示词规则 46、
+页签与宿主门面 34、分享包 30、2.0.28 交付闸门 60、2.0.24 专项 27、
+2.0.25 专项 24，及各版本专项）；五个 active 产品构建门禁全部通过，2.x 发布一致性 25/25。
+1.9.x 另用原仓库 10 个功能测试文件在新包临时仓库中全量回归通过。
+2.0.28 新测试使用真实 X-Ray 解析器与临时文件，只在模型/宿主边界 programmable fake；
+覆盖零变化输出、旧账本迁移、取消与写盘失败、生成 ID 事务、终检假绿、token 序列、
+提示词串入、多语言字段、术语精确直取、同尺寸输出篡改、损坏定义表恢复和并发互斥。
+测试统一 <code>sys.dont_write_bytecode = True</code>，不会把 <code>.pyc</code> 写进随包目录。</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">许可</h2><a id="user-content-许可" class="anchor" aria-label="Permalink: 许可" href="#许可"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">本仓库自身代码按 <strong>GPL-3.0</strong> 分发，见 <a href="LICENSE"><code>LICENSE</code></a>。
+第三方来源与许可状态见 <a href="THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>：
+X-Ray 解析器参考 wzyddg/stalker_auto-trans-tool_remake（上游未声明许可证，版权归原作者）；
+llama.cpp（MIT）与 Hy-MT 模型（Apache-2.0）均不随仓库分发；
+术语库条目收割自 NS 汉化补丁（权威源）、GAMMA 汉化组、Gunslinger 人工汉化、
+CoP 官方中文、ANTHOLOGY 汉化整合包与 bilibili wiki（均未声明开源许可证，只保留署名）。
+该 GPL-3.0 许可不改变上述第三方组件的版权与授权状态。</p>
+</article></div>
