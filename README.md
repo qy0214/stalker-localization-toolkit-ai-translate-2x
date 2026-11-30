@@ -19,18 +19,6 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 
 未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。
 
-## 中文语音工坊
-
-- 第六成员 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.2，状态 **active**（已接入统一发布列车 suite-v2026.11.30，GitHub Release 已发布）；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。
-- 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。
-- 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。
-- 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、**增量预览**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。
-- **TTS 模型可插拔**：UI 可切换 qwen3_tts/command 适配器，本机基线 0.6B 仅是低门槛默认，硬件更好的用户可指向更大权重或接任意本地 TTS 引擎；设备/精度均可指定。
-- 环境扫描、pip 多源、CUDA PyTorch 三档（cu126/cu128/cu130，阿里云镜像优先）、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退；安装失败带 pip 输出摘要可定位根因（如 Python 3.14 无 torch wheel 的显式警告）。依赖安装固定 `av<19`。
-- **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
-- NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
-- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA256 `04cbab0f…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
-
 ## 统一发布列车
 
 当前列车：`2026.11.30`，tag：`suite-v2026.11.30`，已发布 GitHub Release（六产品 12 资产）。总清单与资产哈希见
@@ -130,25 +118,6 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 | **0.1.2**（未发布） | 护栏版 SKILL.md 重打包，因并入 0.2.0 回收产物。 |
 | **0.1.1**（2026.11.25 列车） | 纳入五合一单仓库，同步 core 1.0.1 与统一发布列车（tag suite-v2026.11.25）。 |
 | **0.1.0** | 首个通用技能包：平台中立工作流、MCP 优先/CLI 回退、跨平台包装脚本、内置运行时与独立分享包。 |
-
-### 中文语音工坊功能
-
-- **六页向导**：①环境与 worker（自动扫描 Python/GPU/显存/磁盘/依赖/模型，worker Python 校验与 3.14 警告）→ ②依赖（CUDA torch 三档自动安装，多源回退，失败带 pip 摘要）→ ③模型（Qwen3-TTS/Whisper 7 源测速下载 + 翻译模型档位）→ ④解包/台词（体检→扫描语音→xrkit 解包→Whisper ASR 台词表→共享运行时翻译）→ ⑤合成（按角色参考音克隆，增量预览）→ ⑥组包（WAV→OGG、JSGME 组包、全量验收、ZIP+SHA-256）。
-- **增量预览**：合成中每 20/50/100/200 组质量通过条目自动发布可跨电脑测试的 Preview MOD+ZIP；失败/近静音条目不进预览；原子替换 + versioned 快照。
-- **TTS 可插拔**：qwen3_tts（0.6B 基线）与 command 适配器（接任意本地 TTS 引擎如 GPT-SoVITS）；设备/精度可指定。
-- **TTS 崩溃护栏**：Markdown/表情/控制字符清洗、同字符重复折叠（防无限循环合成）、CUDA OOM 自动清缓存降级重试、超长文本人工复核。
-- **高级引擎规则**：fsgame 完整别名层序、存档头 entry_point（不猜测）、IX-Ray addon.init 依赖拓扑排序、本地化包按语言选择、`.xrignore` 排除、MO2 层序。
-
-### 中文语音工坊安装
-
-- **在线插件**（需网络，全程在线下载依赖与模型）：
-  1. 从 [Releases](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30) 下载 `zh_voice_plugin_0.3.2.zip`；
-  2. 解压到宿主工具集 `plugins/` 目录，重启工具集；
-  3. 按①→⑥页顺序执行；worker Python 请填 Python 3.12/3.13 的 `python.exe`（3.14 暂无 torch wheel）。
-- **完全离线包**（任意网络/硬件，解压即用零联网）：
-  1. 获取 `zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA-256 见旁车 `.sha256`；超 GitHub 上限走网盘分发）；
-  2. 解压到任意目录（支持中文/空格路径），双击 `启动语音工坊.bat`；
-  3. 启动器按本机硬件自动选后端（CUDA13→CUDA→Vulkan→CPU），无 N 卡回退 CPU 依然完整可用。
 
 ### 中文语音工坊迭代
 
@@ -355,6 +324,39 @@ python scripts/stalker_translate.py --config runtime/config.json translate "<MOD
 ```
 
 脚本会依次查找 `STALKER_TRANSLATE_ONLINE_CLI`、已安装 CLI、技能包内置 runtime 和源码树 CLI。
+
+## 中文语音工坊
+
+- 第六成员 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.2，状态 **active**（已接入统一发布列车 suite-v2026.11.30，GitHub Release 已发布）；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。158 项测试 + 冷启动环境验证 + 全量深审六项手段通过；真机听感与第二 MOD 验收持续推进。
+
+- 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。
+- 目标：以俄/英/乌原声为样本克隆音色，生成汉语语音并回写游戏语音树——面向任意 X-Ray/IX-Ray MOD，不绑定单一 MOD，不以开发机硬件为参考。
+- 已实现六页插件向导（环境/依赖/模型/解包台词/TTS/组包）、独立本地 Web UI（`python -m stalker_voice_core.webui`）、worker 心跳/取消、xrkit 解包、ASR 台词 manifest、Qwen3-TTS/命令合成、WAV→OGG、JSGME 组包与时长红标、**增量预览**（每 N 个质量通过组发布可跨电脑测试的 Preview MOD+ZIP，失败/近静音条目不进预览）。
+- **TTS 模型可插拔**：UI 可切换 qwen3_tts/command 适配器，本机基线 0.6B 仅是低门槛默认，硬件更好的用户可指向更大权重或接任意本地 TTS 引擎；设备/精度均可指定。
+- 环境扫描、pip 多源、CUDA PyTorch 三档（cu126/cu128/cu130，阿里云镜像优先）、Qwen/Whisper 模型 7 源测速下载均已接入；测速只排序，失败源仍逐个回退；安装失败带 pip 输出摘要可定位根因（如 Python 3.14 无 torch wheel 的显式警告）。依赖安装固定 `av<19`。
+- **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
+- NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
+- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA256 `8bf739ca…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
+
+### 功能
+
+- **六页向导**：①环境与 worker（自动扫描 Python/GPU/显存/磁盘/依赖/模型，worker Python 校验与 3.14 警告）→ ②依赖（CUDA torch 三档自动安装，多源回退，失败带 pip 摘要）→ ③模型（Qwen3-TTS/Whisper 7 源测速下载 + 翻译模型档位）→ ④解包/台词（体检→扫描语音→xrkit 解包→Whisper ASR 台词表→共享运行时翻译）→ ⑤合成（按角色参考音克隆，增量预览）→ ⑥组包（WAV→OGG、JSGME 组包、全量验收、ZIP+SHA-256）。
+- **增量预览**：合成中每 20/50/100/200 组质量通过条目自动发布可跨电脑测试的 Preview MOD+ZIP；失败/近静音条目不进预览；原子替换 + versioned 快照。
+- **TTS 可插拔**：qwen3_tts（0.6B 基线）与 command 适配器（接任意本地 TTS 引擎如 GPT-SoVITS）；设备/精度可指定。
+- **TTS 崩溃护栏**：Markdown/表情/控制字符清洗、同字符重复折叠（防无限循环合成）、CUDA OOM 自动清缓存降级重试、超长文本人工复核。
+- **高级引擎规则**：fsgame 完整别名层序、存档头 entry_point（不猜测）、IX-Ray addon.init 依赖拓扑排序、本地化包按语言选择、`.xrignore` 排除、MO2 层序。
+
+### 安装
+
+- **在线插件**（需网络，全程在线下载依赖与模型）：
+  1. 从 [Releases](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30) 下载 `zh_voice_plugin_0.3.2.zip`；
+  2. 解压到宿主工具集 `plugins/` 目录，重启工具集；
+  3. 按①→⑥页顺序执行；worker Python 请填 Python 3.12/3.13 的 `python.exe`（3.14 暂无 torch wheel）。
+- **完全离线包**（任意网络/硬件，解压即用零联网）：
+  1. 获取 `zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA-256 见旁车 `.sha256`；超 GitHub 上限走网盘分发）；
+  2. 解压到任意目录（支持中文/空格路径），双击 `启动语音工坊.bat`；
+  3. 启动器按本机硬件自动选后端（CUDA13→CUDA→Vulkan→CPU），无 N 卡回退 CPU 依然完整可用。
+
 
 ## 接入平台插件管理（注册表 / 检查更新 / 一键安装）
 
