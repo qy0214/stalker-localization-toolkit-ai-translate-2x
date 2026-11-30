@@ -332,11 +332,13 @@ def preflight_offline(root: str | Path, requested_backend="auto", *,
     llama = root / "bin/cuda/llama-server.exe"
     if llama.is_file():
         report["environment"]["STALKER_VOICE_LLAMA_SERVER"] = str(llama)
-    gguf = root / "models/Hy-MT3-1.8B-Q8_0.gguf"
-    if gguf.is_file():
-        # 包内翻译模型直指（桌面 Hy-MT3-1.8B-Q8_0，Apache-2.0 可分发）；
-        # 用户仍可用 STALKER_VOICE_TRANSLATE_MODEL/TIER 覆盖为其它档位。
-        report["environment"]["STALKER_VOICE_TRANSLATE_MODEL"] = str(gguf)
+    if (root / "models/Hy-MT3-1.8B-Q8_0.gguf").is_file():
+        # 包内带 Hy-MT3-1.8B-Q8_0（Apache-2.0 可分发）→ 走共享 core 正式
+        # mt3_q8 档：resolve 在 STALKER_VOICE_MODEL_DIR（=包内 models）命中，
+        # prompt_mode=hymt3 / model_id=hy-mt3 / 官方采样全部正确。
+        # 用户仍可用 STALKER_VOICE_TRANSLATE_TIER 覆盖为其它档位。
+        report["environment"].setdefault(
+            "STALKER_VOICE_TRANSLATE_TIER", "mt3_q8")
     return report
 
 

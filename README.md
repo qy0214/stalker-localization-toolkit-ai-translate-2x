@@ -337,7 +337,7 @@ python scripts/stalker_translate.py --config runtime/config.json translate "<MOD
 - **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
 - **断网翻译内置**：包内含 llama-server 引擎（CUDA）与 Hy-MT3-1.8B-Q8_0 翻译模型，ASR→翻译→合成→组包全流程零联网；双击启动器自动发现两者。
 - NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
-- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 9.5GB，SHA256 `f2e4f7ce…`，四组件 + 断网翻译引擎与模型；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
+- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 9.5GB，SHA256 `b92fe795e…`，四组件 + 断网翻译引擎与模型；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
 
 ### 功能
 
@@ -442,7 +442,7 @@ gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "
 - 在线翻译技能版本：`0.3.2`
 - 中文语音工坊版本：`0.3.2`，**active**（已接入发布列车）
 - 在线语音插件包 SHA-256：`aa9d9b782059d82748fdae40f2508ed37b072583213d8979cd523a4374f583c3`
-- 完全离线语音包 SHA-256：`f2e4f7cef46fa274`…（0.3.2，含 TTS 崩溃护栏与断网翻译能力）
+- 完全离线语音包 SHA-256：`b92fe795e5597566`…（0.3.2，含 TTS 崩溃护栏与断网翻译能力）
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
