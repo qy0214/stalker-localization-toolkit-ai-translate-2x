@@ -410,6 +410,64 @@ def merge_generated_extract(target, source):
             target[key] = value
 
 
+_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+
+def restore_xml_comments(source_text, output_text):
+    """把源 XML 里的注释恢复到产物文本里（vendor 重建 XML 时会丢注释）。
+
+    只做「插入缺失注释」，不改动任何元素/属性/正文：
+    - 用注释后面的首个起始标签作锚点，在产物里找同名同属性的标签，
+      把注释插回它前面并保留源的缩进；
+    - 产物里已有的注释（内容相同）不重复插入；
+    - 源注释本身非法（含 `--`）时跳过，避免产物变非法 XML。
+
+    返回恢复后的文本；无法安全恢复时原样返回 output_text。
+    """
+    if not source_text or not output_text:
+        return output_text
+    src_comments = _COMMENT_RE.findall(source_text)
+    if not src_comments:
+        return output_text
+    out_comments = _COMMENT_RE.findall(output_text)
+    out_set = {re.sub(r"\s+", " ", c).strip() for c in out_comments}
+    missing = [c for c in src_comments
+               if "--" not in c[4:-3] and re.sub(r"\s+", " ", c).strip() not in out_set]
+    if not missing:
+        return output_text
+    # 逐条注释：定位源里它后面的第一个起始标签，用完整标签串作锚点
+    result = output_text
+    for comment in missing:
+        idx = source_text.find(comment)
+        if idx < 0:
+            continue
+        tail = source_text[idx + len(comment):]
+        m = re.search(r"<([A-Za-z_][\w.:-]*)([^>]*?)/?>", tail)
+        if not m:
+            continue
+        anchor = m.group(0)
+        # 锚点必须在产物里恰好出现一次，才安全插入
+        if result.count(anchor) != 1:
+            continue
+        lead = ""
+        ls = source_text.rfind("\n", 0, idx)
+        if ls >= 0:
+            lead = source_text[ls + 1:idx]
+            if lead.strip():
+                lead = ""
+        # 只插入「注释 + 换行」，绝不改写产物里锚点原有的缩进/内容。
+        # 用锚点在 result 里的实际位置取其前置缩进，保持文件格式。
+        pos = result.find(anchor)
+        line_start = result.rfind("\n", 0, pos) + 1
+        out_lead = result[line_start:pos]
+        if out_lead.strip():
+            out_lead = ""
+        insert_at = line_start + len(out_lead)
+        result = (result[:insert_at] + comment + "\n" + out_lead
+                  + result[insert_at:])
+    return result
+
+
 _MOJIBAKE_CHARS = "ÐÑÃÂâ€™Ð„ÑŽ"
 
 def files_equal(a, b):

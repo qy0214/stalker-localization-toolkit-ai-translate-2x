@@ -11,6 +11,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+import stalker_translate_core as _core
 from stalker_translate_core import (
     GlossaryIndex,
     QualityIssue,
@@ -20,6 +21,7 @@ from stalker_translate_core import (
     runtime_tokens_match,
 )
 from stalker_translate_core.pipeline import _PLACEHOLDER_RETRY_NOTE
+from stalker_translate_core.telemetry import telemetry_span
 
 from .config import Config
 from .engine import MODE_ONLINE, BatchStore, OnlineEngine
@@ -140,6 +142,39 @@ class JsonCache:
             self.db.close()
 
 
+_AUDIT_KEYS = frozenset({
+    "job_id", "kind", "key", "pipeline", "provider", "request_id", "state",
+    "error_type", "reason", "applied", "unknown", "rejected",
+    "submitted", "input_tokens", "output_tokens", "total_tokens", "elapsed",
+    "duration_ms", "cost_usd", "entries", "files", "usage", "engine_usage",
+})
+_AUDIT_COUNTERS = frozenset({
+    "applied", "unknown", "rejected", "submitted", "input_tokens",
+    "output_tokens", "total_tokens", "entries", "files",
+})
+_AUDIT_METRICS = frozenset({"elapsed", "duration_ms", "cost_usd"})
+_AUDIT_USAGE_KEYS = ("input_tokens", "output_tokens", "total_tokens")
+
+
+def _audit_payload(payload):
+    safe = {}
+    for key, value in payload.items():
+        if key not in _AUDIT_KEYS:
+            continue
+        if key in ("usage", "engine_usage") and isinstance(value, dict):
+            for usage_key in _AUDIT_USAGE_KEYS:
+                if usage_key in value:
+                    safe[usage_key] = value[usage_key]
+            continue
+        if key in _AUDIT_COUNTERS and type(value) is int and value >= 0:
+            safe[key] = value
+        elif key in _AUDIT_METRICS and type(value) in (int, float):
+            safe[key] = float(value)
+        elif type(value) is str:
+            safe[key] = value[:128]
+    return safe
+
+
 class Audit:
     def __init__(self, path: Path):
         path.mkdir(parents=True, exist_ok=True)
@@ -147,10 +182,20 @@ class Audit:
         self.lock = threading.Lock()
 
     def record(self, event: str, **payload: Any) -> None:
-        row = {"ts": time.time(), "event": event, **payload}
-        with self.lock:
-            with self.path.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        safe = _audit_payload(payload)
+        row = {"ts": time.time(), "event": str(event)[:80], **safe}
+        attributes = {"component": "online", "operation": "request"}
+        for key in ("input_tokens", "output_tokens", "total_tokens"):
+            if key in safe:
+                attributes[key] = safe[key]
+        if "elapsed" in safe:
+            attributes["duration_ms"] = safe["elapsed"] * 1000
+        if "cost_usd" in safe:
+            attributes["cost_usd"] = safe["cost_usd"]
+        with telemetry_span("request", attributes):
+            with self.lock:
+                with self.path.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def quality_issues(source: str, translated: str, target_lang: str) -> tuple[QualityIssue, ...]:
@@ -175,8 +220,9 @@ class TranslationService:
         self.provider = provider
         self.glossary = glossary
         self.pipeline = pipeline_fingerprint({
-            "core": "1.0.1", "provider": provider.name, "model": provider.model,
-            "assets": asset_fingerprint, "prompt": "online-v2",
+            "core": _core.__version__, "provider": provider.name,
+            "model": provider.model, "assets": asset_fingerprint,
+            "prompt": "online-v2", "qa_policy": cfg.qa_policy,
         })
         self.limiter = RateLimiter(cfg.rpm, cfg.tpm)
         self.budget = BudgetTracker(cfg)

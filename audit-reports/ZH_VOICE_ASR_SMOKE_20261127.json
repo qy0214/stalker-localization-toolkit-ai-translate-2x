@@ -1,0 +1,8 @@
+{
+  "model": "faster-whisper-small",
+  "device": "cpu",
+  "compute_type": "int8",
+  "elapsed_sec": 10.22,
+  "language": "zh",
+  "text": "你叫什么名字?或是一个前行者?"
+}

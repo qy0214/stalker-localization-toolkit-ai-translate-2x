@@ -25,9 +25,11 @@ class MonorepoLayoutTests(unittest.TestCase):
             "products/plugin_1_9x/manifest.json",
             "products/mcp_hermes/manifest.json",
             "products/mcp_online/manifest.json",
-            "products/voice_plugin/manifest.json",
+            "products/zh_voice/manifest.json",
             "plugins/zh_voice/plugin.py",
             "core/stalker_voice_core/__init__.py",
+            "core/stalker_voice_core/webui.py",
+            "products/zh_voice/启动语音工坊.bat",
             "skills/stalker-translate/manifest.json",
             "skills/stalker-translate/SKILL.md",
             "skills/stalker-translate/scripts/stalker_translate.py",
@@ -55,16 +57,17 @@ class MonorepoLayoutTests(unittest.TestCase):
         self.assertEqual(manifest["runtime"], "mcp_online")
         self.assertEqual(manifest["status"], "active")
 
-    def test_voice_plugin_is_pending_and_not_release_ready(self):
+    def test_zh_voice_is_pending_and_not_release_ready(self):
         versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
         manifest = json.loads(
-            (ROOT / "products/voice_plugin/manifest.json").read_text(encoding="utf-8")
+            (ROOT / "products/zh_voice/manifest.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(manifest["version"], versions["voice_plugin"])
+        self.assertEqual(manifest["version"], versions["zh_voice"])
         self.assertEqual(manifest["status"], "pending")
         self.assertIsNone(manifest["core"])
         self.assertIsNone(manifest["package"])
-        self.assertIn("Qwen3-TTS 原音色克隆合成", manifest["reserved"])
+        self.assertTrue(any("Qwen3-TTS" in item for item in manifest["capabilities"]))
+        self.assertIn("真实游戏单 NPC 端到端验证", manifest["reserved"])
 
     def test_2x_asset_mirror_matches_canonical_assets(self):
         canonical = AssetBundle.load(ROOT / "assets").hashes

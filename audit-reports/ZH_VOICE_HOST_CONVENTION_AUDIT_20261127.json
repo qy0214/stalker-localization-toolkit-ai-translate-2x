@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-27",
+  "host_source_scope": "platform-src is BETA.245; B250 behavior verified from packaged host probes and existing integration",
+  "reused_host_capabilities": [
+    "api.host.http_get/http_post for small local worker JSON requests",
+    "ui.post with on_ui_thread fast path and timer fallback",
+    "zero-argument page builders and host-owned tabs",
+    "CREATE_NO_WINDOW for unavoidable worker subprocesses"
+  ],
+  "self_implemented_in_worker": [
+    "GB model multi-source probing and resumable downloads",
+    "streaming progress and cancellation for dependency/model setup",
+    "torch/CUDA isolation from the plugin host",
+    "worker-relative ffmpeg discovery for host-bundled tools"
+  ],
+  "verification": {
+    "unit_tests": 47,
+    "plugin_shell_checks": 44,
+    "monorepo_gate": "passed",
+    "b250_python_plugin_import": "passed"
+  }
+}

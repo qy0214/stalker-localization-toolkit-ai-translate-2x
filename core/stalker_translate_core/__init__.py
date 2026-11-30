@@ -11,6 +11,15 @@ from .domain import (
     TranslationRequest,
     TranslationResult,
 )
+from .formats import (
+    FormatRegistry,
+    detect_format,
+    parse_document,
+    render_document,
+    translate_document,
+    translate_file,
+    validate_document_data,
+)
 from .glossary import (
     GlossaryIndex,
     UserGlossaryStore,
@@ -26,6 +35,7 @@ from .mcp import PROTOCOL_VERSION, SERVER_INSTRUCTIONS, TOOL_DEFINITIONS, tool_r
 from .offline_job import OfflineTranslationJob
 from .termbase import Termbase
 from .pipeline import (
+    InfrastructureError,
     OutputTruncated,
     _has_translatable_text,
     budget_max_tokens,
@@ -53,12 +63,14 @@ __all__ = [
     "AuditSinkPort",
     "Budget",
     "CancellationTokenPort",
+    "FormatRegistry",
     "GlossaryIndex",
     "GlossaryPort",
     "JobSpec",
     "JobState",
     "JobStatus",
     "OfflineTranslationJob",
+    "InfrastructureError",
     "OutputTruncated",
     "ParserPort",
     "ProjectRepositoryPort",
@@ -79,6 +91,7 @@ __all__ = [
     "UserGlossaryStore",
     "_has_translatable_text",
     "budget_max_tokens",
+    "detect_format",
     "detect_text_lang",
     "evaluate_lqa",
     "flatten_glossary",
@@ -87,7 +100,9 @@ __all__ = [
     "layer_counts",
     "load_glossary_json",
     "load_termbase_document",
+    "parse_document",
     "pipeline_fingerprint",
+    "render_document",
     "render_junit",
     "render_sarif",
     "resolve_asset_root",
@@ -97,6 +112,9 @@ __all__ = [
     "session_term_shape",
     "sha256_file",
     "tool_result",
+    "translate_document",
+    "translate_file",
+    "validate_document_data",
 ]
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"

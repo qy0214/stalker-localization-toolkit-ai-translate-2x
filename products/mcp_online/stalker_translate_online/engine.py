@@ -43,9 +43,13 @@ MODE_AGENT = "agent"
 
 
 def request_key(kind: str, model: str, messages: list[dict[str, str]],
-                temperature: float | None, max_tokens: int | None) -> str:
+                temperature: float | None, max_tokens: int | None,
+                target_lang: str = "chs", qa_policy: str = "default",
+                pipeline: str = "") -> str:
     payload = {"kind": kind, "model": model, "messages": messages,
-               "temperature": temperature, "max_tokens": max_tokens}
+               "temperature": temperature, "max_tokens": max_tokens,
+               "target_lang": target_lang, "qa_policy": qa_policy,
+               "pipeline": pipeline}
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -298,7 +302,9 @@ class OnlineEngine:
                     {"role": "user", "content": user}]
         return self.dispatch("batch",
                              request_key("batch", self.model, messages,
-                                         temperature, used_max),
+                                         temperature, used_max, tgt_lang,
+                                         getattr(self.cfg, "qa_policy", "default"),
+                                         self.pipeline),
                              messages, used_max, temperature, lines)
 
     # ── 键与消息（探测与调用共用同一装配） ──────────────────────────
@@ -330,7 +336,9 @@ class OnlineEngine:
                     else budget_max_tokens(len(str(text or "")), self.ctx_size))
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": user}]
-        key = request_key("single", self.model, messages, temperature, used_max)
+        key = request_key("single", self.model, messages, temperature, used_max,
+                          tgt_lang, getattr(self.cfg, "qa_policy", "default"),
+                          self.pipeline)
         return system, user, used_max, key
 
     def probe(self, text, src_lang, tgt_lang, glossary_hits=None,

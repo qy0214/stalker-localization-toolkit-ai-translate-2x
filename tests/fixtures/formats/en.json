@@ -1,0 +1,13 @@
+{
+  "language": "en",
+  "hud": {
+    "enter": "Press {key} to enter",
+    "health": "Health: {value}%",
+    "special/key~name": "Use [item]"
+  },
+  "quests": [
+    "Find %d artifacts",
+    {"title": "The Zone awaits"}
+  ],
+  "0": "Numeric keys are valid IDs"
+}

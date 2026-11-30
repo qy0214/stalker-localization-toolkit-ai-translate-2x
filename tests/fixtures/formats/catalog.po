@@ -1,0 +1,21 @@
+# Translation catalog for theZone UI.
+msgid ""
+msgstr ""
+"Project-Id-Version: zone-ui 1.0\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. HUD prompt shown after entering the zone
+msgctxt "hud.enter"
+msgid "Press {key} to enter the Zone"
+msgstr "按 {key} 进入隔离区"
+
+#, fuzzy
+msgid "Artifact detected"
+msgstr "检测到遗物"
+
+msgid "Found %d artifact"
+msgid_plural "Found %d artifacts"
+msgstr[0] "找到 %d 件遗物"
+msgstr[1] "找到 %d 件遗物"

@@ -42,6 +42,41 @@ _FSGAME_RE = re.compile(
     r"(true|false)\s*\|\s*(true|false)\s*\|\s*(.*?)\s*$",
     re.IGNORECASE)
 
+# X-Ray/IX-Ray 的存档后缀不是某一款 MOD 的私有约定：既覆盖传统 db/xdb，
+# 也覆盖 .sqfs 与 .sq_base/.sq_patch_*/.sq_<resource> 等 SquashFS 命名。
+_LEGACY_ARCHIVE_RE = re.compile(
+    r"\.(?:xdb|dbc|db(?:\d+|[a-z]\d*(?:_[a-z0-9#_-]+)?|_[a-z0-9#_-]+)?)$",
+    re.IGNORECASE)
+_SQUASHFS_ARCHIVE_RE = re.compile(
+    r"\.sq(?:fs|_[a-z0-9][a-z0-9_-]*)$", re.IGNORECASE)
+
+
+def is_archive_path(path):
+    """判断 X-Ray/IX-Ray 存档路径，不依赖具体游戏或 MOD 名称。"""
+    name = os.path.basename(os.fspath(path))
+    return bool(_LEGACY_ARCHIVE_RE.search(name) or
+                _SQUASHFS_ARCHIVE_RE.search(name))
+
+
+def archive_format(path):
+    """返回 legacy_db / squashfs / unknown，供发现与解包通道选择。"""
+    name = os.path.basename(os.fspath(path))
+    if _LEGACY_ARCHIVE_RE.search(name):
+        return "legacy_db"
+    if _SQUASHFS_ARCHIVE_RE.search(name):
+        return "squashfs"
+    return "unknown"
+
+
+def archive_source_name(path):
+    """去掉完整存档后缀，避免 gamedata.sq_patch_2 退化成 gamedata.sq_patch。"""
+    name = os.path.basename(os.fspath(path))
+    for pattern in (_LEGACY_ARCHIVE_RE, _SQUASHFS_ARCHIVE_RE):
+        match = pattern.search(name)
+        if match:
+            return name[:match.start()] or name
+    return os.path.splitext(name)[0]
+
 
 def detect_game(root):
     """识别游戏类型。返回 dict(kind, label, evidence)。"""
@@ -136,20 +171,44 @@ def check_jsgme(root):
     }
 
 
-def list_archives(root):
-    """枚举游戏根与 bin 下的 X-Ray 存档（.db* / .xdb）。"""
+def list_archives(root, recursive=False, max_depth=4):
+    """枚举 X-Ray/IX-Ray 存档；默认只扫游戏根与 bin，兼容既有 scan 契约。
+
+    ``recursive=True`` 用于 Anomaly 的 ``db/``、CryRay 的 ``database/`` 等
+    嵌套布局；不跟随符号链接，也不混入 MODS、备份、解包产出和存档目录。
+    """
+    root = os.path.abspath(root)
     found = []
-    for sub in ("", "bin"):
-        base = os.path.join(root, sub) if sub else root
-        if not os.path.isdir(base):
-            continue
-        for fn in sorted(os.listdir(base)):
-            low = fn.lower()
-            if low.endswith((".db", ".db0", ".db1", ".db2", ".db3",
-                             ".db4", ".db5", ".db6", ".db7", ".db8",
-                             ".db9", ".dbc", ".xdb", ".sqfs")):
-                found.append(os.path.normpath(os.path.join(sub, fn))
-                             if sub else fn)
+    if not os.path.isdir(root):
+        return found
+    excluded = {
+        "mods", "_jsgme_mods", "backups", "backup", "voice_src",
+        "zh_voice_src", "_appdata_", "appdata", "saves", "savedgames",
+        ".git", "__pycache__",
+    }
+    if recursive:
+        for dirpath, dirnames, filenames in os.walk(root):
+            relative_dir = os.path.relpath(dirpath, root)
+            depth = 0 if relative_dir == "." else len(relative_dir.split(os.sep))
+            dirnames[:] = sorted(
+                name for name in dirnames
+                if name.lower() not in excluded
+                and not os.path.islink(os.path.join(dirpath, name))
+                and depth < max_depth)
+            for fn in sorted(filenames):
+                full = os.path.join(dirpath, fn)
+                if not os.path.islink(full) and is_archive_path(fn):
+                    found.append(os.path.relpath(full, root))
+    else:
+        for sub in ("", "bin"):
+            base = os.path.join(root, sub) if sub else root
+            if not os.path.isdir(base):
+                continue
+            for fn in sorted(os.listdir(base)):
+                full = os.path.join(base, fn)
+                if not os.path.islink(full) and is_archive_path(fn):
+                    found.append(os.path.normpath(os.path.join(sub, fn))
+                                 if sub else fn)
     return found
 
 

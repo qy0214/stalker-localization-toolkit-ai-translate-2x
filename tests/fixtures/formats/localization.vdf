@@ -1,0 +1,14 @@
+"Localization"
+{
+    // Gameplay strings stay in source order for translators.
+    "Tokens"
+    {
+        "enter_zone" "Press {key} to enter"
+        "artifact_count" "Artifacts: %d"
+        "unicode" "Добро пожаловать в Зону"
+    }
+    "Dialogue"
+    {
+        "trader" "Good hunting, stalker."
+    }
+}

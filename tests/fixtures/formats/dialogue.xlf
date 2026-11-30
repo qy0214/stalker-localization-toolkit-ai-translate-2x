@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" target-language="zh-CN" datatype="plaintext" original="zone-ui">
+    <body>
+      <group id="hud">
+        <trans-unit id="hud.enter" resname="enter_zone">
+          <source>Press <ph id="1">&lt;Enter&gt;</ph> to continue</source>
+          <target state="new"/>
+          <note>Keep the key name untranslated.</note>
+        </trans-unit>
+        <trans-unit id="hud.health">
+          <source>Health: {value}%</source>
+          <target state="translated">生命值：{value}%</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>

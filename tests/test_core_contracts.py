@@ -540,12 +540,14 @@ class StandaloneJobTests(unittest.TestCase):
             termbase_path.write_text("{}", encoding="utf-8")
             source = root / "source.xml"
             output = root / "output.xml"
-            source.write_text(
-                '<?xml version="1.0" encoding="utf-8"?>\n'
-                '<string_table version="1">\n<!-- note -->\n'
-                '<string id="a" custom="1"><text>Hello.</text></string>\n'
-                '<string id="b"><text>Welcome.</text></string>\n'
-                '</string_table>\n', encoding="utf-8")
+            # ★ 显式写 LF 字节：Windows 上 write_text 会把 \n 转成 \r\n，
+            # 导致末尾「产物改 CRLF 应报警」的断言因源本身已是 CRLF 而失效。
+            source.write_bytes(
+                ('<?xml version="1.0" encoding="utf-8"?>\n'
+                 '<string_table version="1">\n<!-- note -->\n'
+                 '<string id="a" custom="1"><text>Hello.</text></string>\n'
+                 '<string id="b"><text>Welcome.</text></string>\n'
+                 '</string_table>\n').encode("utf-8"))
             job = OfflineTranslationJob(
                 load_vendor(str(ROOT / "assets/xray_pkg.zip")), None,
                 str(root), "text", "eng", "chs", out_dir=str(root),

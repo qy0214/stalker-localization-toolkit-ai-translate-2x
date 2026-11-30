@@ -2,6 +2,7 @@
 """通用在线翻译技能包与包装脚本测试。"""
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -45,12 +47,15 @@ class SkillTests(unittest.TestCase):
             skill_text = (extract / "SKILL.md").read_text(encoding="utf-8")
             self.assertNotIn("Hermes", skill_text)
             self.assertNotIn("C:\\Users", skill_text)
-            # 0.3.0 知识技能契约：核心表引用、三命令、熔断、不做 API 编排
+            # 0.3.0 知识技能契约：核心表引用、薄命令、熔断、不做 API 编排
             self.assertIn("硬性规则", skill_text)
             self.assertIn("本地小模型", skill_text)
             self.assertIn("不做 API 编排", skill_text)
             self.assertIn("GLOSSARY-CORE", skill_text)
             self.assertIn("plan/extract/merge/validate", skill_text)
+            for command in ("preview", "review", "polish"):
+                self.assertIn(command, skill_text)
+            self.assertIn("user_protected", skill_text)
             self.assertNotIn("stats/extract/merge", skill_text)
             self.assertRegex(skill_text, r"engine_required")
             gloss = (extract / "GLOSSARY-CORE.md").read_text(encoding="utf-8")
@@ -65,14 +70,17 @@ class SkillTests(unittest.TestCase):
                 env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, encoding="utf-8", timeout=30)
             self.assertEqual(help_result.returncode, 0, help_result.stderr)
-            # 0.2.0 教训：wrapper 白名单必须转发技能契约命令（0.3.0 三命令）
+            # wrapper 白名单必须转发技能契约的全部七个命令。
             wrapper_src = wrapper.read_text(encoding="utf-8")
-            for cmd in ('"plan"', '"extract"', '"merge"'):
+            for cmd in ('"plan"', '"extract"', '"merge"', '"validate"',
+                        '"preview"', '"review"', '"polish"'):
                 self.assertIn(cmd, wrapper_src,
                               "wrapper 必须转发 %s" % cmd)
             self.assertNotIn('"pending"', wrapper_src,
                              "旧协议命令应已退役")
-            self.assertIn("plan", help_result.stdout)
+            for command in ("plan", "extract", "merge", "validate",
+                            "preview", "review", "polish"):
+                self.assertIn(command, help_result.stdout)
 
             mod = base / "mod"
             (mod / "text").mkdir(parents=True)
@@ -103,6 +111,47 @@ class SkillTests(unittest.TestCase):
                 self.assertEqual(json.loads(text.stdout)["translation"], "普里皮亚季")
             finally:
                 mock.stop()
+
+
+class WrapperForwardingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = ROOT / "skills" / "stalker-translate" / "scripts" / "stalker_translate.py"
+        spec = importlib.util.spec_from_file_location("stalker_skill_wrapper", path)
+        cls.wrapper = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.wrapper)
+
+    def _forwarded(self, argv):
+        completed = subprocess.CompletedProcess([], 0)
+        with mock.patch.object(self.wrapper, "candidates",
+                               return_value=[["fake-cli"]]), \
+                mock.patch.object(self.wrapper.shutil, "which",
+                                  return_value="fake-cli"), \
+                mock.patch.object(self.wrapper.subprocess, "run",
+                                  return_value=completed) as run:
+            self.assertEqual(self.wrapper.main(argv), 0)
+        return run.call_args.args[0]
+
+    def test_preview_review_polish_forward_all_arguments(self):
+        preview = self._forwarded([
+            "preview", "MOD", "--output-dir", "OUT", "--limit", "12",
+            "--source-lang", "eng", "--target-lang", "chs"])
+        self.assertEqual(preview, [
+            "fake-cli", "preview", "MOD", "--limit", "12",
+            "--output-dir", "OUT", "--source-lang", "eng",
+            "--target-lang", "chs"])
+        review = self._forwarded([
+            "review", "MOD", "--output-dir", "OUT", "--approve", "abc",
+            "--reject", "def", "--source-lang", "eng",
+            "--target-lang", "chs"])
+        self.assertEqual(review, [
+            "fake-cli", "review", "MOD", "--approve", "abc", "--reject",
+            "def", "--output-dir", "OUT", "--source-lang", "eng",
+            "--target-lang", "chs"])
+        polish = self._forwarded(["polish", "MOD", "--output-dir", "OUT"])
+        self.assertEqual(polish, [
+            "fake-cli", "polish", "MOD", "--output-dir", "OUT",
+            "--source-lang", "auto", "--target-lang", "chs"])
 
 
 if __name__ == "__main__":

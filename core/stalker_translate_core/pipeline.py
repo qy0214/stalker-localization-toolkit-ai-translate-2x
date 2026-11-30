@@ -11,6 +11,20 @@ class OutputTruncated(Exception):
     """模型输出因 token 上限被截断，必须切短后重试。"""
 
 
+class InfrastructureError(BaseException):
+    """翻译基础设施故障（引擎未运行、连接失败、进程退出、就绪超时）。
+
+    继承 BaseException 而非 Exception 是刻意的：管线里有大量
+    `except Exception` 用于「模型输出不合格就重试/保留原文」，
+    基础设施故障绝不能被它们吞掉而伪装成条目级失败落盘。
+    它必须穿透到 table.py 的专门捕获点，中止整批、作废重跑。
+
+    - 模型输出不合格 → 重试/保留原文，属条目级问题；
+    - 基础设施故障 → 整批不可信，禁止落盘为「保留原文」。
+    """
+
+
+
 TRANSLATION_SYS_PROMPT = (
     "你是《潜行者 S.T.A.L.K.E.R.》后末日游戏的专业译员，"
     "输入为对话、任务或物品文本。遵守以下规则。\n"

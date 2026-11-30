@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-11-27T00:58:19+08:00",
+  "generated_at": "2026-11-30T12:03:07+08:00",
   "workspace": ".",
   "scope": "AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x",
   "git": {
     "branch": "monorepo-migration",
-    "commit": "1dd39e7",
+    "commit": "7ef3194",
     "dirty": true,
     "dirty_files": [
-      "M CHANGELOG.md",
+      "M .github/workflows/ci.yml",
+      " M CHANGELOG.md",
       " M README.md",
       " M RELEASE_TRAIN.md",
-      " M assets/glossary_builtin.json",
-      " M assets/stalker_termbase.json",
       " M compatibility.json",
-      " M core/pyproject.toml",
       " M core/stalker_translate_core/__init__.py",
-      " M core/stalker_translate_core/glossary.py",
+      " M core/stalker_translate_core/exchange.py",
       " M core/stalker_translate_core/job.py",
-      " M core/stalker_translate_core/matching.py",
       " M core/stalker_translate_core/mcp.py",
-      " M core/stalker_translate_core/models.py",
       " M core/stalker_translate_core/offline_job.py",
       " M core/stalker_translate_core/pipeline.py",
       " M core/stalker_translate_core/project.py",
+      " M core/stalker_translate_core/runtime.py",
       " M core/stalker_translate_core/single_text.py",
       " M core/stalker_translate_core/table.py",
-      " M core/stalker_translate_core/termbase.py",
-      " M core/stalker_translate_core/xray.py"
+      " M core/stalker_translate_core/xray.py",
+      " M core/stalker_voice_core/__init__.py",
+      " M core/stalker_voice_core/audio.py",
+      " M core/stalker_voice_core/detect.py",
+      " M core/stalker_voice_core/extract.py"
     ]
   },
   "versions": {
-    "plugin_version": "2.0.30",
-    "expected_plugin_version": "2.0.30",
+    "plugin_version": "2.0.31",
+    "expected_plugin_version": "2.0.31",
     "plugin_api": 1,
     "target_toolkit": "STALKER Localization Toolkit 2.x"
   },
@@ -40,32 +40,32 @@
       "role": "插件入口",
       "path": "plugins\\ai_translate\\plugin.py",
       "exists": true,
-      "size": 236023,
-      "sha256": "05a82aea4d21024382485fa2266da31143ceead8250a02f721c17c52ce133d2b",
+      "size": 227850,
+      "sha256": "7b5d8a1756d29ae2544c7945b28275e76e4febf80491497e22b7dcc45c427962",
       "note": "2.x 目录插件（api.ui 门面）"
     },
     {
       "role": "插件分享目录",
       "path": "plugins\\ai_translate",
       "exists": true,
-      "size": 2831997,
+      "size": 3011483,
       "sha256": "",
-      "note": "29 个文件（目录）"
+      "note": "42 个文件（目录）"
     },
     {
       "role": "插件发布 zip",
-      "path": "dist\\ai_translate_plugin_v2.0.30.zip",
+      "path": "dist\\ai_translate_plugin_v2.0.31.zip",
       "exists": true,
-      "size": 957189,
-      "sha256": "9ac081a753101f84b0089b97eeb270d7f24df2fe6d962598ed4d0e638f1fe5fc",
+      "size": 1008141,
+      "sha256": "8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82",
       "note": "当前发布包"
     },
     {
       "role": "平台安装包（顶层 ai_translate/）",
-      "path": "dist\\ai_translate_plugin_v2.0.30_install.zip",
+      "path": "dist\\ai_translate_plugin_v2.0.31_install.zip",
       "exists": true,
-      "size": 956725,
-      "sha256": "1564f79e14f13381a02755c1fe4a60d9fb1fb012e1984bee1ef3325137d48989",
+      "size": 1007469,
+      "sha256": "dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413",
       "note": "给平台插件管理器直接解压用"
     },
     {
@@ -102,8 +102,8 @@
     }
   ],
   "zip": {
-    "path": "dist\\ai_translate_plugin_v2.0.30.zip",
-    "sha256": "9ac081a753101f84b0089b97eeb270d7f24df2fe6d962598ed4d0e638f1fe5fc",
+    "path": "dist\\ai_translate_plugin_v2.0.31.zip",
+    "sha256": "8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82",
     "entries": [
       "plugins/ai_translate/assets/THIRD_PARTY_NOTICES.txt",
       "plugins/ai_translate/assets/glossary_builtin.json",
@@ -115,6 +115,18 @@
       "plugins/ai_translate/stalker_translate_core/domain.py",
       "plugins/ai_translate/stalker_translate_core/estimation.py",
       "plugins/ai_translate/stalker_translate_core/exchange.py",
+      "plugins/ai_translate/stalker_translate_core/formats/__init__.py",
+      "plugins/ai_translate/stalker_translate_core/formats/ass.py",
+      "plugins/ai_translate/stalker_translate_core/formats/base.py",
+      "plugins/ai_translate/stalker_translate_core/formats/json_localization.py",
+      "plugins/ai_translate/stalker_translate_core/formats/locres.py",
+      "plugins/ai_translate/stalker_translate_core/formats/pipeline.py",
+      "plugins/ai_translate/stalker_translate_core/formats/po.py",
+      "plugins/ai_translate/stalker_translate_core/formats/registry.py",
+      "plugins/ai_translate/stalker_translate_core/formats/renpy.py",
+      "plugins/ai_translate/stalker_translate_core/formats/srt.py",
+      "plugins/ai_translate/stalker_translate_core/formats/vdf.py",
+      "plugins/ai_translate/stalker_translate_core/formats/xliff.py",
       "plugins/ai_translate/stalker_translate_core/glossary.py",
       "plugins/ai_translate/stalker_translate_core/job.py",
       "plugins/ai_translate/stalker_translate_core/matching.py",
@@ -130,6 +142,7 @@
       "plugins/ai_translate/stalker_translate_core/script.py",
       "plugins/ai_translate/stalker_translate_core/single_text.py",
       "plugins/ai_translate/stalker_translate_core/table.py",
+      "plugins/ai_translate/stalker_translate_core/telemetry.py",
       "plugins/ai_translate/stalker_translate_core/termbase.py",
       "plugins/ai_translate/stalker_translate_core/text.py",
       "plugins/ai_translate/stalker_translate_core/vendor.py",
@@ -191,7 +204,7 @@
     {
       "check": "插件版本 == 预期",
       "ok": true,
-      "detail": "PLUGIN_INFO 2.0.30 / 预期 2.0.30"
+      "detail": "PLUGIN_INFO 2.0.31 / 预期 2.0.31"
     },
     {
       "check": "PLUGIN_API == 1（2.x 宿主契约）",
@@ -221,7 +234,7 @@
     {
       "check": "zip 文件名含插件版本",
       "ok": true,
-      "detail": "ai_translate_plugin_v2.0.30.zip"
+      "detail": "ai_translate_plugin_v2.0.31.zip"
     },
     {
       "check": "zip 条目 == 预期文件",
@@ -330,7 +343,7 @@
     "termbase_meta_total": 21581
   },
   "tracked": {
-    "files": 1504,
-    "bytes": 73632185
+    "files": 1552,
+    "bytes": 72071598
   }
 }

@@ -38,6 +38,9 @@ jobs:
     name: full suite + release gates
     runs-on: windows-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -47,6 +50,28 @@ jobs:
       # 全 31 个测试文件由 tools/test_all.py 动态发现，杜绝新增测试漏接。
       - name: All tests (dynamic discovery)
         run: python tools/test_all.py
+
+      - name: LQA gate (SARIF and JUnit artifacts)
+        run: >-
+          python tools/lqa_gate.py
+          --sarif artifacts/lqa.sarif
+          --junit artifacts/lqa.xml
+          --json artifacts/lqa.json
+      - name: Upload LQA report artifacts
+        if: ${{ always() && hashFiles('artifacts/lqa.*') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lqa-reports
+          path: artifacts/lqa.*
+          if-no-files-found: ignore
+      - name: Upload LQA SARIF to code scanning
+        if: ${{ always() && hashFiles('artifacts/lqa.sarif') != '' }}
+        # Fork PR tokens cannot write security events; keep that upload best-effort.
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          sarif_file: artifacts/lqa.sarif
+          category: lqa
 
       - name: Monorepo manifest gate
         run: python tools/check.py

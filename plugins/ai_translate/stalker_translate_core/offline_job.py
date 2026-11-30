@@ -30,7 +30,7 @@ from .glossary import (
     session_category,
     session_term_shape,
 )
-from .job import JobPipeline
+from .job import JobPipeline, StaleOutputError, StaleSourceError, _VersionedGlossary
 from .matching import GlossaryIndex
 from .pipeline import (
     _RUNTIME_TOKEN_RE,
@@ -93,7 +93,8 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
                  pending_files=0, freq_names=True, *, termbase=None,
                  data_root="", pipeline_version="", parallel_cap=16,
                  is_writable=None, on_translation=None,
-                 tm_min_entries=40, tm_min_ratio=0.08):
+                 tm_min_entries=40, tm_min_ratio=0.08,
+                 review_hook=None, qa_policy=None, backup_keep=5):
         self.p = parser
         self.srv = server
         if termbase is None:
@@ -109,8 +110,8 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         self.src_lang = src_lang
         self.tgt = tgt_lang
         self.reuse_dir = reuse_dir
-        self.glossary = dict(glossary or {})
         self._glossary_revision = 0
+        self.glossary = _VersionedGlossary(dict(glossary or {}), self)
         self._pipeline_hash_cache = None
         term_layers = self.termbase.load_layers()
         self.gloss_names = set(term_layers["names"])
@@ -138,6 +139,17 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         # 多路并发时所有 worker 共享计数/缓存/账本，写操作统一加锁。
         self._stat_lock = threading.Lock()
         self._ledger_lock = threading.RLock()
+        # ★ 基础设施故障（引擎未运行/连接失败）必须中止整批，
+        # 不得伪装成条目级失败落盘为「保留原文」。任一 worker 触发后，
+        # 其它 worker 在检查点看到它就会停下，project.py 据此作废整批。
+        self._infra_abort = threading.Event()
+        # 闸门重试耗尽后带病落盘的条目（kept_first/kept_source），
+        # 必须在终检里点名，不得混入「全部完成」。
+        self._needs_review = []
+        self._atomic_apply_context = threading.local()
+        self._apply_results = {}
+        self._provenance_files = {}
+        self._user_edited_files = set()
         self.safe_chars = safe_chunk_chars(self.ctx_size)
         self.long_chunks = 0
         # ID 引用层模式：文本正文在 configs/text 的条目里，XML/脚本只放 ID。
@@ -166,6 +178,9 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         self.detail = detail or (lambda *args, **kwargs: None)
         self.progress = progress or (lambda *args, **kwargs: None)
         self.on_translation = on_translation
+        self.review_hook = review_hook
+        self.qa_policy = dict(qa_policy or {})
+        self.backup_keep = max(0, int(backup_keep))
         self.cancel = cancel_event
         # 自动识别出的「整个 MOD 待翻译文件总数」，用于界面计数显示
         self.pending_files = int(pending_files or 0)
@@ -180,6 +195,7 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         self._parse_failures = []
         self.empty_files = 0
         self._past = set()
+        self._reuse_source_hashes = {}
         self._temp_clock = 0
         self.out_dir = out_dir or os.path.join(in_dir, "translated_hy_mt2")
         self._excluded_paths = set()
@@ -229,7 +245,17 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
             self.log("进度 %d/%d（%.0f%%）：%s"
                      % (idx, total, 100.0 * idx / max(total, 1), rel))
 
+    def _inc_failed(self, n=1):
+        """线程安全的失败条目计数（9 路并发下裸 += 会丢失更新）。"""
+        with self._stat_lock:
+            self.failed_strings += n
+
     def _cancelled(self):
+        # ★ 2.0.30 修复：基础设施故障（另一路引擎断线）与用户取消
+        # 等价——所有既有取消检查点（条目循环、文件边界、写盘前）自动
+        # 生效，在途 worker 不会在引擎已死后继续翻译/写盘。
+        if self._infra_abort.is_set():
+            return True
         return self.cancel is not None and self.cancel.is_set()
 
     def _parse(self, fn, *args, strict=False):
@@ -356,7 +382,8 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
             return "skip", src, "proper_protected"
         return "translate", src, "model_translation"
 
-    def _record_provenance(self, rel, eid, src, out, origin="model"):
+    def _record_provenance(self, rel, eid, src, out, origin="model", lang="",
+                           fingerprint=None):
         if not eid or src is None or out is None or src == out:
             return
         source_hash = hashlib.sha1(str(src).encode("utf-8"), usedforsecurity=False).hexdigest()
@@ -367,32 +394,52 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         reason = self._filter_reason.get((rel, eid), "")
         if origin == "tm_lite":
             reason = "tm_lite_exact"
+        glossary_hash = self._glossary_fingerprint(force=True)
         entry = {
             "source_sha1": source_hash, "output_sha1": output_hash,
             "origin": origin,
             "reason": reason,
             "terms": terms[:32],
+            "term_values": self._term_snapshot(str(src)),
             "rules": list(getattr(self._tls, "rule_results", ()))[:32],
             "model": getattr(self.srv, "model_id", ""),
-            "pipeline": self._pipeline_version(),
+            "pipeline": self._configured_pipeline_version,
+            "pipeline_fingerprint": self._pipeline_version(),
+            "fingerprint": fingerprint or self._entry_fingerprint(str(src), lang),
+            "source_lang": lang,
+            "target_lang": self.tgt,
+            "prompt_sha1": self._prompt_snapshot(),
+            "core": self._core_fingerprint(),
+            "qa_policy": self._qa_policy_snapshot(),
+            "glossary_sha1": glossary_hash,
         }
         with self._stat_lock:
             self.provenance["%s::%s" % (rel.replace("\\", "/"), eid)] = entry
 
     def _save_provenance(self, done_dir):
-        if not self.provenance:
+        if not self.provenance and not self._provenance_files \
+                and not self._user_edited_files:
             return
         path = os.path.join(done_dir, ".ai_translate_provenance.json")
         previous = {}
+        previous_files = {}
         previous_pipeline = ""
         try:
             with open(path, "r", encoding="utf-8") as handle:
                 old = json.load(handle)
             if isinstance(old, dict) and isinstance(old.get("entries"), dict):
                 previous = old["entries"]
+                previous_files = old.get("files", {}) if isinstance(
+                    old.get("files"), dict) else {}
                 previous_pipeline = old.get("pipeline", "")
         except (OSError, ValueError):
             pass
+        for key, value in previous.items():
+            if isinstance(value, dict):
+                self.provenance.setdefault(key.replace("\\", "/"), value)
+        for key, value in previous_files.items():
+            if isinstance(value, dict):
+                self._provenance_files.setdefault(key.replace("\\", "/"), value)
         current_keys = set(self.provenance)
         previous_keys = set(previous)
         common = current_keys & previous_keys
@@ -411,7 +458,9 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
                    "pipeline": self._pipeline_version(),
                    "previous_pipeline": previous_pipeline,
                    "changes": changes, "change_samples": samples,
-                   "entries": self.provenance}
+                   "entries": self.provenance,
+                   "files": self._provenance_files,
+                   "user_edited_files": sorted(self._user_edited_files)}
         try:
             self._write_atomic(path, lambda tmp: self._write_json_file(tmp, payload))
         except OSError:
@@ -447,25 +496,58 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
                 re.search(rb"\r(?!\n)", raw) is not None)
 
     def _verify_table_roundtrip(self, full, out_path, rel):
+        with open(full, "rb") as handle:
+            source_raw = handle.read()
+        with open(out_path, "rb") as handle:
+            output_raw = handle.read()
+        source_text = source_raw.decode(read_encoding_chain(full)[0])
+        output_text = output_raw.decode(read_encoding_chain(out_path)[0])
+
+        # ★ 源继承非法 XML：源表本身就不合法（裸 &、控制字符等）时，
+        # 严格解析源必然失败。这属于上游数据问题，不是本次输出回归。
+        # 此时改用 tolerant 事件签名比较：只拦「产物相对源新增」的非法
+        # token，绝不把源有的缺陷误判为本次翻译写坏。
+        source_parse_error = None
         try:
-            with open(full, "rb") as handle:
-                source_raw = handle.read()
-            with open(out_path, "rb") as handle:
-                output_raw = handle.read()
-            source_text = source_raw.decode(read_encoding_chain(full)[0])
-            output_text = output_raw.decode(read_encoding_chain(out_path)[0])
             source_xml = ET.fromstring(self._xml_roundtrip_text(source_text),
                                        parser=ET.XMLParser(
                                            target=ET.TreeBuilder(insert_comments=True)))
+        except Exception as exc:
+            source_parse_error = str(exc)
+            source_xml = None
+        try:
             output_xml = ET.fromstring(self._xml_roundtrip_text(output_text),
                                        parser=ET.XMLParser(
                                            target=ET.TreeBuilder(insert_comments=True)))
+        except Exception as exc:
+            # 源合法但产物解析失败 → 真回归，BLOCK
+            if source_parse_error is None:
+                return ["%s（round-trip 解析失败：%s）"
+                        % (rel, str(exc)[:60])]
+            # 源与产物都不合法 → 源继承，仍需检查是否新增非法 token
+            output_xml = None
+        if source_xml is not None and output_xml is not None:
+            if (self._xml_roundtrip_signature(source_xml)
+                    != self._xml_roundtrip_signature(output_xml)):
+                return ["%s（XML 属性、注释或结构变化）" % rel]
+        elif source_parse_error is not None and output_xml is None:
+            # 两侧都不可严格解析：比较「清理非法字符后」的裸 & 计数，
+            # 产物新增非法 token 才算回归。
+            raw_amp = len(re.findall(r"&(?!#\d+;|#x[0-9A-Fa-f]+;|[A-Za-z_][\w.-]*;)",
+                                     source_text))
+            out_amp = len(re.findall(r"&(?!#\d+;|#x[0-9A-Fa-f]+;|[A-Za-z_][\w.-]*;)",
+                                     output_text))
+            if out_amp > raw_amp:
+                return ["%s（源继承非法 XML 但产物新增 %d 处裸 &）"
+                        % (rel, out_amp - raw_amp)]
+            # 其余情况：源继承，放行（记录为 WARN 由上层决定）
+        try:
             source = self._parse(self.p.parse_xray_text_xml, full,
                                  read_encoding_chain(full), strict=True)
             output = self._parse(self.p.parse_xray_text_xml, out_path,
                                  read_encoding_chain(out_path), strict=True)
         except Exception as exc:
-            return ["%s（round-trip 解析失败：%s）" % (rel, str(exc)[:60])]
+            return ["%s（round-trip 条目解析失败：%s）" % (rel, str(exc)[:60])]
         source_ids = [ent.id for ent in source or []]
         output_ids = [ent.id for ent in output or []]
         issues = []
@@ -481,7 +563,11 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
             issues.append("%s（round-trip 多 %d 个 ID）" % (rel, len(extra)))
         elif source_ids != output_ids:
             issues.append("%s（ID 顺序变化）" % rel)
-        if self._xml_roundtrip_signature(source_xml) != self._xml_roundtrip_signature(output_xml):
+        # 结构签名比较已在上面做（含源继承非法 XML 的降级分支）；
+        # 这里仅当两侧都成功解析时兜底，避免 source_xml=None 再比一次。
+        if (source_xml is not None and output_xml is not None
+                and self._xml_roundtrip_signature(source_xml)
+                != self._xml_roundtrip_signature(output_xml)):
             issues.append("%s（XML 属性、注释或结构变化）" % rel)
         if source_raw.startswith(b"\xef\xbb\xbf") != output_raw.startswith(b"\xef\xbb\xbf"):
             issues.append("%s（BOM 未保持）" % rel)
@@ -503,20 +589,21 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         return self._writable_fn(path)
 
     def _pipeline_version(self):
-        if self._pipeline_hash_cache is None:
-            payload = {
-                "version": self._configured_pipeline_version,
-                "model": getattr(self.srv, "model_id", ""),
-                "prompt": getattr(self.srv, "prompt_mode", ""),
-                "sampling": getattr(self.srv, "sampling", {}),
-                "target": self.tgt,
-                "glossary": self.glossary,
-                "termbase": self.termbase.fingerprint(),
-            }
+        key = (
+            self._configured_pipeline_version, self._glossary_revision,
+            str(getattr(self.srv, "model_id", "")), self._prompt_snapshot(),
+            json.dumps(getattr(self.srv, "sampling", {}) or {},
+                       ensure_ascii=False, sort_keys=True, default=str),
+            self.src_lang, self.tgt, self._qa_policy_snapshot(),
+        )
+        if self._pipeline_hash_cache is None \
+                or getattr(self, "_pipeline_hash_cache_key", None) != key:
+            payload = self._pipeline_components()
             blob = json.dumps(payload, ensure_ascii=False, sort_keys=True,
-                              separators=(",", ":"))
+                              separators=(",", ":"), default=str)
             digest = hashlib.sha1(blob.encode("utf-8"), usedforsecurity=False).hexdigest()
             self._pipeline_hash_cache = self._configured_pipeline_version + ":" + digest
+            self._pipeline_hash_cache_key = key
         return self._pipeline_hash_cache
 
     def _cut_text(self, text):
@@ -550,6 +637,10 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
                     rec = self.p.getRecommendLangText(ent, self.tgt)[1]
                     if rec:
                         reuse[ent.id] = rec
+                        _lang, src = self._pick_source(ent)
+                        self._reuse_source_hashes[ent.id] = hashlib.sha1(
+                            str(src).encode("utf-8"),
+                            usedforsecurity=False).hexdigest()
         return reuse
 
     def _looks_like_target(self, text):
@@ -666,11 +757,23 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
 
     def _rule_hit(self, kind, outcome):
         """规则违规遥测：kind=规则名，outcome=retried_ok/fixed/
-        kept_first/kept_source。线程安全（复用 _stat_lock）。"""
+        kept_first/kept_source。线程安全（复用 _stat_lock）。
+
+        ★ 2.0.30 修复：kept_first/kept_source 表示闸门重试耗尽后
+        「带病落盘」（保留首译/保留原文）。以前只进体检统计，终检完全
+        不点名。现在记录进 needs_review 并在任务收尾显式告警，供人工复核。
+
+        注意：不计入 failed_strings——「保留首译」在很多正常场景（术语
+        收敛、合理短应答）是正确行为，计为失败会误伤任务成功判定。
+        真正的硬失败仍由各闸门自己 failed_strings += 1 处理。
+        """
         with self._stat_lock:
             s = self._audit_stats.setdefault(kind, {})
             s["hits"] = s.get("hits", 0) + 1
             s[outcome] = s.get(outcome, 0) + 1
+            if outcome in ("kept_first", "kept_source"):
+                self._needs_review.append(
+                    {"rule": kind, "outcome": outcome})
             results = getattr(self._tls, "rule_results", None)
             if results is not None and len(results) < 32:
                 results.append({"rule": kind, "outcome": outcome})
@@ -694,6 +797,13 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         self.log("提示词体检：" + "；".join(parts))
         self.log("最需要关注的规则：%s（触发最多，优先迭代）" % ranked[0][0],
                  "warn")
+        if self._needs_review:
+            counts = Counter(x["rule"] for x in self._needs_review)
+            top = ", ".join("%s×%d" % (k, n)
+                            for k, n in counts.most_common(8))
+            self.log("带病落盘（闸门重试耗尽，保留首译/原文）共 %d 条：%s；"
+                     "这些条目不得视为完成，需人工复核或换模型重译"
+                     % (len(self._needs_review), top), "err")
 
     @staticmethod
     def _inline_term_value(text, start, end, value):
@@ -986,6 +1096,8 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
         self.freq_names = merged
         self.glossary.update(merged)
         self.gloss_soft |= set(merged)
+        self._glossary_revision += 1
+        self._pipeline_hash_cache = None
         self.gloss = self._new_gloss_index()
         try:
             os.makedirs(self.session_cache_dir, exist_ok=True)
@@ -1012,7 +1124,25 @@ class OfflineTranslationJob(SingleTextPipeline, TablePipeline, ProjectPipeline, 
             writer(tmp)
             # Windows 并发替换同一目标时可能互相拒绝访问；临时文件仍并行写。
             with _ATOMIC_REPLACE_LOCK:
+                context = getattr(self._atomic_apply_context, "value", None)
+                if context is not None:
+                    source_path = context.get("source_path")
+                    source_hash = context.get("source_sha256", "")
+                    if source_path and source_hash \
+                            and self._capture_file_source_snapshot(source_path)["sha256"] != source_hash:
+                        raise StaleSourceError("source changed before apply")
+                    expected = context.get("expected_output_sha256", "")
+                    current = self._capture_file_source_snapshot(out_path)["sha256"]
+                    if current != expected:
+                        raise StaleOutputError("output changed before apply")
+                    if current and current == self._capture_file_source_snapshot(tmp)["sha256"]:
+                        return False
+                    backup = self._create_backup(
+                        out_path, context.get("rel", ""),
+                        context.get("source_sha256", ""))
+                    context["result"]["backup_path"] = backup
                 os.replace(tmp, out_path)
+                return True
         finally:
             if os.path.exists(tmp):
                 try:

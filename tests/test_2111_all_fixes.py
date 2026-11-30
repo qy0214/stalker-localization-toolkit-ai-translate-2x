@@ -16,6 +16,7 @@ import re
 import sys
 sys.dont_write_bytecode = True   # 别把 .pyc 写进随包插件目录（发布门禁 A6 会判为运行产物）
 import tempfile
+from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -110,11 +111,14 @@ def t4_parallel_args():
 
 
 def t5_xml_declaration():
-    job = ait.TranslationJob.__new__(ait.TranslationJob)
-    job.log = lambda *a, **k: None
-    job.detail = lambda *a, **k: None
-    job._copy_file = lambda *a, **k: None
     with tempfile.TemporaryDirectory(prefix="ait2111_") as d:
+        server = SimpleNamespace(
+            name="fake", model="fake", dialogue_temperature=0.1,
+            formal_temperature=0.1, label_temperature=0.0)
+        job = ait.TranslationJob(
+            ait._load_vendor(), server, d, "text", "eng", "chs",
+            out_dir=d, log=lambda *a, **k: None,
+            detail=lambda *a, **k: None)
         src = os.path.join(d, "in.xml")
         out = os.path.join(d, "out.xml")
         with open(src, "w", encoding="utf-8") as f:

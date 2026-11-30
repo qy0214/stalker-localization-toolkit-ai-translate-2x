@@ -1,11 +1,11 @@
 ---
 name: stalker-translate
 version: 0.3.1
-description: "翻译 STALKER / X-Ray MOD 或游戏文本。技能=宇宙正字法+操作手册：术语核心表(GLOSSARY-CORE)统一专名，plan/extract/merge/validate 四个薄命令负责本地扫描、直取回填、闸门与写回 XML；对话 AI 只专注逐句写译文。"
+description: "翻译 STALKER / X-Ray MOD 或游戏文本。技能=宇宙正字法+操作手册：术语核心表(GLOSSARY-CORE)统一专名，plan/extract/merge/validate 与 preview/review/polish 七个薄命令负责本地扫描、逐项回执、批准后确定性精修、硬门禁与写回 XML；对话 AI 只专注逐句写译文。"
 license: GPL-3.0
 ---
 
-# STALKER MOD 翻译技能（知识 + 三个薄命令）
+# STALKER MOD 翻译技能（知识 + 七个薄命令）
 
 ## 心智模型（先读这段）
 
@@ -15,6 +15,7 @@ license: GPL-3.0
 
 ```
 plan(报价) → 模式判定 → [extract → 你写译文 → merge] 循环 → validate
+                └─ preview → review（批准/拒绝）→ polish（可选确定性精修）
 ```
 
 ## 标准流程
@@ -28,6 +29,9 @@ python scripts/stalker_translate.py --config <配置> plan    <MOD目录>
 python scripts/stalker_translate.py --config <配置> extract <MOD目录> [--chunk 200 --part 1]
 python scripts/stalker_translate.py --config <配置> merge   <MOD目录> <答案.tsv>
 python scripts/stalker_translate.py --config <配置> validate <MOD目录> <输出目录>
+python scripts/stalker_translate.py --config <配置> preview <MOD目录> [--limit 200]
+python scripts/stalker_translate.py --config <配置> review  <MOD目录> --approve <id或sid> [--reject <id或sid>]
+python scripts/stalker_translate.py --config <配置> polish  <MOD目录>
 ```
 
 ### 第 0 步：读 `GLOSSARY-CORE.md`（本目录，约 650 条 → 一次读完）
@@ -64,8 +68,23 @@ python scripts/stalker_translate.py --config <配置> validate <MOD目录> <输�
 ### 第 4 步：merge 交回
 
 自动完成：闸门校验（占位符/换行/数字/粘连）→ 术语回填 → 写回镜像目录。
-返回 `unique_remaining`；>0 就回第 2 步领下一批（已处理的自动消失，重复运行
+返回 `unique_remaining` 与逐项 `receipts`；每项状态只会是
+`applied / rejected / pending / skipped / stale / user_protected`，`counts`
+给出六类汇总。`>0` 就回第 2 步领下一批（已处理的自动消失，重复运行
 零成本），直到 0 再 `validate`，`ok=true` 才能报告完成。
+
+### 可选：preview / review / polish
+
+1. `preview` 只读列出 `current → proposed`、清理规则与稳定 `id`；不写输出，
+   也不写审批状态。没有提案的条目会标为 `skipped`。
+2. 让用户确认后，`review --approve <id>` 或 `--reject <id>` 记录决定；也可用
+   `--decisions-file` 传 JSON/TSV。review 不应用变更，决定跨进程保存在 cache。
+3. `polish` 只应用已批准且源文、产物、提案均未变化的条目；清理仅限确定性
+   规则（注入圆点、功能词重复、中文标点/汉字间空格）。任何陈旧、拒绝、未批准
+   或用户保护条目都不会被覆盖，随后重跑硬门禁与 `validate`。
+
+源文或产物在 review 后被修改，相关审批会变成 `stale`，必须重新 preview/review。
+用户手改过或被核心账本保护的产物标为 `user_protected`，精修不得覆盖。
 
 ### 单段文本
 
@@ -81,6 +100,7 @@ python scripts/stalker_translate.py --config <配置> validate <MOD目录> <输�
   `translated_online_mcp/`，plan 会告知）。
 - sid 由脚本生成，**不要自造或改写 sid**；答案文件里出现未知 sid 会被忽略并计数。
 - 每一轮 merge 后只报告数字（批次/剩余/拒收），不粘贴译文清单。
+- preview 不是授权；只有 review 明确批准的条目才可由 polish 应用。
 - 超出用户声明预算、或 plan 给出非 dialog 模式仍被要求继续时，先停下确认。
 - 只有 `validate ok=true` 才能报告完成。
 
@@ -95,6 +115,7 @@ python scripts/stalker_translate.py --config <配置> validate <MOD目录> <输�
 
 ## 命令与工具的边界备忘
 
-- `extract` 批次文件命名 `<cache>/kit/batch_NNN.tsv`；
+- `extract` 批次文件命名 `<cache>/kit/batch_NNN.tsv`；跨轮状态在
+  `<cache>/kit/batch_state.json`；
 - 同句在多个场景（提示/上下文差异）已由脚本折叠：一句只出现一次；
 - merge 的填充遍会重新跑一遍判定链（直取/缓存/账本生效），这是幂等的。

@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "core"))
 from stalker_translate_core import OfflineTranslationJob, OutputTruncated  # noqa: E402
 PLUGIN = ROOT / "products/plugin_1_9x/ai_translate.py"
 BUILD = ROOT / "tools/gen_release_manifest_1_9x.py"
+VERSION = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))["plugin_1_9x"]
 
 
 def load_plugin(path: Path, name: str):
@@ -139,7 +140,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_source_adapter_uses_canonical_assets_and_core_hash(self):
         module = load_plugin(PLUGIN, "ait19_source")
-        self.assertEqual(module.PLUGIN_INFO["version"], "1.9.27")
+        self.assertEqual(module.PLUGIN_INFO["version"], VERSION)
         self.assertEqual(Path(module._ASSETS), ROOT / "assets")
         sample = ROOT / "assets/stalker_termbase.json"
         expected = hashlib.sha256(sample.read_bytes()).hexdigest()
@@ -155,7 +156,7 @@ class AdapterTests(unittest.TestCase):
             cwd=str(ROOT), env=env, check=True,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
-        package = out / "ai_translate_plugin_v1.9.27.zip"
+        package = out / ("ai_translate_plugin_v%s.zip" % VERSION)
         self.assertTrue(package.is_file())
         with zipfile.ZipFile(package) as archive:
             names = set(archive.namelist())
@@ -169,17 +170,17 @@ class AdapterTests(unittest.TestCase):
 
         extracted = Path(self._tmp.name) / "extract/plugins/ai_translate.py"
         module = load_plugin(extracted, "ait19_package")
-        self.assertEqual(module.PLUGIN_INFO["version"], "1.9.27")
+        self.assertEqual(module.PLUGIN_INFO["version"], VERSION)
         self.assertEqual(Path(module._ASSETS),
                          extracted.parent / "ai_translate_assets")
         self.assertEqual(module.termbase_lookup("КПК"), "PDA")
 
         manifest = json.loads(
-            (out / "ai_translate_plugin_v1.9.27.manifest.json").read_text(
+            (out / ("ai_translate_plugin_v%s.manifest.json" % VERSION)).read_text(
                 encoding="utf-8"
             )
         )
-        self.assertEqual(manifest["version"], "1.9.27")
+        self.assertEqual(manifest["version"], VERSION)
         self.assertEqual(manifest["package_sha256"],
                          hashlib.sha256(package.read_bytes()).hexdigest())
 

@@ -1,0 +1,251 @@
+{
+  "files": 107,
+  "except": {
+    "bare": 0,
+    "broad": 191,
+    "silent": 28
+  },
+  "exec_surface": [
+    {
+      "file": "core/stalker_voice_core/asr.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 92
+    },
+    {
+      "file": "core/stalker_voice_core/extract.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 561
+    },
+    {
+      "file": "core/stalker_voice_core/pack.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 124
+    },
+    {
+      "file": "core/stalker_voice_core/pack.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 228
+    },
+    {
+      "file": "core/stalker_voice_core/setup.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.Popen",
+      "line": 244
+    },
+    {
+      "file": "core/stalker_voice_core/setup.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.Popen",
+      "line": 283
+    },
+    {
+      "file": "core/stalker_voice_core/setup.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 577
+    },
+    {
+      "file": "core/stalker_voice_core/setup.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 593
+    },
+    {
+      "file": "core/stalker_voice_core/setup.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 600
+    },
+    {
+      "file": "core/stalker_voice_core/tts.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 617
+    },
+    {
+      "file": "core/stalker_voice_core/vendor/stalker_fs.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 1277
+    },
+    {
+      "file": "core/stalker_voice_core/vendor/stalker_fs.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 1391
+    },
+    {
+      "file": "core/stalker_voice_core/vendor/stalker_fs.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 1422
+    },
+    {
+      "file": "core/stalker_voice_core/vendor/stalker_fs.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 1473
+    },
+    {
+      "file": "core/stalker_voice_core/webui.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.Popen",
+      "line": 67
+    },
+    {
+      "file": "core/stalker_translate_core/runtime.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 93
+    },
+    {
+      "file": "core/stalker_translate_core/runtime.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 152
+    },
+    {
+      "file": "core/stalker_translate_core/runtime.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 191
+    },
+    {
+      "file": "plugins/zh_voice/plugin.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.Popen",
+      "line": 491
+    },
+    {
+      "file": "tools/gen_release_manifest.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 153
+    },
+    {
+      "file": "tools/gen_release_manifest.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 179
+    },
+    {
+      "file": "tools/release.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 176
+    },
+    {
+      "file": "tools/release.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 185
+    },
+    {
+      "file": "tools/release_plugin.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 70
+    },
+    {
+      "file": "tools/release_plugin.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 72
+    },
+    {
+      "file": "tools/suite_common.py",
+      "kind": "exec_surface",
+      "level": "review",
+      "call": "subprocess.run",
+      "line": 41
+    }
+  ],
+  "eval_surface": [
+    {
+      "file": "core/stalker_voice_core/extract.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "__import__",
+      "line": 78
+    },
+    {
+      "file": "core/stalker_translate_core/vendor.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "compile",
+      "line": 49
+    },
+    {
+      "file": "core/stalker_translate_core/vendor.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "exec",
+      "line": 50
+    },
+    {
+      "file": "core/stalker_translate_core/vendor.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "compile",
+      "line": 52
+    },
+    {
+      "file": "core/stalker_translate_core/vendor.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "exec",
+      "line": 53
+    },
+    {
+      "file": "tools/audit_termbase.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "__import__",
+      "line": 198
+    },
+    {
+      "file": "tools/gen_release_manifest.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "compile",
+      "line": 396
+    },
+    {
+      "file": "tools/voice_hw_matrix.py",
+      "kind": "eval_surface",
+      "level": "high",
+      "call": "__import__",
+      "line": 141
+    }
+  ],
+  "hotspots": []
+}

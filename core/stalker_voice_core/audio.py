@@ -1,28 +1,27 @@
 # -*- coding: utf-8 -*-
-"""语音文件枚举与初分类（M2）。
+"""语音资源枚举、路径启发式与内容去重（纯离线，不调用 ASR/GPU）。
 
-scan 任务的数据面：对一棵已落盘的树（VOICE_SRC 产出或游戏散文件
-gamedata*/sounds）枚举 .ogg，统计 + 粗分类。**不做语言识别**（那是
-Whisper 的活，属文本链 M3+），这里只做零成本的路径启发式。
-
-X-Ray 语音组织常识（用于分类，均为启发式，真机可复核）：
-  * sounds/characters_voice/<阵营>/<角色profile>/... —— 按角色组织的
-    台词库，是音色档案的主数据源；
-  * sounds/dialog/... —— 对话语音；
-  * 其余（music/ambient/weapons 等物体音）默认非语音，TTS 阶段跳过。
+支持 OGG/WAV，输出格式、字节大小、相对路径、语音分类与可选 WAV 元数据。
+默认流式计算 SHA1/SHA256，按内容而非文件名建立重复组；哈希失败显式记录，
+不会把文件静默当成唯一内容。
 """
+from __future__ import annotations
 
+import hashlib
 import os
+import wave
 
-AUDIO_EXT = ".ogg"
+AUDIO_EXT = (".ogg", ".wav")
+AUDIO_EXTENSIONS = AUDIO_EXT
 
 SPEECH_PATH_HINTS = (
     "characters_voice",
     "dialog",
     "speech",
 )
+NON_SPEECH_PATH_HINTS = ("music", "ambient", "weapons")
 
-# 语言猜测：仅按目录名（SoC 系俄/英/乌多语包常按语言分目录或分存档）。
+# 语言猜测：仅按目录/文件名中的词边界启发式，不作为识别结论。
 LANG_HINTS = (
     ("rus", "ru"), ("russian", "ru"),
     ("eng", "en"), ("english", "en"),
@@ -30,68 +29,164 @@ LANG_HINTS = (
 )
 
 
+def _parts(rel_lower):
+    return [part for part in rel_lower.replace("\\", "/").split("/") if part]
+
+
 def _guess_lang(rel_lower):
-    for hint, lang in LANG_HINTS:
-        if hint in rel_lower:
-            return lang
+    for part in _parts(rel_lower):
+        for hint, lang in LANG_HINTS:
+            if part == hint or part.startswith(hint + "_") or part.startswith(hint + "-"):
+                return lang
     return None
 
 
-def _is_speech(rel_lower):
-    return any(h in rel_lower for h in SPEECH_PATH_HINTS)
+def classify_audio_path(relative_path):
+    """返回 speech / non_speech / uncertain；不确定项保留，不静默丢弃。"""
+    parts = _parts(relative_path.casefold())
+    if any(hint in parts for hint in SPEECH_PATH_HINTS):
+        return "speech"
+    if any(hint in parts for hint in NON_SPEECH_PATH_HINTS):
+        return "non_speech"
+    return "uncertain"
 
 
-def enumerate_audio(root_dir, max_files=200000):
-    """枚举一棵树里的 .ogg。
+def is_speech_path(relative_path):
+    return classify_audio_path(relative_path) == "speech"
 
-    返回 dict(files_total, speech_total, by_lang, by_top_dir,
-              speech_samples[:50], truncated, root)
-    只读，只统计，不读文件内容（内容级识别交给 ASR 阶段）。
+
+def _role(relative_path):
+    parts = _parts(relative_path.casefold())
+    if "dialog" in parts:
+        index = parts.index("dialog") + 1
+        if index < len(parts):
+            return parts[index]
+    if "characters_voice" in parts:
+        index = parts.index("characters_voice") + 2
+        if index < len(parts):
+            return parts[index]
+    return ""
+
+
+def _content_hashes(path):
+    sha1, sha256 = hashlib.sha1(), hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            sha1.update(chunk)
+            sha256.update(chunk)
+    return sha1.hexdigest(), sha256.hexdigest()
+
+
+def _wav_metadata(path):
+    try:
+        with wave.open(path, "rb") as handle:
+            frames = handle.getnframes()
+            rate = handle.getframerate()
+            return {"duration": frames / float(rate) if rate else None,
+                    "sample_rate": rate, "channels": handle.getnchannels()}
+    except (OSError, EOFError, wave.Error):
+        return {"duration": None, "sample_rate": None, "channels": None}
+
+
+def _duplicate_groups(files):
+    groups = {}
+    for item in files:
+        if not item["content_sha1"] or not item["content_sha256"]:
+            continue
+        key = (item["content_sha1"], item["content_sha256"], item["size"])
+        groups.setdefault(key, []).append(item["relative_path"])
+    result = []
+    for (sha1, sha256, size), paths in sorted(groups.items()):
+        if len(paths) > 1:
+            result.append({"sha1": sha1, "sha256": sha256, "size": size,
+                           "paths": sorted(paths)})
+    return result
+
+
+def enumerate_audio(root_dir, max_files=200000, *, compute_hashes=True):
+    """枚举一棵树里的 OGG/WAV，并返回文件清单与内容重复组。
+
+    保留 M2 的汇总键，同时新增 ``files``、``by_format``、
+    ``duplicate_groups``、``by_classification`` 与 ``hash_errors``。
+    本函数只读文件内容用于哈希/WAV 头解析，不做音频解码或语言识别。
     """
     root_dir = os.path.abspath(root_dir)
     result = {
         "root": root_dir, "files_total": 0, "speech_total": 0,
-        "by_lang": {}, "by_top_dir": {}, "speech_samples": [],
+        "by_lang": {}, "by_top_dir": {}, "by_format": {},
+        "by_classification": {}, "speech_samples": [], "files": [],
+        "duplicate_groups": [], "hash_errors": [],
         "truncated": False,
     }
     if not os.path.isdir(root_dir):
         result["error"] = "目录不存在"
         return result
     for dirpath, dirnames, filenames in os.walk(root_dir):
-        dirnames[:] = [d for d in dirnames
-                       if not d.lower().endswith(".git")]
+        dirnames[:] = sorted(
+            name for name in dirnames
+            if not name.lower().endswith(".git")
+            and not os.path.islink(os.path.join(dirpath, name)))
         rel_dir = os.path.relpath(dirpath, root_dir).replace("\\", "/")
         top = rel_dir.split("/")[0] if rel_dir != "." else "(root)"
-        for fn in filenames:
+        for fn in sorted(filenames):
             if not fn.lower().endswith(AUDIO_EXT):
                 continue
             if result["files_total"] >= max_files:
                 result["truncated"] = True
+                result["duplicate_groups"] = _duplicate_groups(result["files"])
                 return result
+            full = os.path.join(dirpath, fn)
+            if os.path.islink(full) or not os.path.isfile(full):
+                continue
+            relative = os.path.relpath(full, root_dir).replace("\\", "/")
+            low = relative.casefold()
+            extension = os.path.splitext(fn)[1].lower().lstrip(".")
+            try:
+                size = os.path.getsize(full)
+            except OSError as exc:
+                result["hash_errors"].append(
+                    {"path": relative, "error": "stat: %s" % exc})
+                continue
+            sha1 = sha256 = ""
+            if compute_hashes:
+                try:
+                    sha1, sha256 = _content_hashes(full)
+                except OSError as exc:
+                    result["hash_errors"].append(
+                        {"path": relative, "error": "hash: %s" % exc})
+            classification = classify_audio_path(relative)
+            speech = classification == "speech"
+            metadata = (_wav_metadata(full) if extension == "wav" else
+                        {"duration": None, "sample_rate": None, "channels": None})
+            item = {
+                "relative_path": relative, "path": relative,
+                "source_path": full, "format": extension,
+                "extension": "." + extension, "size": size,
+                "speech": speech, "classification": classification,
+                "role": _role(relative), "language": _guess_lang(low),
+                "content_sha1": sha1, "content_sha256": sha256,
+                **metadata,
+            }
+            result["files"].append(item)
             result["files_total"] += 1
             result["by_top_dir"][top] = result["by_top_dir"].get(top, 0) + 1
-            rel = os.path.relpath(os.path.join(dirpath, fn),
-                                  root_dir).replace("\\", "/").lower()
-            if _is_speech(rel):
+            result["by_format"][extension] = \
+                result["by_format"].get(extension, 0) + 1
+            result["by_classification"][classification] = \
+                result["by_classification"].get(classification, 0) + 1
+            if speech:
                 result["speech_total"] += 1
-                lang = _guess_lang(rel)
-                if lang:
-                    result["by_lang"][lang] = \
-                        result["by_lang"].get(lang, 0) + 1
+                if item["language"]:
+                    result["by_lang"][item["language"]] = \
+                        result["by_lang"].get(item["language"], 0) + 1
                 if len(result["speech_samples"]) < 50:
-                    result["speech_samples"].append(
-                        os.path.relpath(os.path.join(dirpath, fn),
-                                        root_dir))
+                    result["speech_samples"].append(relative)
+    result["duplicate_groups"] = _duplicate_groups(result["files"])
     return result
 
 
 def scan_voice_sources(game_root, voice_src_root=None):
-    """scan 任务主入口：体检 + 散文件语音枚举 + 待解包存档清单。
-
-    voice_src_root：已解包产出目录（VOICE_SRC）；缺省为 <game_root>/VOICE_SRC，
-    不存在则跳过（还没解包过）。
-    返回 dict 供 UI 台账直接渲染。
-    """
+    """scan 任务主入口：体检 + 散文件语音枚举 + 待解包存档清单。"""
     from stalker_voice_core import detect
     survey = detect.survey(game_root)
     sources = []

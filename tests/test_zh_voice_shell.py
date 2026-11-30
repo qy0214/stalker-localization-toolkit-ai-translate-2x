@@ -105,17 +105,17 @@ def case_worker():
         check("W2c echo 完成", done and done["status"] == "done"
               and done["result"]["echo"] == {"hi": 1}, done)
 
-        # 预留类型显式 501
+        # 未知任务类型显式 501
         req = urllib.request.Request(
             base + "/job",
-            data=json.dumps({"kind": "tts", "payload": {}}).encode("utf-8"),
+            data=json.dumps({"kind": "not_a_real_task", "payload": {}}).encode("utf-8"),
             headers={"Content-Type": "application/json"}, method="POST")
         try:
             urllib.request.urlopen(req, timeout=3)
             code = 200
         except urllib.error.HTTPError as e:
             code = e.code
-        check("W3 预留类型 501", code == 501, code)
+        check("W3 未知类型 400", code == 400, code)
 
         # 优雅退出
         req = urllib.request.Request(base + "/shutdown", data=b"",
@@ -331,6 +331,163 @@ def case_worker_m2():
             proc.kill()
 
 
+def case_worker_m3():
+    print("== W6 worker text 全链路 ==")
+    tmp = _fake_game(with_audio=True)
+    manifest = os.path.join(tmp, "ZH_VOICE_TEXT", "dialogue_manifest.json")
+    old_provider = os.environ.get("STALKER_VOICE_ASR_PROVIDER")
+    old_command = os.environ.get("STALKER_VOICE_ASR_COMMAND")
+    os.environ["STALKER_VOICE_ASR_PROVIDER"] = "command"
+    os.environ["STALKER_VOICE_ASR_COMMAND"] = (
+        '"%s" -c "import json; print(json.dumps({\'text\':\'你好，潜行者。\','
+        "'confidence':0.9}))\" {audio}" % sys.executable)
+    proc, hs = _start_worker()
+    try:
+        base = "http://127.0.0.1:%d" % hs["port"]
+        job = _submit_and_wait(base, "text", {
+            "audio_root": os.path.join(tmp, "gamedata", "sounds"),
+            "manifest_file": manifest,
+            "work_root": tmp,
+            "language": "ru",
+        })
+        result = job.get("result") or {}
+        check("W6a text 任务完成", job["status"] == "done"
+              and result.get("transcribed") == 1, job)
+        check("W6b 台词 manifest 落盘", os.path.isfile(manifest)
+              and "你好，潜行者。" in open(manifest, encoding="utf-8").read(),
+              manifest)
+    finally:
+        try:
+            urllib.request.urlopen(base + "/shutdown", timeout=3)
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        if old_provider is None:
+            os.environ.pop("STALKER_VOICE_ASR_PROVIDER", None)
+        else:
+            os.environ["STALKER_VOICE_ASR_PROVIDER"] = old_provider
+        if old_command is None:
+            os.environ.pop("STALKER_VOICE_ASR_COMMAND", None)
+        else:
+            os.environ["STALKER_VOICE_ASR_COMMAND"] = old_command
+
+
+def case_worker_m3_pack():
+    print("== W7 worker pack 全链路 ==")
+    import csv
+    tmp = _fake_game()
+    wav_dir = os.path.join(tmp, "work", "wav")
+    os.makedirs(wav_dir, exist_ok=True)
+    open(os.path.join(wav_dir, "a.wav"), "wb").write(b"RIFF-fake")
+    with open(os.path.join(wav_dir, "_index.csv"), "w", encoding="utf-8",
+              newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["wav", "sound", "char", "line"])
+        writer.writeheader()
+        writer.writerow({"wav": "a.wav", "sound": "dialog/wolf/wolf_1.ogg",
+                         "char": "wolf", "line": 2})
+    orig = os.path.join(tmp, "VOICE_SRC", "sounds", "dialog", "wolf")
+    os.makedirs(orig, exist_ok=True)
+    open(os.path.join(orig, "wolf_1.ogg"), "wb").write(b"OggS-original")
+    helper = os.path.join(tmp, "fake_media.py")
+    with open(helper, "w", encoding="utf-8") as handle:
+        handle.write(
+            "import pathlib,sys,soundfile\n"
+            "if '-show_entries' in sys.argv:\n"
+            " print('2.0')\n"
+            "else:\n"
+            " soundfile.write(sys.argv[-1], [0.1*((i%10)-4) for i in range(2400)], 24000, format='OGG', subtype='VORBIS')\n")
+    proc, hs = _start_worker()
+    try:
+        base = "http://127.0.0.1:%d" % hs["port"]
+        job = _submit_and_wait(base, "pack", {
+            "game_root": tmp,
+            "wav_dir": wav_dir,
+            "mod_name": "NS7",
+            "orig_root": os.path.join(tmp, "VOICE_SRC", "sounds"),
+            "ffmpeg": [sys.executable, helper],
+            "ffprobe": [sys.executable, helper],
+        })
+        result = job.get("result") or {}
+        mod_root = os.path.join(tmp, "MODS", "ZH_Voice_NS7")
+        packed = os.path.join(mod_root, "gamedata", "sounds", "dialog", "wolf",
+                              "wolf_1.ogg")
+        check("W7a pack 任务完成", job["status"] == "done"
+              and result.get("generated") == 1, job)
+        check("W7b JSGME 目录与 manifest", os.path.isfile(packed)
+              and os.path.isfile(os.path.join(mod_root, "voice_manifest.json")),
+              mod_root)
+    finally:
+        try:
+            urllib.request.urlopen(base + "/shutdown", timeout=3)
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def case_worker_m3_tts():
+    print("== W8 worker TTS 全链路 ==")
+    tmp = _fake_game()
+    text_dir = os.path.join(tmp, "ZH_VOICE_TEXT")
+    refs_dir = os.path.join(tmp, "refs")
+    wav_dir = os.path.join(tmp, "work", "wav")
+    os.makedirs(text_dir, exist_ok=True)
+    os.makedirs(refs_dir, exist_ok=True)
+    import soundfile
+    soundfile.write(os.path.join(refs_dir, "wolf.wav"),
+                    [0.1 * ((index % 10) - 4) for index in range(2400)],
+                    24000, subtype="PCM_16")
+    manifest = os.path.join(text_dir, "dialogue_manifest.json")
+    with open(manifest, "w", encoding="utf-8") as handle:
+        json.dump({"_format": "zh-voice-dialogue/1", "entries": [{
+            "sid": "a" * 16, "audio": "dialog/wolf/wolf_1.ogg",
+            "role": "wolf", "source_lang": "ru", "status": "transcribed",
+            "text": "你好，潜行者。",
+        }]}, handle, ensure_ascii=False)
+    helper = os.path.join(tmp, "fake_tts.py")
+    with open(helper, "w", encoding="utf-8") as handle:
+        handle.write("import sys,soundfile; soundfile.write(sys.argv[-1], [0.1*((i%10)-4) for i in range(2400)], 24000, subtype='PCM_16')\n")
+    old_provider = os.environ.get("STALKER_VOICE_TTS_PROVIDER")
+    old_command = os.environ.get("STALKER_VOICE_TTS_COMMAND")
+    os.environ["STALKER_VOICE_TTS_PROVIDER"] = "command"
+    os.environ["STALKER_VOICE_TTS_COMMAND"] = (
+        '"%s" "%s" {text} {ref_audio} {output}' % (sys.executable, helper))
+    proc, hs = _start_worker()
+    try:
+        base = "http://127.0.0.1:%d" % hs["port"]
+        job = _submit_and_wait(base, "tts", {
+            "manifest_file": manifest, "wav_dir": wav_dir,
+            "refs_dir": refs_dir, "work_root": tmp,
+        })
+        result = job.get("result") or {}
+        check("W8a TTS 任务完成", job["status"] == "done"
+              and result.get("generated") == 1, job)
+        check("W8b WAV 与索引落盘", os.path.isfile(os.path.join(wav_dir, "a" * 16 + ".wav"))
+              and os.path.isfile(os.path.join(wav_dir, "_index.csv")), wav_dir)
+    finally:
+        try:
+            urllib.request.urlopen(base + "/shutdown", timeout=3)
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        if old_provider is None:
+            os.environ.pop("STALKER_VOICE_TTS_PROVIDER", None)
+        else:
+            os.environ["STALKER_VOICE_TTS_PROVIDER"] = old_provider
+        if old_command is None:
+            os.environ.pop("STALKER_VOICE_TTS_COMMAND", None)
+        else:
+            os.environ["STALKER_VOICE_TTS_COMMAND"] = old_command
+
+
 def case_plugin():
     print("== P1 插件契约（假宿主） ==")
     mod = _load_plugin()
@@ -349,8 +506,15 @@ def case_plugin():
 
     tab = api.build()
     check("P1e 页面构建零 Warn", not api.ui.warns, api.ui.warns)
+    check("P1e2 六页向导", len(api.ui.tab_titles) == 6
+          and "① 环境" in api.ui.tab_titles and "⑥ 组包" in api.ui.tab_titles,
+          api.ui.tab_titles)
     check("P1f 页面控件就位", tab.lb_status is not None
-          and tab.btn_start is not None and tab.path_entry is not None)
+          and tab.btn_start is not None and tab.path_entry is not None
+          and tab.btn_extract is not None and tab.btn_text is not None
+          and tab.btn_tts is not None and tab.btn_pack is not None
+          and tab.wav_entry is not None and tab.refs_entry is not None
+          and tab.model_dir_entry is not None)
 
     # 线程纪律：非 UI 线程经 ui_call 投递（假宿主无 post → 回退队列+timer）
     seen = []
@@ -389,6 +553,9 @@ def main():
     case_extract_engine()
     case_audio()
     case_worker_m2()
+    case_worker_m3()
+    case_worker_m3_pack()
+    case_worker_m3_tts()
     case_detect()
     case_plugin()
     fails = [r for r in RESULTS if not r[1]]

@@ -172,7 +172,7 @@ class SingleTextPipeline:
                         self.detail("  运行占位符未原样保留，保留原文：%s"
                                     % str(text)[:60])
                         self._rule_hit("占位符保留", "kept_source")
-                        self.failed_strings += 1
+                        self._inc_failed()
                         return text
                 else:
                     self.detail("  控制符未保留，已按逐字保留要求重试：%s"
@@ -184,7 +184,7 @@ class SingleTextPipeline:
         if looks_like_prompt_echo(out, normalized):
             self.detail("  模型回显提示词，保留原文：%s" % str(text)[:60])
             self._rule_hit("提示词回显", "kept_source")
-            self.failed_strings += 1
+            self._inc_failed()
             return text
         # ★ 2.0.8 上下文串入闸门：模型把「前一句/后一句」上下文当正文翻出，
         # 或极短源文吐出超长段落（上一条译文）。这些标签/段落绝不属于本条
@@ -231,7 +231,7 @@ class SingleTextPipeline:
                     self.detail("  去上下文重译仍异常，保留原文：%s"
                                 % str(text)[:60])
                     self._rule_hit("上下文串入", "kept_source")
-                    self.failed_strings += 1
+                    self._inc_failed()
                     return text
         # 残留源词确定性替换：模型把专名原样保留时，直接按词库换掉；
         # 不调用模型，也不改动句子其它部分。替换后再看是否还残留俄文。
@@ -367,7 +367,7 @@ class SingleTextPipeline:
                         self.detail("  数字保真重试仍缺失（%s），保留原文：%s"
                                     % (",".join(still[:4]), str(text)[:50]))
                         self._rule_hit("数字保真", "kept_source")
-                        self.failed_strings += 1
+                        self._inc_failed()
                         return text
         # 粗口保真闸门：原文有脏话/辱骂/威胁，译文却完全软化时，带
         # “保留同等力度”的补充要求重试一次；仍软化则保留第一次结果。
@@ -597,20 +597,20 @@ class SingleTextPipeline:
             self.detail("  字面换行数不符，已按原文对齐：%s"
                         % str(text)[:50])
         if looks_like_context_bleed(normalized, unescape_newlines(final)):
-            self.failed_strings += 1
+            self._inc_failed()
             self._rule_hit("重试结果串段", "blocked")
             self.detail("  重试结果仍混入其它段落，保留原文：%s"
                         % str(text)[:50])
             final = text
         elif not runtime_tokens_match(text, final):
-            self.failed_strings += 1
+            self._inc_failed()
             self._rule_hit("运行期标记计数不一致", "blocked")
             self.detail("  运行期标记校验失败，保留原文：%s" % str(text)[:50])
             final = text
         else:
             role_issues = semantic_role_issues(text, final, lang)
             if role_issues:
-                self.failed_strings += 1
+                self._inc_failed()
                 self._rule_hit("语义方向冲突", "blocked")
                 self.detail("  语义方向校验失败（%s），保留原文：%s"
                             % ("、".join(role_issues), str(text)[:50]))

@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "core"))
 
 from stalker_translate_core import GlossaryIndex, QualityIssue, TokenUsage, TranslationResult  # noqa: E402
 from stalker_translate_online.config import Config, load_config  # noqa: E402
+from stalker_translate_online.engine import request_key  # noqa: E402
 from stalker_translate_online.security import SecurityError, allowed_path, output_path  # noqa: E402
 from stalker_translate_online.service import BudgetExceeded, TranslationService  # noqa: E402
 
@@ -101,6 +102,16 @@ class ServiceTests(unittest.TestCase):
                         encoding="utf-8")
         with self.assertRaises(ValueError):
             load_config(path)
+
+    def test_request_key_covers_target_qa_and_pipeline(self):
+        messages = [{"role": "user", "content": "Hello"}]
+        base = dict(kind="single", model="m", messages=messages,
+                    temperature=0.1, max_tokens=100)
+        original = request_key(**base)
+        self.assertNotEqual(original, request_key(**base, target_lang="eng"))
+        self.assertNotEqual(original, request_key(**base, qa_policy="strict"))
+        self.assertNotEqual(original, request_key(**base, pipeline="core-2"))
+        self.assertEqual(original, request_key(**base))
 
     def test_allowed_root_and_output_overlap(self):
         root = Path(self.tmp.name)

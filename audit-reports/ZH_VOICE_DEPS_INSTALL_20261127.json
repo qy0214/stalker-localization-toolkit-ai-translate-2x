@@ -1,0 +1,8 @@
+{
+  "source": "https://repo.huaweicloud.com/repository/pypi/simple",
+  "packages": [
+    "qwen-tts",
+    "soundfile",
+    "faster-whisper"
+  ]
+}

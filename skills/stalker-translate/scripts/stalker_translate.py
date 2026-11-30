@@ -60,11 +60,25 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("validate"); p.add_argument("input_dir"); p.add_argument("output_dir")
     p = sub.add_parser("glossary"); p.add_argument("query"); p.add_argument("--limit", type=int, default=20)
     p = sub.add_parser("plan"); p.add_argument("input_dir"); p.add_argument("--output-dir")
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
     p = sub.add_parser("extract"); p.add_argument("input_dir")
     p.add_argument("--chunk", type=int, default=200); p.add_argument("--part", type=int, default=1)
     p.add_argument("--output-dir")
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
     p = sub.add_parser("merge"); p.add_argument("input_dir"); p.add_argument("answers_file")
     p.add_argument("--output-dir")
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p = sub.add_parser("preview"); p.add_argument("input_dir")
+    p.add_argument("--output-dir"); p.add_argument("--limit", type=int)
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p = sub.add_parser("review"); p.add_argument("input_dir")
+    p.add_argument("--output-dir"); p.add_argument("--decisions-file")
+    p.add_argument("--approve", nargs="*", default=[])
+    p.add_argument("--reject", nargs="*", default=[])
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p = sub.add_parser("polish"); p.add_argument("input_dir")
+    p.add_argument("--output-dir")
+    p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
     args = parser.parse_args(argv)
 
     command: list[str] | None = None
@@ -109,15 +123,27 @@ def main(argv: list[str] | None = None) -> int:
             forwarded.extend(["--context", args.context])
     elif args.command == "glossary":
         forwarded.extend([args.query, "--limit", str(args.limit)])
-    elif args.command in ("plan", "extract", "merge"):
+    elif args.command in ("plan", "extract", "merge", "preview", "review",
+                          "polish"):
         forwarded.append(args.input_dir)
         if args.command == "merge":
             forwarded.append(args.answers_file)
         if args.command == "extract":
             forwarded.extend(["--chunk", str(args.chunk),
                               "--part", str(args.part)])
+        if args.command == "preview" and args.limit is not None:
+            forwarded.extend(["--limit", str(args.limit)])
+        if args.command == "review":
+            if args.decisions_file:
+                forwarded.extend(["--decisions-file", args.decisions_file])
+            if args.approve:
+                forwarded.extend(["--approve"] + args.approve)
+            if args.reject:
+                forwarded.extend(["--reject"] + args.reject)
         if args.output_dir:
             forwarded.extend(["--output-dir", args.output_dir])
+        forwarded.extend(["--source-lang", args.source_lang,
+                          "--target-lang", args.target_lang])
 
     prefix = list(command)
     if args.config:

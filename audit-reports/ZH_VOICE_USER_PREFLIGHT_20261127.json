@@ -1,0 +1,139 @@
+{
+  "model": [
+    {
+      "name": "ModelScope",
+      "url": "https://modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.25,
+      "bytes_per_sec": 304.0
+    },
+    {
+      "name": "ModelScope-CDN",
+      "url": "https://modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json&download=true",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.281,
+      "bytes_per_sec": 270.4626334493802
+    },
+    {
+      "name": "ModelScope-www",
+      "url": "https://www.modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.563,
+      "bytes_per_sec": 134.9911190066126
+    },
+    {
+      "name": "HF-Mirror-net",
+      "url": "https://hf-mirror.net/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 1.453,
+      "bytes_per_sec": 52.30557467278004
+    },
+    {
+      "name": "HF-Mirror",
+      "url": "https://hf-mirror.com/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 2.5,
+      "bytes_per_sec": 30.4
+    },
+    {
+      "name": "HuggingFace",
+      "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": false,
+      "error": "所有下载源失败；HuggingFace: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+    },
+    {
+      "name": "HuggingFace-co",
+      "url": "https://hf.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": false,
+      "error": "所有下载源失败；HuggingFace-co: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+    }
+  ],
+  "pip": [
+    {
+      "name": "https://repo.huaweicloud.com/repository/pypi/simple",
+      "url": "https://repo.huaweicloud.com/repository/pypi/simple",
+      "ok": true,
+      "bytes": 3444,
+      "seconds": 0.109,
+      "bytes_per_sec": 31596.33027617424
+    },
+    {
+      "name": "https://pypi.mirrors.ustc.edu.cn/simple",
+      "url": "https://pypi.mirrors.ustc.edu.cn/simple",
+      "ok": true,
+      "bytes": 3373,
+      "seconds": 0.219,
+      "bytes_per_sec": 15401.826484206571
+    },
+    {
+      "name": "https://mirrors.aliyun.com/pypi/simple",
+      "url": "https://mirrors.aliyun.com/pypi/simple",
+      "ok": true,
+      "bytes": 3375,
+      "seconds": 0.297,
+      "bytes_per_sec": 11363.6363634092
+    },
+    {
+      "name": "https://mirrors.cloud.tencent.com/pypi/simple",
+      "url": "https://mirrors.cloud.tencent.com/pypi/simple",
+      "ok": true,
+      "bytes": 3373,
+      "seconds": 0.406,
+      "bytes_per_sec": 8307.881773344225
+    },
+    {
+      "name": "https://pypi.org/simple",
+      "url": "https://pypi.org/simple",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 2.063,
+      "bytes_per_sec": 1985.458070775876
+    },
+    {
+      "name": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "url": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "cuda": [
+    {
+      "name": "SJTU 镜像",
+      "url": "https://mirror.sjtu.edu.cn/pytorch-wheels/cu128",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 0.203,
+      "bytes_per_sec": 20177.339900621566
+    },
+    {
+      "name": "PyTorch 官方",
+      "url": "https://download.pytorch.org/whl/cu128",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 2.188,
+      "bytes_per_sec": 1872.0292504616202
+    }
+  ],
+  "summary": {
+    "model": {
+      "available": 5,
+      "total": 7
+    },
+    "pip": {
+      "available": 5,
+      "total": 6
+    },
+    "cuda": {
+      "available": 2,
+      "total": 2
+    },
+    "can_install_dependencies": true,
+    "can_download_models": true,
+    "recommendation": "在线下载源可用；失败源仍会逐个回退。"
+  }
+}

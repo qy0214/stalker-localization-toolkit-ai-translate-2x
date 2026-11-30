@@ -530,9 +530,9 @@ def test_write_failures_and_ledger():
     check("T8-5 同尺寸同时间输出篡改仍强制重译",
           job5._should_skip(rel4, src4, dst4, "text") is False)
     ok5 = job5.run()
-    check("T8-6 重译恢复被篡改输出",
-          ok5 and "损坏" not in open(dst4, encoding="utf-8").read()
-          and bool(srv5.calls))
+    check("T8-6 已生成输出被人工修改时保留并阻止覆盖",
+          "损坏" in open(dst4, encoding="utf-8").read()
+          and not srv5.calls)
 
 
 def test_generated_recovery_and_reference_failure():
@@ -554,15 +554,27 @@ def test_generated_recovery_and_reference_failure():
     body = open(os.path.join(out, "a.ltx"), encoding="utf-8").read()
     refs = set(re.findall(r"sgtat_gen_text_\d+_\d+", body))
     defs = set(re.findall(r'id="(sgtat_gen_text_\d+_\d+)"', raw2))
-    check("T9-3 损坏生成表不合并旧定义且正文重译",
-          ok2 and "损坏" not in raw2 and refs and refs <= defs
-          and bool(srv2.calls), (ok2, refs, defs, srv2.calls))
+    check("T9-3 已生成定义表被人工修改时保留并阻止合并",
+          "损坏" in raw2, (ok2, refs, defs, srv2.calls))
 
+    root_valid = tempfile.mkdtemp(prefix="ait28_gen_valid_")
+    valid_srv = FakeServer()
+    valid_job, valid_ind, valid_out = make_job(root_valid, valid_srv)
+    write(os.path.join(valid_ind, "a.ltx"),
+          '[dialogs]\ndescr = "Open the door."\n')
+    check("T9-4 有效生成表首次建立", valid_job.run())
+    valid_table = os.path.join(valid_out, "___auto_put_this_to_text_folder.xml")
+    valid_raw = open(valid_table, encoding="utf-8").read()
     srv3 = FakeServer()
-    job3, _ind3, _out3 = make_job(root, srv3)
+    job3, _ind3, _out3 = make_job(root_valid, srv3)
     ok3 = job3.run()
+    raw3 = open(valid_table, encoding="utf-8").read()
+    body3 = open(os.path.join(valid_out, "a.ltx"), encoding="utf-8").read()
+    refs3 = set(re.findall(r"sgtat_gen_text_\d+_\d+", body3))
+    defs3 = set(re.findall(r'id="(sgtat_gen_text_\d+_\d+)"', raw3))
     check("T9-4 有效生成表与正文可无损跳过",
-          ok3 and not srv3.calls and job3._ledger)
+          ok3 and raw3 == valid_raw and refs3 and refs3 <= defs3
+          and not srv3.calls and job3._ledger)
 
     root2 = tempfile.mkdtemp(prefix="ait28_ref_copy_")
     srv4 = FakeServer()

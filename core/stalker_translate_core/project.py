@@ -10,6 +10,7 @@ import time
 
 from .assets import sha256_file
 from .pipeline import (
+    InfrastructureError,
     _RUNTIME_TOKEN_RE,
     _has_translatable_text,
     _id_player_visible,
@@ -40,6 +41,7 @@ from .xray import (
     looks_like_mojibake,
     read_encoding_chain,
     read_text_any,
+    restore_xml_comments,
 )
 
 
@@ -297,6 +299,9 @@ class ProjectPipeline:
         def _one(item):
             idx, full = item
             rel = os.path.relpath(full, self.in_dir)
+            # 另一路已报基础设施故障：本路不再发起新请求，立即退出。
+            if self._infra_abort.is_set():
+                raise InfrastructureError("另一路已中止（引擎/连接故障）")
             out_path = os.path.join(done_dir, rel)
             st = self._translate_table(full, out_path, rel)
             return idx, rel, st
@@ -324,12 +329,29 @@ class ProjectPipeline:
             with ThreadPoolExecutor(max_workers=self.parallel) as pool:
                 futures = [pool.submit(_one, item) for item in items]
                 for fut in as_completed(futures):
+                    # ★ 先判基础设施故障：_cancelled() 已把它并入，
+                    # 若先查取消会把引擎断线误报成「用户取消」。
+                    if self._infra_abort.is_set():
+                        for f in futures:
+                            f.cancel()
+                        self.log("基础设施故障，整批中止待重跑",
+                                 "err")
+                        return False
                     if self._cancelled():
                         for f in futures:
                             f.cancel()
                         self.log("已取消，已处理的文本表保留在输出目录")
                         return False
-                    idx, rel, st = fut.result()
+                    try:
+                        idx, rel, st = fut.result()
+                    except InfrastructureError as e:
+                        # 引擎/连接故障：不得伪装成「保留原文」落盘。
+                        # 撤销本轮未提交的写入、中止其余 worker，整批作废。
+                        self._infra_abort.set()
+                        for f in futures:
+                            f.cancel()
+                        self.detail("基础设施故障，整批作废待重跑（%s）" % e, "err")
+                        return False
                     done_n += 1
                     trans_total += st["translated"]
                     if st["translated"]:
@@ -343,7 +365,12 @@ class ProjectPipeline:
                 if self._cancelled():
                     self.log("已取消，已处理的文本表保留在输出目录")
                     return False
-                idx, rel, st = _one(item)
+                try:
+                    idx, rel, st = _one(item)
+                except InfrastructureError as e:
+                    self._infra_abort.set()
+                    self.detail("基础设施故障，整批作废待重跑（%s）" % e, "err")
+                    return False
                 done_n += 1
                 trans_total += st["translated"]
                 if st["translated"]:
@@ -404,11 +431,12 @@ class ProjectPipeline:
                 old_mode = self.mode
                 self.mode = "cfgxml" if kind == "cfg" else "scriptE"
                 file_extract = {}
+                source_snapshot = self._capture_file_source_snapshot(full)
                 try:
                     rep = self._process_non_text(
                         full, {}, file_extract, prefix, gen)
                 except Exception as e:
-                    self.failed_strings += 1
+                    self._inc_failed()
                     self.detail("  字面文本提取失败：%s（%s: %s）"
                                 % (rel, type(e).__name__, e))
                     rep = None
@@ -420,18 +448,18 @@ class ProjectPipeline:
                 if not rep_dict:
                     continue
                 try:
-                    self._write_atomic(
-                        out_path,
-                        lambda p: self.p.generateOutputFileFromString(
-                            p, whole, needXmlHeader=False,
-                            encoding=enc or "utf-8"))
+                    approved_extract = self._apply_non_text_output(
+                        full, out_path, rel, whole, rep_dict, file_extract,
+                        enc, source_snapshot)
+                    if approved_extract is None:
+                        raise OSError("source, manual-edit or QA gate rejected apply")
                 except Exception as e:
-                    self.failed_strings += 1
+                    self._inc_failed()
                     self._ledger.pop(rel.replace("\\", "/"), None)
                     self.detail("  字面文本回写失败：%s（%s: %s）"
                                 % (rel, type(e).__name__, e))
                     continue
-                self._merge_generated_extract(extract, file_extract)
+                self._merge_generated_extract(extract, approved_extract)
                 written += 1
                 total += len(rep_dict)
                 self._record_done(rel, full, out_path)
@@ -448,7 +476,7 @@ class ProjectPipeline:
                 try:
                     self._register_localization(done_dir, name)
                 except Exception as e:
-                    self.failed_strings += 1
+                    self._inc_failed()
                     self.detail("  localization.ltx 注册失败：%s" % e)
                     raise
                 self.log("字面文本表：%s（%d 条），已写入 localization.ltx"
@@ -483,7 +511,13 @@ class ProjectPipeline:
             with open(path, "w", encoding="utf-8", newline="\n") as stream:
                 stream.write("\n".join(lines) + "\n")
 
-        self._write_atomic(out, write_localization)
+        result = self._apply_translation(
+            out, os.path.relpath(out, done_dir),
+            lambda path, _approved: write_localization(path),
+            source_path=src if os.path.isfile(src) else None,
+            allow_empty=True)
+        if not result.get("ok"):
+            raise OSError("localization output is stale or user-edited")
 
 
     def _copy_reference_layer(self, done_dir):
@@ -499,7 +533,7 @@ class ProjectPipeline:
                 self._copy_file(full, out)
                 copied += 1
             except Exception as e:
-                self.failed_strings += 1
+                self._inc_failed()
                 self.detail("  复制引用层失败：%s（%s）" % (rel, e))
         # 顶层 configs/*.ltx：localization.ltx 是文本表注册表，
         # external.ltx/fonts.ltx 等是解析/字体配置；补丁把它们算作有用文件。
@@ -520,27 +554,39 @@ class ProjectPipeline:
                     self._copy_file(full, out)
                     copied += 1
                 except Exception as e:
-                    self.failed_strings += 1
+                    self._inc_failed()
                     self.detail("  复制配置失败：%s（%s）" % (rel, e))
         if self._unresolved:
+            path = os.path.join(done_dir, "待确认_未解析引用.csv")
             try:
-                path = os.path.join(done_dir, "待确认_未解析引用.csv")
-                with open(path, "w", encoding="utf-8-sig",
-                          newline="") as f:
-                    writer = csv.writer(f)
-                    writer.writerow(["id", "count"])
-                    for key, count in sorted(
-                            self._unresolved.items(),
-                            key=lambda kv: (-kv[1], kv[0])):
-                        writer.writerow([key, count])
+                def write_unresolved(path, _approved):
+                    with open(path, "w", encoding="utf-8-sig",
+                              newline="") as f:
+                        writer = csv.writer(f)
+                        writer.writerow(["id", "count"])
+                        for key, count in sorted(
+                                self._unresolved.items(),
+                                key=lambda kv: (-kv[1], kv[0])):
+                            writer.writerow([key, count])
+                result = self._apply_translation(
+                    path, os.path.relpath(path, done_dir), write_unresolved,
+                    allow_empty=True)
+                if not result.get("ok"):
+                    raise OSError("unresolved-reference report apply rejected")
             except Exception as e:
-                self.failed_strings += 1
+                self._inc_failed()
                 self.detail("  未解析引用清单写入失败：%s" % e)
         return copied
 
 
     def _copy_file(self, src, dst):
-        self._write_atomic(dst, lambda tmp: shutil.copy2(src, tmp))
+        rel = os.path.relpath(dst, getattr(self, "done_dir", None)
+                              or getattr(self, "out_dir", ""))
+        result = self._apply_translation(
+            dst, rel, lambda tmp, _approved: shutil.copy2(src, tmp),
+            source_path=src, allow_empty=True)
+        if not result.get("ok"):
+            raise OSError("reference copy is stale or user-edited")
 
 
     @staticmethod
@@ -604,12 +650,25 @@ class ProjectPipeline:
             return
         if data:
             try:
-                self._write_atomic(
-                    path,
-                    lambda p: self.p.generateOutputXml(p, data, splitLength=1000))
+                candidates = {
+                    str(eid): {"source": str(eid), "output": str(value),
+                               "value": str(value), "lang": self.src_lang,
+                               "origin": "generated"}
+                    for eid, value in data.items()
+                }
+
+                def write_generated(path, approved):
+                    output = {eid: candidate["value"]
+                              for eid, candidate in approved.items()}
+                    self.p.generateOutputXml(path, output, splitLength=1000)
+
+                result = self._apply_translation(
+                    path, normalized, write_generated, candidates=candidates)
+                if not result.get("ok") or not result.get("applied"):
+                    raise OSError("generated table apply rejected")
                 self._record_generated(normalized, path)
             except Exception as exc:
-                self.failed_strings += 1
+                self._inc_failed()
                 self._revoke_done(normalized)
                 self.detail("  生成字符串表写入失败：%s（%s）"
                             % (name, exc))
@@ -686,6 +745,7 @@ class ProjectPipeline:
                     old_mode = self.mode
                     self.mode = mode
                     file_extract = {}
+                    source_snapshot = self._capture_file_source_snapshot(full)
                     try:
                         rep = self._process_non_text(
                             full, reuse, file_extract, prefix, gen)
@@ -701,24 +761,18 @@ class ProjectPipeline:
                     whole_text, rep_dict, enc = rep
                     if rep_dict or self.output_anyway:
                         try:
-                            if kind in ("cfg", "ltx"):
-                                self._write_atomic(
-                                    out_path,
-                                    lambda p: self.p.generateOutputFileFromString(
-                                        p, whole_text, needXmlHeader=False,
-                                        encoding=enc or "utf-8"))
-                            else:
-                                self._write_atomic(
-                                    out_path,
-                                    lambda p: self.p.generateOutputFileFromString(
-                                        p, whole_text, needXmlHeader=False))
+                            approved_extract = self._apply_non_text_output(
+                                full, out_path, rel, whole_text, rep_dict,
+                                file_extract, enc, source_snapshot)
+                            if approved_extract is None:
+                                raise OSError("source, manual-edit or QA gate rejected apply")
                         except Exception as e:
                             failed += 1
                             self._ledger.pop(rel.replace("\\", "/"), None)
                             self.log("文件写入失败，已跳过：%s（%s: %s）"
                                      % (rel, type(e).__name__, e), "err")
                             continue
-                        self._merge_generated_extract(extract, file_extract)
+                        self._merge_generated_extract(extract, approved_extract)
                         if kind == "script":
                             chars_all |= file_extract.get("chars_all_in", set())
                         written += 1
@@ -759,9 +813,13 @@ class ProjectPipeline:
             self.log("源文件无法解析，已跳过：%s（请检查编码/非法 XML 字符）"
                      % fn, "warn")
         self.detail("  共 %d 条文本" % len(texts))
+        state = self._capture_table_state(full, out_path, rel)
+        if state.get("file_protected"):
+            self.log("  输出含人工修改，整表保留不覆盖：%s" % rel, "warn")
+            return 0
         if not texts:
             if os.path.exists(out_path):
-                if self._is_stale_empty_output(out_path):
+                if not state.get("output_values") and self._is_stale_empty_output(out_path):
                     try:
                         os.remove(out_path)
                         self.detail("  已清理空占位输出：%s" % out_path)
@@ -781,17 +839,24 @@ class ProjectPipeline:
         metas = []
         for ent in texts:
             lang0, src0 = self._pick_source(ent)
+            existing = state.get("output_values", {}).get(ent.id)
+            invalidation = self._entry_invalidation_reason(
+                rel, ent.id, src0, lang0, existing, state)
             metas.append({
                 "id": ent.id, "ent": ent, "lang": lang0,
                 "src": src0 if isinstance(src0, str) else "",
                 "rel": full,
                 "style": self._entry_style(full, src0 or ""),
+                "existing": existing, "invalidation": invalidation,
+                "protected": ent.id in state.get("protected", ()),
             })
         batched = set()
         reused = set()
         if "dialog" in full.lower() and not self.force_glossary:
             def _ok(meta):
                 src0 = meta["src"]
+                if meta["protected"] or not meta["invalidation"]:
+                    return False
                 if not src0 or not src0.strip() or meta["id"] in reuse:
                     return False
                 if len(src0) < 4 or len(src0) > 220 or chr(10) in src0:
@@ -857,10 +922,15 @@ class ProjectPipeline:
                 self._past.add(ent.id)
             if ent.id in batched:
                 continue
-            if ent.id in reuse:
-                done[ent.id] = reuse[ent.id]
-                reused.add(ent.id)
+            current_meta = metas[n - 1]
+            if current_meta["protected"] or not current_meta["invalidation"]:
                 continue
+            if ent.id in reuse:
+                reuse_hash = getattr(self, "_reuse_source_hashes", {}).get(ent.id)
+                if reuse_hash == self._text_sha1(current_meta["src"]):
+                    done[ent.id] = reuse[ent.id]
+                    reused.add(ent.id)
+                    continue
             lang, src = self._pick_source(ent)
             if self.tgt == lang or self._looks_like_target(src):
                 done[ent.id] = src
@@ -892,9 +962,9 @@ class ProjectPipeline:
                             src, use_lang, context=ctx, style=style)
                         done[ent.id] = translated
                         if translated.strip() == src.strip():
-                            self.failed_strings += 1
+                            self._inc_failed()
                     except Exception as e:
-                        self.failed_strings += 1
+                        self._inc_failed()
                         self.detail("  条目翻译失败，保留原文：%s（%s: %s）"
                                     % (ent.id, type(e).__name__, e))
                         done[ent.id] = src
@@ -908,25 +978,43 @@ class ProjectPipeline:
                                "reqs": self.req_count, "unit": "个文件"})
         if not any(done.get(meta["id"], "") != meta["src"] for meta in metas):
             rel = os.path.relpath(full, self.in_dir)
-            self._discard_unchanged_output(rel, out_path)
+            if (not state.get("output_values")
+                    or self._capture_file_source_snapshot(full)["sha256"]
+                    == self._capture_file_source_snapshot(out_path)["sha256"]):
+                self._discard_unchanged_output(rel, out_path)
+            else:
+                self._audit_tables.add(rel)
             return 0
         rel = os.path.relpath(full, self.in_dir)
+        changes = {
+            meta["id"]: (meta["lang"], done[meta["id"]])
+            for meta in metas
+            if meta["id"] in done and done[meta["id"]] != meta["src"]
+        }
+        origins = {}
+        for meta in metas:
+            eid = meta["id"]
+            if eid not in changes:
+                continue
+            reason = self._filter_reason.get((rel, eid), "")
+            origins[eid] = "reuse" if eid in reused else (
+                "model_batch" if eid in batched else
+                "deterministic" if reason.endswith("exact") or reason == "proper_partial"
+                else "model")
         try:
-            changes = {
-                meta["id"]: (meta["lang"], done[meta["id"]])
-                for meta in metas
-                if done.get(meta["id"], "") != meta["src"]
-            }
             try:
                 with open(full, "rb") as handle:
                     handle.read().decode("utf-8-sig")
                 utf8_table = True
             except (OSError, UnicodeDecodeError):
                 utf8_table = False
-            wrote = (self._write_table_changes(full, out_path, changes, rel)
-                     if utf8_table else
-                     self._write_table_as_utf8(full, out_path, texts,
-                                               changes, rel))
+            wrote = (self._write_table_changes(
+                full, out_path, changes, rel, snapshot=state,
+                origins=origins, finalize=False)
+                if utf8_table else
+                self._write_table_as_utf8(
+                    full, out_path, texts, changes, rel, snapshot=state,
+                    origins=origins, finalize=False))
             if not wrote:
                 raise OSError("语言标签原文定位或写入失败")
         except Exception as e:
@@ -935,24 +1023,17 @@ class ProjectPipeline:
             self.detail("  文本表写入失败，未记录完成：%s（%s: %s）"
                         % (rel, type(e).__name__, e))
             return -2
+        apply_result = self._take_apply_result(out_path)
         issues = self._verify_table_roundtrip(full, out_path, rel)
         if issues:
+            self._rollback_apply(out_path, rel, apply_result)
             with self._ledger_lock:
                 self._ledger.pop(rel.replace("\\", "/"), None)
             for issue in issues:
                 self.detail("  回写校验失败：%s（%s）" % (issue, rel))
             return -2
-        for meta in metas:
-            eid = meta["id"]
-            new_text = done.get(eid, "")
-            if not new_text or new_text == meta["src"]:
-                continue
-            reason = self._filter_reason.get((rel, eid), "")
-            origin = "reuse" if eid in reused else (
-                "model_batch" if eid in batched else
-                "deterministic" if reason.endswith("exact") or reason == "proper_partial"
-                else "model")
-            self._record_provenance(rel, eid, meta["src"], new_text, origin)
+        self._finalize_table_apply(
+            full, out_path, rel, apply_result, state, origins)
         self._audit_tables.add(rel)
         self.progress({"file": fn, "ids": len(texts), "total_ids": len(texts),
                        "file_idx": idx, "files": total, "reqs": self.req_count,
@@ -1029,6 +1110,7 @@ class ProjectPipeline:
                     continue
                 self._log_progress(idx, total, rel)
                 file_extract = {}
+                source_snapshot = self._capture_file_source_snapshot(full)
                 try:
                     rep = self._process_non_text(full, reuse, file_extract,
                                                  text_id_prefix, gen)
@@ -1042,24 +1124,18 @@ class ProjectPipeline:
                 whole_text, rep_dict, enc = rep
                 if rep_dict or self.output_anyway:
                     try:
-                        if self.mode in ("ltx", "cfgxml"):
-                            self._write_atomic(
-                                out_path,
-                                lambda p: self.p.generateOutputFileFromString(
-                                    p, whole_text, needXmlHeader=False,
-                                    encoding=enc or "utf-8"))
-                        else:
-                            self._write_atomic(
-                                out_path,
-                                lambda p: self.p.generateOutputFileFromString(
-                                    p, whole_text, needXmlHeader=False))
+                        approved_extract = self._apply_non_text_output(
+                            full, out_path, rel, whole_text, rep_dict,
+                            file_extract, enc, source_snapshot)
+                        if approved_extract is None:
+                            raise OSError("source, manual-edit or QA gate rejected apply")
                     except Exception as e:
                         failed += 1
                         self._ledger.pop(rel.replace("\\", "/"), None)
                         self.log("文件写入失败，已跳过：%s（%s: %s）"
                                  % (rel, type(e).__name__, e), "err")
                         continue
-                    self._merge_generated_extract(extract, file_extract)
+                    self._merge_generated_extract(extract, approved_extract)
                     self._record_done(rel, full, out_path)
         except Exception as e:
             failed += 1
@@ -1074,6 +1150,76 @@ class ProjectPipeline:
                      % failed, "warn")
         return not failed and not self.failed_strings and not self._cancelled()
 
+
+    def _apply_non_text_output(self, full, out_path, rel, whole, rep, extract,
+                               enc, source_snapshot):
+        """Route cfg/ltx/script output through the same guarded commit."""
+        candidates = {}
+        for index, (source, replacement) in enumerate(rep.items()):
+            extract_key = replacement if replacement in extract else None
+            output = extract.get(replacement, replacement) \
+                if extract_key is not None else replacement
+            candidates[str(index)] = {
+                "source": source, "output": output,
+                "value": replacement, "extract_key": extract_key,
+                "lang": self.src_lang, "origin": "model",
+            }
+
+        def write_output(tmp, approved):
+            approved_extract = dict(extract)
+            replacements = {}
+            for candidate in approved.values():
+                if candidate.get("extract_key") is not None:
+                    approved_extract[candidate["extract_key"]] = candidate["output"]
+                    replacements[candidate["source"]] = candidate["value"]
+                elif candidate["original_value"] != candidate["output"]:
+                    replacements[candidate["original_value"]] = candidate["output"]
+            output_text = self.p.replaceFromText(whole, replacements) \
+                if replacements else whole
+            if self.mode == "cfgxml":
+                # ★ vendor 的 cfgxml 解析会丢 XML 注释（实测 24 张
+                # character_desc_*.xml 注释从 5 变成 0）。写盘前从源原文
+                # 恢复注释，元素/属性/正文一律不动。
+                try:
+                    src_raw = open(full, "rb").read()
+                    src_text = None
+                    for _enc in read_encoding_chain(full):
+                        try:
+                            src_text = src_raw.decode(_enc)
+                            break
+                        except (UnicodeDecodeError, LookupError):
+                            continue
+                    if src_text is None:
+                        src_text = src_raw.decode("utf-8", "replace")
+                    output_text = restore_xml_comments(src_text, output_text)
+                except Exception as exc:
+                    # 不阻断翻译，但必须显式告警——cfgxml 不进 _verify_table_roundtrip，
+                    # 静默 pass 会让注释永久丢失且无任何诊断。
+                    self.detail("  XML 注释恢复失败（%s）：%s"
+                                % (rel, exc), "warn")
+            if self.mode in ("cfgxml", "ltx"):
+                self.p.generateOutputFileFromString(
+                    tmp, output_text, needXmlHeader=False,
+                    encoding=enc or "utf-8")
+            else:
+                self.p.generateOutputFileFromString(
+                    tmp, output_text, needXmlHeader=False)
+
+        result = self._apply_translation(
+            out_path, rel, write_output, source_path=full,
+            source_snapshot=source_snapshot, candidates=candidates,
+            allow_empty=True)
+        if not result.get("ok"):
+            self.detail("  非文本应用被拒绝：%s（error=%s rejected=%s）"
+                        % (rel, result.get("error"), result.get("rejected")))
+            return None
+        if candidates and not result.get("applied"):
+            return None
+        approved_extract = dict(extract)
+        for candidate in result.get("applied", {}).values():
+            if candidate.get("extract_key") is not None:
+                approved_extract[candidate["extract_key"]] = candidate["output"]
+        return approved_extract
 
     def _process_non_text(self, full, reuse, extract, prefix, gen):
         chain = read_encoding_chain(full)
@@ -1174,17 +1320,17 @@ class ProjectPipeline:
                     lang = self._lang_hint or "rus"
                 transed = self._translate_one(send, lang)
             except Exception as e:
-                self.failed_strings += 1
+                self._inc_failed()
                 self.detail("  条目翻译失败，保留原文：%s（%s: %s）"
                             % (str(send)[:40], type(e).__name__, e))
                 continue
             if self._cancelled():
                 return None
             if not transed or not transed.strip():
-                self.failed_strings += 1
+                self._inc_failed()
                 continue
             if transed.strip() == send.strip():
-                self.failed_strings += 1
+                self._inc_failed()
                 continue
             if self.mode == "ltx" and quoted:
                 transed = '"%s"' % transed

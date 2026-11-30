@@ -44,6 +44,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--output-dir"); p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
     p = sub.add_parser("merge"); p.add_argument("input_dir"); p.add_argument("answers_file")
     p.add_argument("--output-dir"); p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p = sub.add_parser("preview"); p.add_argument("input_dir")
+    p.add_argument("--output-dir"); p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p.add_argument("--limit", type=int)
+    p = sub.add_parser("review"); p.add_argument("input_dir")
+    p.add_argument("--output-dir"); p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
+    p.add_argument("--decisions-file"); p.add_argument("--approve", nargs="*", default=[])
+    p.add_argument("--reject", nargs="*", default=[])
+    p = sub.add_parser("polish"); p.add_argument("input_dir")
+    p.add_argument("--output-dir"); p.add_argument("--source-lang", default="auto"); p.add_argument("--target-lang", default="chs")
     sub.add_parser("serve")
     args = parser.parse_args(argv)
 
@@ -99,7 +108,8 @@ def main(argv: list[str] | None = None) -> int:
               "hits": [{"source": k, "translation": v}
                        for k, v in service.glossary.hits(args.query, args.limit)]},
              not args.plain)
-    elif args.command in ("plan", "extract", "merge"):
+    elif args.command in ("plan", "extract", "merge", "preview", "review",
+                          "polish"):
         from .agentkit import AgentKit
         kit = AgentKit(jobs, cfg)
         if args.command == "plan":
@@ -109,10 +119,26 @@ def main(argv: list[str] | None = None) -> int:
             emit(kit.extract(args.input_dir, args.chunk, args.part,
                              args.output_dir, args.source_lang,
                              args.target_lang), not args.plain)
+        elif args.command == "merge":
+            emit(kit.merge_answers(args.input_dir, args.answers_file,
+                                   args.output_dir, args.source_lang,
+                                   args.target_lang), not args.plain)
+        elif args.command == "preview":
+            emit(kit.preview(args.input_dir, args.output_dir,
+                             args.source_lang, args.target_lang,
+                             args.limit), not args.plain)
+        elif args.command == "review":
+            emit(kit.review(args.input_dir, output_dir=args.output_dir,
+                            source_lang=args.source_lang,
+                            target_lang=args.target_lang,
+                            decisions_file=args.decisions_file,
+                            approve=args.approve, reject=args.reject),
+                 not args.plain)
         else:
-            emit(kit.merge(args.input_dir, args.answers_file,
-                           args.output_dir, args.source_lang,
-                           args.target_lang), not args.plain)
+            result = kit.polish(args.input_dir, args.output_dir,
+                                args.source_lang, args.target_lang)
+            emit(result, not args.plain)
+            return 0 if result.get("hard_gates_ok") else 1
     return 0
 
 

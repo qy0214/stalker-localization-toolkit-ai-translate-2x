@@ -131,7 +131,7 @@ class OnlineIntegrationTests(unittest.TestCase):
                 client = McpClient(extract / "server.py", cfg, extract)
                 try:
                     init = client.request("initialize", {
-                        "protocolVersion": "2024-11-05",
+                        "protocolVersion": "2025-06-18",
                         "capabilities": {}, "clientInfo": {"name": "test"}})
                     self.assertEqual(init["result"]["serverInfo"]["name"],
                                      "stalker-translate-online")
@@ -141,8 +141,14 @@ class OnlineIntegrationTests(unittest.TestCase):
                         "translate_project", "job_status", "job_cancel",
                         "validate_output", "glossary_lookup",
                         "plan_translation", "extract_batch", "merge_answers"])
-                    self.assertTrue(payload(client.request(
-                        "tools/call", {"name": "check_env", "arguments": {}}))["ready"])
+                    self.assertTrue(all("annotations" in tool and
+                                        "outputSchema" in tool for tool in tools))
+                    env_response = client.request(
+                        "tools/call", {"name": "check_env", "arguments": {}})
+                    self.assertTrue(payload(env_response)["ready"])
+                    self.assertEqual(
+                        json.loads(env_response["result"]["content"][0]["text"]),
+                        env_response["result"]["structuredContent"])
                     scan = payload(client.request(
                         "tools/call", {"name": "scan_project",
                                        "arguments": {"input_dir": str(mod)}}))

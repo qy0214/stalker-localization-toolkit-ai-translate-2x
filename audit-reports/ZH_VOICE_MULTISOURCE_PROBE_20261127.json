@@ -1,0 +1,128 @@
+{
+  "environment": {
+    "python": {
+      "version": "3.12.10",
+      "executable": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "packages": {
+        "torch": false,
+        "qwen_tts": false,
+        "soundfile": false,
+        "faster_whisper": false
+      },
+      "ok": true
+    },
+    "torch": {},
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "memory_mb": 6144,
+      "driver": "610.60"
+    },
+    "ffmpeg": "",
+    "ffprobe": "",
+    "tts_model": "",
+    "asr_model": "",
+    "ready": false
+  },
+  "model_sources": [
+    {
+      "name": "ModelScope-www",
+      "url": "https://www.modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.406,
+      "bytes_per_sec": 187.19211822536647
+    },
+    {
+      "name": "ModelScope",
+      "url": "https://modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.625,
+      "bytes_per_sec": 121.6
+    },
+    {
+      "name": "ModelScope-CDN",
+      "url": "https://modelscope.cn/api/v1/models/Qwen/Qwen3-TTS-12Hz-0.6B-Base/repo?Revision=master&FilePath=speech_tokenizer/configuration.json&download=true",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 0.672,
+      "bytes_per_sec": 113.0952380942389
+    },
+    {
+      "name": "HF-Mirror",
+      "url": "https://hf-mirror.com/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 1.797,
+      "bytes_per_sec": 42.292710072545546
+    },
+    {
+      "name": "HF-Mirror-net",
+      "url": "https://hf-mirror.net/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": true,
+      "bytes": 76,
+      "seconds": 1.812,
+      "bytes_per_sec": 41.942604856388186
+    },
+    {
+      "name": "HuggingFace",
+      "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": false,
+      "error": "所有下载源失败；HuggingFace: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+    },
+    {
+      "name": "HuggingFace-co",
+      "url": "https://hf.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/main/speech_tokenizer/configuration.json",
+      "ok": false,
+      "error": "所有下载源失败；HuggingFace-co: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+    }
+  ],
+  "pip_sources": [
+    {
+      "name": "https://mirrors.aliyun.com/pypi/simple",
+      "url": "https://mirrors.aliyun.com/pypi/simple",
+      "ok": true,
+      "bytes": 3375,
+      "seconds": 0.297,
+      "bytes_per_sec": 11363.6363634092
+    },
+    {
+      "name": "https://pypi.mirrors.ustc.edu.cn/simple",
+      "url": "https://pypi.mirrors.ustc.edu.cn/simple",
+      "ok": true,
+      "bytes": 3373,
+      "seconds": 0.344,
+      "bytes_per_sec": 9805.232558215856
+    },
+    {
+      "name": "https://mirrors.cloud.tencent.com/pypi/simple",
+      "url": "https://mirrors.cloud.tencent.com/pypi/simple",
+      "ok": true,
+      "bytes": 3373,
+      "seconds": 0.437,
+      "bytes_per_sec": 7718.535469012967
+    },
+    {
+      "name": "https://repo.huaweicloud.com/repository/pypi/simple",
+      "url": "https://repo.huaweicloud.com/repository/pypi/simple",
+      "ok": true,
+      "bytes": 3444,
+      "seconds": 0.453,
+      "bytes_per_sec": 7602.649006722159
+    },
+    {
+      "name": "https://pypi.org/simple",
+      "url": "https://pypi.org/simple",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 1.031,
+      "bytes_per_sec": 3972.8419010566076
+    },
+    {
+      "name": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "url": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ]
+}

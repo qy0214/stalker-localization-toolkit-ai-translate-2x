@@ -2,9 +2,16 @@
 """跨产品共享的 MCP 工具契约；不包含 transport 或 Hermes 注册逻辑。"""
 from __future__ import annotations
 
+import math
 from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
+SUPPORTED_PROTOCOL_VERSIONS = (
+    "2025-06-18",
+    "2025-03-26",
+    PROTOCOL_VERSION,
+)
+STRUCTURED_CONTENT_VERSION = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
     "STALKER 汉化翻译。用户要汉化 MOD 时先调用 translation_plan 了解模型与路数，"
@@ -13,6 +20,22 @@ SERVER_INSTRUCTIONS = (
     "只有 status=done 才能报告完成，needs_review 必须报告待复核。"
     "单段文本使用 translate_text；翻译报错时才调用 check_env。"
 )
+
+_READ_ONLY = {"readOnlyHint": True, "destructiveHint": False,
+              "openWorldHint": False, "idempotentHint": True}
+_OPEN_WORLD = {"readOnlyHint": False, "destructiveHint": False,
+               "openWorldHint": True, "idempotentHint": True}
+_WRITES_OUTPUT = {"readOnlyHint": False, "destructiveHint": False,
+                  "openWorldHint": True, "idempotentHint": True}
+_CANCELLES = {"readOnlyHint": False, "destructiveHint": True,
+              "openWorldHint": False, "idempotentHint": True}
+
+
+def _output_schema(properties: dict[str, Any]) -> dict[str, Any]:
+    """保留前向兼容字段；MCP 的结构化结果始终是对象。"""
+    return {"type": "object", "properties": properties,
+            "additionalProperties": True}
+
 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
@@ -29,11 +52,26 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                          "description": "是否真发一句测试翻译"},
             },
         },
+        "annotations": dict(_OPEN_WORLD),
+        "outputSchema": _output_schema({
+            "ready": {"type": "boolean"},
+            "server": {"type": "object"},
+            "provider": {"type": "string"},
+            "model": {"type": "string"},
+            "endpoint": {"type": "object"},
+            "asset_sha256": {"type": "object"},
+            "probe_ok": {"type": "boolean"},
+        }),
     },
     {
         "name": "translation_plan",
         "description": "查询可用翻译模型、端点槽位与推荐并发路数；不启动翻译。",
         "inputSchema": {"type": "object", "properties": {}},
+        "annotations": dict(_READ_ONLY),
+        "outputSchema": _output_schema({
+            "models": {"type": "array"}, "routes": {"type": "array"},
+            "recommended_parallel": {"type": "integer"},
+        }),
     },
     {
         "name": "translate_mod",
@@ -64,6 +102,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             },
             "required": ["input_dir"],
         },
+        "annotations": dict(_WRITES_OUTPUT),
+        "outputSchema": _output_schema({
+            "job_id": {"type": "string"}, "status": {"type": "string"},
+            "state": {"type": "string"}, "message": {"type": "string"},
+        }),
     },
     {
         "name": "job_status",
@@ -73,6 +116,13 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "properties": {"job_id": {"type": "string"}},
             "required": ["job_id"],
         },
+        "annotations": dict(_READ_ONLY),
+        "outputSchema": _output_schema({
+            "job_id": {"type": "string"}, "status": {"type": "string"},
+            "state": {"type": "string"}, "progress": {"type": "number"},
+            "total": {"type": "number"}, "message": {"type": "string"},
+            "issues": {"type": "array"},
+        }),
     },
     {
         "name": "job_cancel",
@@ -82,6 +132,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "properties": {"job_id": {"type": "string"}},
             "required": ["job_id"],
         },
+        "annotations": dict(_CANCELLES),
+        "outputSchema": _output_schema({
+            "job_id": {"type": "string"}, "status": {"type": "string"},
+            "state": {"type": "string"}, "message": {"type": "string"},
+        }),
     },
     {
         "name": "translate_text",
@@ -100,15 +155,81 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             },
             "required": ["text"],
         },
+        "annotations": dict(_OPEN_WORLD),
+        "outputSchema": _output_schema({
+            "translation": {"type": "string"}, "source": {"type": "string"},
+            "provider": {"type": "string"}, "model": {"type": "string"},
+            "cache_hit": {"type": "boolean"},
+            "retained_source": {"type": "boolean"},
+            "usage": {"type": "object"}, "quality_issues": {"type": "array"},
+        }),
     },
 ]
 
 
-def tool_result(obj: Any, is_error: bool = False) -> dict[str, Any]:
-    return {
+def negotiate_protocol_version(requested: Any) -> str:
+    """仅选择明确支持的版本；未知或缺失版本回退到基线。"""
+    return requested if requested in SUPPORTED_PROTOCOL_VERSIONS else PROTOCOL_VERSION
+
+
+def supports_structured_content(version: Any) -> bool:
+    return version == STRUCTURED_CONTENT_VERSION
+
+
+def _progress_number(value: Any) -> int | float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or value < 0:
+        return None
+    return value
+
+
+def normalize_progress(payload: dict[str, Any]) -> dict[str, Any]:
+    """把核心作业回调收敛为 MCP notifications/progress 参数。
+
+    progressToken 由 transport 添加；此处只返回 progress、total、message，
+    避免 file_idx、job_id 等内部字段泄漏给客户端。
+    """
+    phase = str(payload.get("phase") or "translate")
+    progress = _progress_number(payload.get("progress"))
+    if progress is None:
+        progress = _progress_number(payload.get("file_idx"))
+    total = _progress_number(payload.get("total"))
+    if total is None:
+        total = _progress_number(payload.get("files"))
+    if progress is None:
+        progress = 0
+    if phase == "done":
+        progress = total if total is not None else max(1, progress)
+
+    message = payload.get("message")
+    if not isinstance(message, str) or not message:
+        if phase == "scan":
+            message = "正在扫描项目"
+        elif phase == "done":
+            message = "任务已结束：%s" % (payload.get("state") or "unknown")
+        else:
+            message = "正在翻译"
+            if payload.get("file"):
+                message += " %s" % payload["file"]
+            if payload.get("reqs") is not None:
+                message += "（请求 %s）" % payload["reqs"]
+    result: dict[str, Any] = {"progress": progress}
+    if total is not None:
+        result["total"] = total
+    result["message"] = message
+    return result
+
+
+def tool_result(obj: Any, is_error: bool = False,
+                structured_content: bool = False) -> dict[str, Any]:
+    result = {
         "content": [{"type": "text", "text": _json_text(obj)}],
         "isError": bool(is_error),
     }
+    if structured_content:
+        result["structuredContent"] = obj if isinstance(obj, dict) else {"result": obj}
+    return result
 
 
 def _json_text(obj: Any) -> str:

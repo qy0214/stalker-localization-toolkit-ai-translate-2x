@@ -1,10 +1,11 @@
 [build-system]
 requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+build-backend = "stalker_translate_online.app"
+backend-path = ["."]
 
 [project]
 name = "stalker-translate-online"
-version = "0.3.1"
+version = "0.3.2"
 description = "Generic STALKER translation MCP and CLI using OpenAI-compatible providers"
 requires-python = ">=3.11"
 dependencies = []
@@ -13,6 +14,15 @@ dependencies = []
 stalker-translate-online = "stalker_translate_online.cli:main"
 stalker-translate-mcp = "stalker_translate_online.server:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["stalker_translate_online*"]
+[tool.setuptools]
+package-dir = {"stalker_translate_core" = "../../core/stalker_translate_core", "stalker_translate_core.formats" = "../../core/stalker_translate_core/formats", "stalker_translate_core.assets" = "../../assets", "stalker_translate_online" = "stalker_translate_online"}
+packages = ["stalker_translate_core", "stalker_translate_core.formats", "stalker_translate_core.assets", "stalker_translate_online"]
+include-package-data = true
+zip-safe = false
+
+[tool.setuptools.package-data]
+"stalker_translate_core.assets" = ["*.json", "*.zip", "*.txt"]
+
+[tool.setuptools.data-files]
+"share/stalker-translate-online" = ["server.json", "config.example.json"]
+"share/stalker-translate-online/licenses" = ["../../LICENSE", "../../THIRD_PARTY_NOTICES.md"]

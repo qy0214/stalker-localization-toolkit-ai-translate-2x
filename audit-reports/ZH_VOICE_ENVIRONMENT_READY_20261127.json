@@ -1,0 +1,67 @@
+{
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "architecture": "amd64",
+    "python_architecture": "64bit",
+    "supported": true
+  },
+  "python": {
+    "version": "3.12.10",
+    "machine": "AMD64",
+    "executable": "C:\\Users\\Admin\\AppData\\Local\\STALKER Localization Toolkit\\zh_voice\\worker-env\\Scripts\\python.exe",
+    "packages": {
+      "torch": true,
+      "qwen_tts": true,
+      "soundfile": true,
+      "faster_whisper": true,
+      "ctranslate2": true,
+      "av": true
+    },
+    "ok": true
+  },
+  "torch": {
+    "version": "2.11.0+cu128",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "memory_mb": 6144,
+    "driver": "610.60"
+  },
+  "tools": {
+    "ffmpeg": "C:/STALKER-AiTranslate-2x/tmp/zh_voice_offline/bin/ffmpeg.exe",
+    "ffprobe": "",
+    "sox": ""
+  },
+  "models": {
+    "root": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models",
+    "tts": {
+      "path": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models\\Qwen3-TTS-12Hz-0.6B-Base",
+      "ready": true
+    },
+    "asr": {
+      "path": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models\\faster-whisper-small",
+      "ready": true
+    }
+  },
+  "disk": {
+    "path": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models",
+    "checked_path": "C:\\Users\\Admin\\AppData\\Local\\STALKER Localization Toolkit\\zh_voice\\models",
+    "free_bytes": 178160685056,
+    "total_bytes": 1019771613184,
+    "minimum_free_bytes": 5368709120,
+    "recommended_free_bytes": 8589934592
+  },
+  "ffmpeg": "C:/STALKER-AiTranslate-2x/tmp/zh_voice_offline/bin/ffmpeg.exe",
+  "ffprobe": "",
+  "sox": "",
+  "tts_model": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models\\Qwen3-TTS-12Hz-0.6B-Base",
+  "asr_model": "C:/Users/Admin/AppData/Local/STALKER Localization Toolkit/zh_voice/models\\faster-whisper-small",
+  "missing": [],
+  "can_run_tts": true,
+  "can_run_pipeline": true,
+  "ready": true,
+  "recommendation": "环境满足在线运行条件。"
+}

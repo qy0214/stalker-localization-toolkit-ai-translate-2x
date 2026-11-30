@@ -1,0 +1,21 @@
+{
+  "result": {
+    "mod_root": "C:\\STALKER-AiTranslate-2x\\tmp\\zh_voice_real\\game\\MODS\\ZH_Voice_REAL",
+    "manifest_file": "C:\\STALKER-AiTranslate-2x\\tmp\\zh_voice_real\\game\\MODS\\ZH_Voice_REAL\\voice_manifest.json",
+    "total": 1,
+    "generated": 1,
+    "failed": 0,
+    "resumed": 0,
+    "long_duration": 0,
+    "cancelled": false
+  },
+  "output": "C:\\STALKER-AiTranslate-2x\\tmp\\zh_voice_real\\game\\MODS\\ZH_Voice_REAL\\gamedata\\sounds\\characters_voice\\dialog\\wolf\\line_1.ogg",
+  "ogg": {
+    "header": "OggS",
+    "sample_rate": 44100,
+    "channels": 1,
+    "duration_sec": 4.56,
+    "format": "OGG",
+    "subtype": "VORBIS"
+  }
+}

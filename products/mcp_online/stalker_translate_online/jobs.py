@@ -26,6 +26,11 @@ from stalker_translate_core import (
     OfflineTranslationJob,
     QualityIssue,
     TokenUsage,
+    sha256_file,
+)
+from stalker_translate_core.pipeline import (
+    looks_like_hard_protected_file,
+    looks_like_proper_text,
 )
 
 from .config import Config
@@ -354,6 +359,127 @@ class JobManager:
         return {"applied": applied, "unknown_keys": unknown,
                 "rejected_or_echo": rejected,
                 "pending_remaining": len(store.pending_snapshot()) - applied}
+
+    # ── 输出审阅快照（只读；供 preview / review / polish 共用） ────────
+    def output_items(self, input_dir: str, output_dir: str | None = None
+                     ) -> dict[str, Any]:
+        """逐条比对源文/产物，并识别账本保护与用户手改文件。
+
+        文件级 out_hash 与账本不一致时整文件保守标记 user_protected；
+        不允许精修覆盖用户已经手工编辑过的产物。
+        """
+        root = allowed_path(input_dir, self.cfg, require_dir=True)
+        out = output_path(output_dir or root / "translated_online_mcp", root,
+                          self.cfg)
+        ledger_path = out / ".ai_translate_done.json"
+        try:
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            ledger = {}
+        if not isinstance(ledger, dict):
+            ledger = {}
+        items: list[dict[str, Any]] = []
+        for src_path in project_xml_files(root, out, self.cfg.max_files,
+                                          self.cfg.max_file_bytes):
+            rel = src_path.relative_to(root).as_posix()
+            dest = out / rel
+            src = scan_text_file(src_path)
+            if not dest.is_file():
+                if src is not None:
+                    for entry in src.entries:
+                        items.append({"file": rel, "source_id": entry.source_id,
+                                      "lang": entry.lang, "source": entry.source,
+                                      "current": "", "status": "stale",
+                                      "reason": "missing_output",
+                                      "source_sha256": "", "file_sha256": ""})
+                continue
+            dst = scan_text_file(dest)
+            if src is None or dst is None:
+                items.append({"file": rel, "source_id": "", "source": "",
+                              "current": "", "status": "stale",
+                              "reason": "parse_failed"})
+                continue
+            try:
+                source_hash = sha256_file(src_path)
+                output_hash = sha256_file(dest)
+            except OSError:
+                continue
+            info = ledger.get(rel)
+            file_reason = ""
+            if looks_like_hard_protected_file(rel):
+                file_reason = "protected_file"
+            elif not isinstance(info, dict):
+                file_reason = "untracked_output"
+            elif info.get("in_hash") != source_hash:
+                file_reason = "source_changed"
+            elif info.get("out_hash") != output_hash:
+                file_reason = "user_edited_output"
+            dst_map = {entry.source_id: entry for entry in dst.entries}
+            src_ids = {entry.source_id for entry in src.entries}
+            dst_ids = set(dst_map)
+            for entry in src.entries:
+                translated = dst_map.get(entry.source_id)
+                reason = file_reason
+                status = "ok"
+                if not reason and translated is None:
+                    reason, status = "missing_output", "stale"
+                elif not reason and src_ids != dst_ids:
+                    reason, status = "id_set_mismatch", "stale"
+                elif not reason and looks_like_proper_text(rel, entry.source):
+                    reason, status = "proper_protected", "user_protected"
+                elif reason:
+                    status = ("stale" if reason in ("source_changed",
+                                                    "missing_output",
+                                                    "id_set_mismatch")
+                              else "user_protected")
+                items.append({
+                    "file": rel, "source_id": entry.source_id,
+                    "lang": entry.lang, "source": entry.source,
+                    "current": translated.source if translated else "",
+                    "status": status, "reason": reason,
+                    "source_sha256": source_hash,
+                    "file_sha256": output_hash,
+                })
+        return {"input_dir": str(root), "output_dir": str(out),
+                "items": items}
+
+    def refresh_output_ledger(self, input_dir: str, output_dir: str,
+                              updates: dict[str, str]) -> list[str]:
+        """精修写回后刷新未被用户手改文件的产物哈希，避免误判保护。"""
+        root = allowed_path(input_dir, self.cfg, require_dir=True)
+        out = output_path(output_dir, root, self.cfg)
+        path = out / ".ai_translate_done.json"
+        try:
+            ledger = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        if not isinstance(ledger, dict):
+            return []
+        refreshed: list[str] = []
+        for rel, expected_hash in updates.items():
+            info = ledger.get(rel)
+            dest = out / rel
+            if not isinstance(info, dict) or not dest.is_file():
+                continue
+            if info.get("out_hash") != expected_hash:
+                continue
+            try:
+                if info.get("in_hash") != sha256_file(root / rel):
+                    continue
+                info["out_hash"] = sha256_file(dest)
+                info["out_size"] = dest.stat().st_size
+            except OSError:
+                continue
+            refreshed.append(rel)
+        if refreshed:
+            tmp = path.with_name(path.name + ".tmp")
+            try:
+                tmp.write_text(json.dumps(ledger, ensure_ascii=False,
+                                          sort_keys=True), encoding="utf-8")
+                tmp.replace(path)
+            except OSError:
+                return []
+        return refreshed
 
     # ── 输出校验（与旧工具语义兼容） ────────────────────────────────
     def validate(self, input_dir: str, output_dir: str) -> dict[str, Any]:

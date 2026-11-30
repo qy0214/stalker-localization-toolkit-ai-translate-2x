@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-27",
+  "wheel": {
+    "name": "stalker_translate_online-0.3.1-py3-none-any.whl",
+    "size": 994710,
+    "sha256": "b23e0de056c1f0defe18d41eb63224a39d5eb3dc2a4411df5d27d2b2dad3c53c"
+  },
+  "sdist": {
+    "name": "stalker_translate_online-0.3.1.tar.gz",
+    "size": 958209,
+    "sha256": "d3fcfdc0ab65e05fed990f6c040ccfc7828e81ac7b75cc9b2c972fa63f1f7a4e"
+  },
+  "checks": {
+    "unsafe_archive_members": false,
+    "canonical_core_included": true,
+    "format_adapters_included": true,
+    "telemetry_included": true,
+    "assets_included": true,
+    "clean_venv_install": "passed",
+    "installed_stdio_initialize_tools_list": "passed",
+    "installed_format_registry": ["ass", "json", "locres", "po", "renpy", "srt", "vdf", "xliff"],
+    "telemetry_default": "disabled"
+  }
+}

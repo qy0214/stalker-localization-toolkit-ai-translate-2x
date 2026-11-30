@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 ACTIVE_PRODUCTS = ("plugin_2x", "plugin_1_9x", "mcp_hermes", "mcp_online", "skill")
-PENDING_PRODUCTS = ("voice_plugin",)
+PENDING_PRODUCTS = ("zh_voice",)
 PRODUCTS = ACTIVE_PRODUCTS + PENDING_PRODUCTS
 
 

@@ -1,25 +1,25 @@
 # AI 离线翻译插件（2.x）· 发布清单
 
-- 生成时间：`2026-11-27T00:58:19+08:00`
+- 生成时间：`2026-11-30T12:03:07+08:00`
 - 范围：**AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x**
-- Git：`monorepo-migration` @ `1dd39e7`（有未提交改动）
-- 已跟踪文件：1504 个，70.22 MB
+- Git：`monorepo-migration` @ `7ef3194`（有未提交改动）
+- 已跟踪文件：1552 个，68.73 MB
 
 ## 1. 版本与交付物
 
 | 项 | 值 |
 |---|---|
-| 插件版本 | `2.0.30` |
-| 预期版本 | `2.0.30` |
+| 插件版本 | `2.0.31` |
+| 预期版本 | `2.0.31` |
 | 宿主插件 API | `1` |
 | 适用平台 | `STALKER Localization Toolkit 2.x` |
 
 | 角色 | 路径 | 大小 | SHA-256 | 说明 |
 |---|---|---:|---|---|
-| 插件入口 | `plugins\ai_translate\plugin.py` | 230.49 KB | `05a82aea4d21024382485fa2266da31143ceead8250a02f721c17c52ce133d2b` | 2.x 目录插件（api.ui 门面） |
-| 插件分享目录 | `plugins\ai_translate` | 2.70 MB | — | 29 个文件（目录） |
-| 插件发布 zip | `dist\ai_translate_plugin_v2.0.30.zip` | 934.75 KB | `9ac081a753101f84b0089b97eeb270d7f24df2fe6d962598ed4d0e638f1fe5fc` | 当前发布包 |
-| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.30_install.zip` | 934.30 KB | `1564f79e14f13381a02755c1fe4a60d9fb1fb012e1984bee1ef3325137d48989` | 给平台插件管理器直接解压用 |
+| 插件入口 | `plugins\ai_translate\plugin.py` | 222.51 KB | `7b5d8a1756d29ae2544c7945b28275e76e4febf80491497e22b7dcc45c427962` | 2.x 目录插件（api.ui 门面） |
+| 插件分享目录 | `plugins\ai_translate` | 2.87 MB | — | 42 个文件（目录） |
+| 插件发布 zip | `dist\ai_translate_plugin_v2.0.31.zip` | 984.51 KB | `8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82` | 当前发布包 |
+| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.31_install.zip` | 983.86 KB | `dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413` | 给平台插件管理器直接解压用 |
 | 术语库（随包，只读） | `plugins\ai_translate\assets\glossary_builtin.json` | 1.04 MB | `ad3b12caa67541c3509660c946e2eb1fcc43d2d24a05377ab4214319d580bfbb` | 运行时匹配的内置层 |
 | 术语基表（分类） | `plugins\ai_translate\assets\stalker_termbase.json` | 1.05 MB | `71b138ee7a9ba8964e2da15b4666ab4f800710c443469a18eb6a849633ec1a0d` | 导入用 |
 | X-Ray 解析器 | `plugins\ai_translate\assets\xray_pkg.zip` | 9.06 KB | `603b11069eb69aa4148df260e7f14bfb07993044bf04cb70a745ab62923205f2` | 解析 XML/LTX/脚本 |
@@ -47,13 +47,13 @@
 | 检查 | 结果 | 说明 |
 |---|---|---|
 | 插件语法 | 一致 | compile() 通过 |
-| 插件版本 == 预期 | 一致 | PLUGIN_INFO 2.0.30 / 预期 2.0.30 |
+| 插件版本 == 预期 | 一致 | PLUGIN_INFO 2.0.31 / 预期 2.0.31 |
 | PLUGIN_API == 1（2.x 宿主契约） | 一致 | 1 |
 | PLUGIN_INFO.id 为 ASCII | 一致 | ai_translate |
 | PLUGIN_INFO.repo 指向 2.x 专用仓库 | 一致 | https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x |
 | 目录插件形状：plugins/ai_translate/{plugin.py,assets/} | 一致 | plugin.py + assets/ |
 | 无 2.x 禁用导入（ssl/http/urllib.request/urllib.error/tkinter） | 一致 | 干净 |
-| zip 文件名含插件版本 | 一致 | ai_translate_plugin_v2.0.30.zip |
+| zip 文件名含插件版本 | 一致 | ai_translate_plugin_v2.0.31.zip |
 | zip 条目 == 预期文件 | 一致 | 多出：无；缺少：无 |
 | zip 不含空目录/运行库/模型/日志/__pycache__ | 一致 | 干净 |
 | 随包术语库：内置词表 + 分类基表都在 zip 内 | 一致 | 缺少：无 |
@@ -92,7 +92,7 @@
 
 ```powershell
 # 校验当前插件 zip
-Get-FileHash 'dist\ai_translate_plugin_v2.0.30.zip' -Algorithm SHA256
+Get-FileHash 'dist\ai_translate_plugin_v2.0.31.zip' -Algorithm SHA256
 
 # 重新打包 + 重生成清单
 python tools/gen_release_manifest.py --build

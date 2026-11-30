@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "generated": "2026-11-30T11:39:08",
+    "method": "tools/voice_hw_matrix.py (read-only probes)"
+  },
+  "python": {
+    "python": "3.13.14",
+    "executable": "C:\\STALKER-AiTranslate-2x\\tmp\\audit_tools2\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.28000-SP0",
+    "machine": "AMD64"
+  },
+  "torch": {
+    "torch_installed": false,
+    "torch_version": null,
+    "cuda_available": false,
+    "device_count": 0,
+    "devices": [],
+    "backend_probe": "torch 未安装（CPU-only 环境正常）"
+  },
+  "vulkan": {
+    "vulkaninfo": "C:\\Windows\\system32\\vulkaninfo.EXE",
+    "available": true
+  },
+  "paths": {
+    "unicode_temp_ok": true,
+    "space_temp_ok": true
+  },
+  "voice_deps": {
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "scipy": "1.18.1",
+    "librosa": null,
+    "audioop": "stdlib"
+  },
+  "offline_zip": {
+    "checked": true,
+    "exists": true,
+    "path": "C:\\STALKER-AiTranslate-2x\\dist\\zh_voice_offline_0.3.0.zip",
+    "size_gb": 5.33,
+    "sha256": "5b3b919f42d590d5e21511a044b54c98aa9fc0c4bb03f43581e3a5ecfb99f5c1",
+    "recorded_sha256": "5b3b919f42d590d5e21511a044b54c98aa9fc0c4bb03f43581e3a5ecfb99f5c1",
+    "match": true
+  },
+  "gpu_released_note": "NS7 全量 TTS 已完成（2026-11-29），GPU 可用于矩阵验证"
+}

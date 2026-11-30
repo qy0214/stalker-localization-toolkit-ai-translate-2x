@@ -1,14 +1,14 @@
 {
-  "release_train": "2026.11.27",
-  "core": "1.0.2",
+  "release_train": "2026.11.28",
+  "core": "1.0.3",
   "products": {
-    "plugin_2x": "2.0.30",
-    "plugin_1_9x": "1.9.27",
-    "mcp_hermes": "1.1.12",
-    "mcp_online": "0.3.1",
-    "skill": "0.3.1",
-    "core": "1.0.2",
-    "voice_plugin": "0.1.0"
+    "plugin_2x": "2.0.31",
+    "plugin_1_9x": "1.9.28",
+    "mcp_hermes": "1.1.13",
+    "mcp_online": "0.3.2",
+    "skill": "0.3.2",
+    "core": "1.0.3",
+    "zh_voice": "0.3.1"
   },
   "python": {
     "core": ">=3.11",
@@ -16,6 +16,6 @@
     "plugin_1_9x": "host-managed"
   },
   "pending_products": [
-    "voice_plugin"
+    "zh_voice"
   ]
 }

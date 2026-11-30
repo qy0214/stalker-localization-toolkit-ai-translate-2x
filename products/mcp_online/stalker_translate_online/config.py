@@ -31,6 +31,8 @@ class Config:
     input_price_per_million: float = 0.0
     output_price_per_million: float = 0.0
     prompt_extra: str = ""
+    qa_policy: str = "default"
+    telemetry_enabled: bool = False
     budget: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -66,6 +68,8 @@ class Config:
             "max_files": self.max_files,
             "max_file_bytes": self.max_file_bytes,
             "max_text_chars": self.max_text_chars,
+            "qa_policy": self.qa_policy,
+            "telemetry_enabled": bool(self.telemetry_enabled),
             "budget": self.budget,
         }
 
@@ -95,10 +99,14 @@ def load_config(path: str | Path | None = None) -> Config:
         "STALKER_TRANSLATE_BASE_URL": "base_url",
         "STALKER_TRANSLATE_MODEL": "model",
         "STALKER_TRANSLATE_API_KEY_ENV": "api_key_env",
+        "STALKER_TRANSLATE_QA_POLICY": "qa_policy",
     }
     for env_name, field_name in env_map.items():
         if os.environ.get(env_name):
             setattr(cfg, field_name, os.environ[env_name])
+    if "STALKER_TRANSLATE_OTEL_ENABLED" in os.environ:
+        cfg.telemetry_enabled = os.environ["STALKER_TRANSLATE_OTEL_ENABLED"].strip().lower() \
+            in ("1", "true", "yes", "on")
     if not cfg.model:
         raise ValueError("未配置模型：设置 STALKER_TRANSLATE_MODEL 或配置文件 model")
     if not cfg.base_url.startswith(("http://", "https://")):

@@ -1,0 +1,13 @@
+{
+  "torch": "2.11.0+cu128",
+  "cuda": true,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "load_sec": 59.127,
+  "synth_sec": 101.277,
+  "output": "C:\\STALKER-AiTranslate-2x\\tmp\\zh_voice_real\\gpu_zh.wav",
+  "sample_rate": 24000,
+  "channels": 1,
+  "duration_sec": 4.56,
+  "frames": 109440,
+  "peak_memory_mb": 2384.6
+}

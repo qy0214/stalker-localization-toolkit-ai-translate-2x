@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-27",
+  "scope": "ecosystem P0/P1/P2 mandatory items; real-device acceptance excluded",
+  "implemented": {
+    "mcp": [
+      "requestId to job_id cancellation registry",
+      "bounded tools/call idempotency",
+      "numeric MCP progress normalization",
+      "ToolAnnotations and outputSchema",
+      "2025-06-18/2025-03-26/2024-11-05 negotiation",
+      "structuredContent with legacy text content"
+    ],
+    "distribution": [
+      "self-contained PyPI wheel and sdist",
+      "core/assets/licenses/notices included",
+      "server.json and console entry points",
+      "clean-venv install and stdio smoke"
+    ],
+    "core": [
+      "user_edited protection",
+      "source-bound apply and stale rejection",
+      "single guarded write path",
+      "actual-change backups with rotation",
+      "complete fingerprints and entry-scoped invalidation",
+      "independent review followed by deterministic gates"
+    ],
+    "skill": [
+      "preview/review/polish",
+      "applied/rejected/pending/skipped/stale/user_protected receipts"
+    ],
+    "quality": [
+      "default-off metadata-only OpenTelemetry",
+      "TMX/CSV context, terms and provenance roundtrip",
+      "CI LQA SARIF/JUnit artifacts and SARIF upload",
+      "PO/XLIFF/SRT/ASS/JSON/VDF/RenPy/Unreal locres adapters"
+    ]
+  },
+  "verification": {
+    "full_active_product_suite": "passed",
+    "release_check": "passed",
+    "build_check": "passed",
+    "monorepo_check": "passed",
+    "format_adapter_tests": 38,
+    "telemetry_tests": 9,
+    "core_p1_tests": 9,
+    "voice_unit_tests": 47,
+    "voice_plugin_shell_checks": 44,
+    "wheel_sdist": "built and inspected",
+    "clean_venv_stdio": "passed"
+  },
+  "deferred": [
+    "Hermes desktop real-device acceptance",
+    "STALKER in-game JSGME/listening acceptance",
+    "additional physical GPU tiers",
+    "P3 optional enhancements"
+  ]
+}

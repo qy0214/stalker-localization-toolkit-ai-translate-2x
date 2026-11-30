@@ -1,40 +1,40 @@
 # STALKER AI Translate Suite 发布列车
 
-- Release train：`2026.11.27`
-- Git tag：`suite-v2026.11.27`
-- 共享 core：`1.0.2`
+- Release train：`2026.11.28`
+- Git tag：`suite-v2026.11.28`
+- 共享 core：`1.0.3`
 
 ## 产品与资产
 
 | 产品 | 版本 | 资产 | 字节 | SHA-256 |
 |---|---|---|---:|---|
-| plugin_2x | 2.0.30 | `dist/ai_translate_plugin_v2.0.30.zip` | 957189 | `9ac081a753101f84b0089b97eeb270d7f24df2fe6d962598ed4d0e638f1fe5fc` |
-| plugin_2x | 2.0.30 | `dist/ai_translate_plugin_v2.0.30_install.zip` | 956725 | `1564f79e14f13381a02755c1fe4a60d9fb1fb012e1984bee1ef3325137d48989` |
-| plugin_1_9x | 1.9.27 | `dist/ai_translate_plugin_v1.9.27.zip` | 967988 | `799a9057b36dd919493ced11e599f79dc2c73b5227978ce8468932562e2a3a48` |
-| plugin_1_9x | 1.9.27 | `dist/ai_translate_plugin_v1.9.27.manifest.json` | 4254 | `246aba85a7d68ebe7c790eba7b8a5d75495c15ca06991d317e452da31bc887c0` |
-| mcp_hermes | 1.1.12 | `dist/stalker-translate-MCP-1.1.12.zip` | 12066404 | `c0a7df2cc5c358974a7315135b08dcbd6db01ec3843a8d29e249f5b0f3aac546` |
-| mcp_hermes | 1.1.12 | `dist/stalker-translate-MCP-1.1.12.manifest.json` | 5343 | `bdf4d6d6d83debbb3b273335472e0f25917d758d80c94fcf22912b5a063ef413` |
-| mcp_online | 0.3.1 | `dist/stalker-translate-online-MCP-0.3.1.zip` | 933702 | `fa510cc206fbd6db9cff31c246b6f7ac168b268c35f726fc69c166737f57b65a` |
-| mcp_online | 0.3.1 | `dist/stalker-translate-online-MCP-0.3.1.manifest.json` | 4855 | `322e90479e0dbc3be0fec91167bb669740186e283d6d0fad5d70763ad949c2e3` |
-| skill | 0.3.1 | `dist/stalker-translate-skill-0.3.1.zip` | 946907 | `278f0c3464aec6263d5ae5ab0b89caf3a25f959856ebeefd262e0cc232c06743` |
-| skill | 0.3.1 | `dist/stalker-translate-skill-0.3.1.manifest.json` | 3294 | `e0f6895e0975f88998a3ff4ded540d66f3296797b21e323b21ea890fc0c24827` |
+| plugin_2x | 2.0.31 | `dist/ai_translate_plugin_v2.0.31.zip` | 1008141 | `8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82` |
+| plugin_2x | 2.0.31 | `dist/ai_translate_plugin_v2.0.31_install.zip` | 1007469 | `dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413` |
+| plugin_1_9x | 1.9.28 | `dist/ai_translate_plugin_v1.9.28.zip` | 1021692 | `a21f427c22b00b9aeb1fe3296a23f229c6a0091689a33b583aa1df4e72ca6035` |
+| plugin_1_9x | 1.9.28 | `dist/ai_translate_plugin_v1.9.28.manifest.json` | 6182 | `0d8ed7a417a9ee12c17de87cfd1dfc6c6aba0b7ea369dce2a9556fd47d294a2e` |
+| mcp_hermes | 1.1.13 | `dist/stalker-translate-MCP-1.1.13.zip` | 12119900 | `dc0e20b11aefe1cd3ac467b3ac59da71f6464b278f9e11126d2b1e62bc16527b` |
+| mcp_hermes | 1.1.13 | `dist/stalker-translate-MCP-1.1.13.manifest.json` | 7166 | `f6483c813ee3905aececec3aee84f4dde0f852f5e6bbf2e08354faddad936cbd` |
+| mcp_online | 0.3.2 | `dist/stalker-translate-online-MCP-0.3.2.zip` | 999680 | `11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8` |
+| mcp_online | 0.3.2 | `dist/stalker-translate-online-MCP-0.3.2.manifest.json` | 6678 | `3cb9925c913a4ec1d5569ff3dc36574510774ea257cf9ea1ffaa347fe9ad44ea` |
+| skill | 0.3.2 | `dist/stalker-translate-skill-0.3.2.zip` | 1013991 | `e53b7eab04246cd00d9e6fd9a2d9a87a8918f65e547f27d33d313826d7ca0e7b` |
+| skill | 0.3.2 | `dist/stalker-translate-skill-0.3.2.manifest.json` | 4018 | `346c20cb5d4fe9d7f28e73b871b715ef5b6e620c7c24289733a6a54137982d01` |
 
 ## Pending 产品（不进入当前列车）
 
-- voice_plugin 0.1.0：骨架版 0.1.0；不纳入当前发布列车，TTS 管线完成并验证后再转 active。
+- zh_voice 0.3.1：双产品组件构建与无 GPU 全链 E2E 已落地；产品保持 pending，真实 CPU/GPU、真机听感、断网与 MOD 金标验收完成前不转 active。
 
 ## 兼容矩阵
 
 | 组件 | 版本/要求 |
 |---|---|
-| core | 1.0.2 |
-| plugin_2x | 2.0.30 |
-| plugin_1_9x | 1.9.27 |
-| mcp_hermes | 1.1.12 |
-| mcp_online | 0.3.1 |
-| skill | 0.3.1 |
-| core | 1.0.2 |
-| voice_plugin | 0.1.0 |
+| core | 1.0.3 |
+| plugin_2x | 2.0.31 |
+| plugin_1_9x | 1.9.28 |
+| mcp_hermes | 1.1.13 |
+| mcp_online | 0.3.2 |
+| skill | 0.3.2 |
+| core | 1.0.3 |
+| zh_voice | 0.3.1 |
 | Python core | >=3.11 |
 | Python plugin_2x | host-managed |
 | Python plugin_1_9x | host-managed |

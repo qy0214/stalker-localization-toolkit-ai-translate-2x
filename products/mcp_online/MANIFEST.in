@@ -1,0 +1,11 @@
+include pyproject.toml
+include MANIFEST.in
+include server.json
+include config.example.json
+graft stalker_translate_online
+graft stalker_translate_core
+graft assets
+include LICENSE
+include THIRD_PARTY_NOTICES.md
+global-exclude *.py[cod]
+global-exclude __pycache__

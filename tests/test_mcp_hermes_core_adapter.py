@@ -2,6 +2,7 @@
 """Hermes MCP 共享 core 适配与独立分享包全流程回归。"""
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "tools/gen_release_manifest_mcp_hermes.py"
 SMOKE = ROOT / "tests/mcp_hermes_smoke.py"
+VERSION = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))["mcp_hermes"]
 
 
 class HermesAdapterTests(unittest.TestCase):
@@ -52,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 cwd=str(ROOT), env=env, check=True,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             )
-            package = dist / "stalker-translate-MCP-1.1.12.zip"
+            package = dist / ("stalker-translate-MCP-%s.zip" % VERSION)
             self.assertTrue(package.is_file())
             extract = base / "hermes-plugin"
             with zipfile.ZipFile(package) as archive:

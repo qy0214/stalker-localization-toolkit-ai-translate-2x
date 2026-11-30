@@ -1,0 +1,20 @@
+{
+  "cu128": [
+    {
+      "name": "SJTU 镜像",
+      "url": "https://mirror.sjtu.edu.cn/pytorch-wheels/cu128",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 0.266,
+      "bytes_per_sec": 15398.496240412807
+    },
+    {
+      "name": "PyTorch 官方",
+      "url": "https://download.pytorch.org/whl/cu128",
+      "ok": true,
+      "bytes": 4096,
+      "seconds": 1.375,
+      "bytes_per_sec": 2978.909090909091
+    }
+  ]
+}

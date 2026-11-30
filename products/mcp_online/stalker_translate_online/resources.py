@@ -2,16 +2,24 @@
 """共享资源装配：X-Ray 解析器、分层词库与用户词表（进程内缓存）。"""
 from __future__ import annotations
 
+from importlib.resources import files
 from pathlib import Path
 
 from stalker_translate_core import GlossaryIndex, Termbase, UserGlossaryStore
-from stalker_translate_core.assets import resolve_asset_root
+from stalker_translate_core.assets import RUNTIME_ASSET_FILES, resolve_asset_root
 from stalker_translate_core.vendor import load_vendor
 
 _CACHE: dict[str, object] = {}
 
 
 def asset_root() -> Path:
+    """优先使用 wheel 内资源，源码树再回退到仓库根 assets。"""
+    try:
+        packaged = files("stalker_translate_core").joinpath("assets")
+        if all(packaged.joinpath(name).is_file() for name in RUNTIME_ASSET_FILES):
+            return Path(str(packaged))
+    except (FileNotFoundError, ModuleNotFoundError, TypeError):
+        pass
     return resolve_asset_root(
         Path(__file__).resolve().parent.parent / "__init__.py", "assets")
 

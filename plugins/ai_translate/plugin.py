@@ -55,7 +55,7 @@ import urllib.parse
 PLUGIN_INFO = {
     "id": "ai_translate",
     "name": "AI 离线翻译（Hy-MT3 / Hy-MT2 / 自选模型）",
-    "version": "2.0.30",
+    "version": "2.0.31",
     "build": "formal-mt3-q4-q8",
     "repo": "https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x",
     "description": "本地离线模型翻译 X-Ray 文本；解压即用、零环境依赖；"
@@ -242,9 +242,18 @@ from stalker_translate_core import (  # noqa: E402
     text as _core_text,
     xray as _core_xray,
 )
-from stalker_translate_core.pipeline import OutputTruncated  # noqa: E402
+from stalker_translate_core.pipeline import (  # noqa: E402
+    InfrastructureError,
+    OutputTruncated,
+)
 from stalker_translate_core.pipeline import fmt_size as _fmt_size  # noqa: E402
 from stalker_translate_core.runtime import capture_stdout  # noqa: E402
+from stalker_translate_core import runtime as _runtime  # noqa: E402
+from stalker_translate_core.runtime import (  # noqa: E402
+    RUNTIME_PROTOCOL_VERSION,
+    ServerConfig,
+    build_server_argv,
+)
 from stalker_translate_core.vendor import load_vendor as _core_load_vendor  # noqa: E402
 from stalker_translate_core.offline_job import OfflineTranslationJob  # noqa: E402
 _ASSETS = str(resolve_asset_root(__file__))
@@ -1367,9 +1376,9 @@ MODE_ORDER = ("auto", "text", "cfgxml", "ltx", "scriptL", "scriptE")
 #   路数只改变"同时翻几个文件"，不改变任何一条文本的译文。硬件/模型信息不足
 #   时回落固定档 PARALLEL_ORDER（1/2/4），绝不编造。
 PARALLEL_ORDER = (1, 2, 4)       # 兜底固定档（信息不足时仍可用）
-PARALLEL_CAP = 16                # 动态路数上限：吞吐收益递减 + 槽位调度开销
-PARALLEL_GPU_BUDGET = 0.9        # 显存预算比例（与 refresh_vram_estimate ⚠ 同源）
-PARALLEL_CPU_BUDGET = 0.7        # 物理内存预算比例（系统/其它进程留量更大）
+PARALLEL_CAP = _runtime.PARALLEL_CAP
+PARALLEL_GPU_BUDGET = _runtime.PARALLEL_GPU_BUDGET
+PARALLEL_CPU_BUDGET = _runtime.PARALLEL_CPU_BUDGET
 PARALLEL_LABELS = {
     1: "1 路（最稳，默认）",
     2: "2 路（推荐，约 1.68× 吞吐）",
@@ -1448,8 +1457,8 @@ VARIANT_LABELS = {
     "cuda13": "CUDA 13.4（需 580+ 驱动 / Turing+，可选）",
     "vulkan": "Vulkan（A/N/I 显卡通用加速）",
 }
-VARIANT_ORDER = ("cpu", "cuda", "cuda13", "vulkan")
-GPU_VARIANTS = ("cuda", "cuda13", "vulkan")
+VARIANT_ORDER = _runtime.VARIANT_ORDER
+GPU_VARIANTS = _runtime.GPU_VARIANTS
 
 TIER_LABELS = [TIER_SHORT[t] for t in TIER_ORDER]
 _LABEL_TO_TIER = {TIER_SHORT[t]: t for t in TIER_ORDER}
@@ -1476,61 +1485,11 @@ def _fmt_eta_range(low, high):
 
 
 def detect_nvidia_gpu():
-    """通过 nvidia-smi 探测 NVIDIA 独显。
-
-    返回 (名称, 显存MB, 驱动版本, compute_cap)；无 N 卡/取不到返回 None。
-    纯本地、无网络；nvidia-smi 随驱动安装。早期只取前两项，现在带上
-    驱动版本与计算能力，用于判断能否使用 CUDA 13.4 构建。
-    """
-    def query(fields):
-        return subprocess.run(
-            ["nvidia-smi", "--query-gpu=" + fields,
-             "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=8,
-            creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)))
-
-    try:
-        r = query("name,memory.total,driver_version,compute_cap")
-        legacy = False
-        if r.returncode != 0:
-            # 老驱动不认识 compute_cap：退回两字段查询，至少别把 N 卡
-            # 误判成"没有独显"（那样会白白降到 Vulkan/CPU）。
-            r = query("name,memory.total")
-            legacy = True
-        if r.returncode != 0:
-            return None
-        lines = (r.stdout or "").strip().splitlines()
-        if not lines:
-            return None
-        parts = [x.strip() for x in lines[0].split(",")]
-        name = parts[0] if parts else ""
-        mem = "".join(ch for ch in (parts[1] if len(parts) > 1 else "")
-                      if ch.isdigit())
-        driver = "" if legacy or len(parts) <= 2 else parts[2]
-        try:
-            cc = 0.0 if legacy or len(parts) <= 3 else float(parts[3])
-        except (TypeError, ValueError):
-            cc = 0.0
-        return (name, int(mem) if mem else 0, driver, cc)
-    except Exception:
-        return None
+    return _runtime.detect_nvidia_gpu()
 
 
 def cuda13_supported(driver, compute_cap):
-    """CUDA 13.x 构建的门槛：驱动主版本 ≥ 580 且计算能力 ≥ 7.5（Turing+）。
-
-    这是"可尝试"的判据，不是保证：OEM/笔记本驱动、Optimus、UMD 与 Toolkit
-    版本差异都可能让实际初始化失败，所以调用方还要用真实启动 + GPU 层验证兜底。
-    """
-    try:
-        major = int(str(driver).strip().split(".")[0])
-    except (TypeError, ValueError):
-        return False
-    try:
-        cc = float(compute_cap)
-    except (TypeError, ValueError):
-        return False
-    return major >= 580 and cc >= 7.5
+    return _runtime.cuda13_supported(driver, compute_cap)
 
 
 _IGPU_MARKERS = ("microsoft basic", "basic display", "remote", "citrix",
@@ -1539,119 +1498,19 @@ _IGPU_MARKERS = ("microsoft basic", "basic display", "remote", "citrix",
 
 
 def _gpu_registry_vram():
-    """从注册表取真实显存（字节）：{驱动描述: 字节数}，取不到返回 {}。
-
-    为什么不用 Win32_VideoController.AdapterRAM：它是 uint32，≥4GB 就回绕
-    （本机 RTX 3060 6GB 报 4293918720 字节 → 被算成 4095MB 再截成 4096）。
-    HardwareInformation.qwMemorySize 是 64 位，能拿到真实值（本机实测 6.0GiB）。
-    """
-    ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
-          "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\"
-          "{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue"
-          " | ForEach-Object { $p=Get-ItemProperty $_.PSPath"
-          " -ErrorAction SilentlyContinue;"
-          " if ($p.DriverDesc -and $p.'HardwareInformation.qwMemorySize')"
-          " { \"$($p.DriverDesc)|$($p.'HardwareInformation.qwMemorySize')\" } }")
-    try:
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-            capture_output=True, timeout=12,
-            creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)))
-        out = r.stdout.decode("utf-8", "ignore")
-    except Exception:
-        return {}
-    table = {}
-    for line in out.splitlines():
-        name, _, val = line.strip().partition("|")
-        val = val.strip()
-        if name and val.isdigit() and int(val) > 0:
-            table[name] = int(val)
-    return table
+    return _runtime._gpu_registry_vram()
 
 
 def _is_integrated_gpu(low_name):
-    """判断是不是集显/虚拟卡（入参已小写）。
-
-    保守策略：拿不准就按集显处理 → 最终退回 CPU。相比"猜成独显去开
-    Vulkan、结果比 CPU 还慢"，退回 CPU 是安全得多的错法。
-    """
-    if any(k in low_name for k in _IGPU_MARKERS):
-        return True
-    if "intel" in low_name and "arc" not in low_name:
-        return True
-    if "radeon" in low_name or "amd" in low_name:
-        if ("rx " in low_name or " rx" in low_name or "pro " in low_name
-                or "instinct" in low_name or "vii" in low_name):
-            return False
-        return True
-    return False
+    return _runtime._is_integrated_gpu(low_name)
 
 
 def detect_all_gpus():
-    """列出全部显卡（CIM 取名 + 注册表取真实显存），返回 [(名称, 显存MB)]；
-    显存未知记为 0，不编造近似值。"""
-    vram_table = _gpu_registry_vram()
-    try:
-        ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
-              "Get-CimInstance Win32_VideoController | ForEach-Object {"
-              "$n=$_.Name; $m=[int64]($_.AdapterRAM); \"$n|$m\"}")
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-            capture_output=True, timeout=12,
-            creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)))
-        out = r.stdout.decode("utf-8", "ignore")
-        gpus = []
-        for line in out.splitlines():
-            name, _, mem = line.strip().partition("|")
-            if not name:
-                continue
-            mb = 0
-            real = vram_table.get(name)
-            if real:
-                mb = int(real // (1024 * 1024))
-            elif mem.isdigit():
-                mb = int(mem) // 1024 // 1024
-                if mb > 4095:
-                    mb = 0
-            gpus.append((name, mb))
-        return gpus
-    except Exception:
-        return []
+    return _runtime.detect_all_gpus()
 
 
 def detect_hardware():
-    """整机硬件勘察 → 推荐后端与模型档。返回 dict：
-    variant / tier / gpu_name / vram / short（一句话）。"""
-    nv = detect_nvidia_gpu()
-    others = detect_all_gpus()
-    discrete_other = None
-    for name, vram in others:
-        low = name.lower()
-        if "nvidia" in low:
-            continue
-        if _is_integrated_gpu(low):
-            continue
-        discrete_other = (name, vram)
-    if nv:
-        name, vram, driver, cc = nv
-        variant = "cuda"          # 默认 12.4；13.4 需用户显式选择
-        cuda13_ok = cuda13_supported(driver, cc)
-        tier = "7b" if vram >= 5120 else "mt2"
-        short = "%s %dGB → CUDA 12.4 + %s%s" % (
-            name.replace("NVIDIA GeForce ", ""), round(vram/1024, 1),
-            {"7b": "精雕7B", "mt2": "精准Hy-MT2 1.8B"}[tier],
-            ("（CUDA 13.4 可用）" if cuda13_ok else ""))
-        return {"variant": variant, "tier": tier, "gpu_name": name,
-                "vram": vram, "short": short, "driver": driver,
-                "compute_cap": cc, "cuda13_ok": cuda13_ok}
-    if discrete_other:
-        name, vram = discrete_other
-        tier = "mt2"
-        return {"variant": "vulkan", "tier": tier, "gpu_name": name,
-                "vram": vram,
-                "short": "%s → Vulkan + 精准Hy-MT2 1.8B" % name}
-    return {"variant": "cpu", "tier": "mt2", "gpu_name": "",
-            "vram": 0, "short": "未检测到独显 → CPU + 精准Hy-MT2 1.8B"}
+    return _runtime.recommend_hardware(detect_nvidia_gpu(), detect_all_gpus())
 
 
 
@@ -2223,9 +2082,33 @@ class InvalidArtifact(Exception):
     pass
 
 
-_GGUF_TYPES = {0: ("B", 1), 1: ("b", 1), 2: ("H", 2), 3: ("h", 2),
-               4: ("I", 4), 5: ("i", 4), 6: ("f", 4), 7: ("?", 1),
-               10: ("Q", 8), 11: ("q", 8), 12: ("d", 8)}
+def _infer_model_id_from_path(path):
+    """从 GGUF 文件名推断真实模型 ID（custom 档 provenance 用）。
+
+    只做保守匹配：识别出 Hy-MT3 / Hy-MT1.5 / Hy-MT2 家族与量化档，
+    无法识别时返回文件名 stem，绝不返回假的 "hy-mt2"。
+    """
+    name = os.path.basename(str(path or "")).lower()
+    stem = os.path.splitext(os.path.basename(str(path or "")))[0]
+    if not name:
+        return "unknown"
+    quant = ""
+    for q in ("q8_0", "q4_k_m", "q4km", "iq2", "q2", "q4", "q5", "q6", "fp8"):
+        if q in name:
+            quant = q
+            break
+    family = "custom"
+    if "hy-mt3" in name or "hymt3" in name or "mt3" in name:
+        family = "hy-mt3"
+    elif "hy-mt1.5" in name or "hymt1.5" in name or "hymt15" in name or "mt15" in name:
+        family = "hy-mt1.5"
+    elif "hy-mt2" in name or "hymt2" in name or "mt2" in name:
+        family = "hy-mt2"
+    else:
+        # 无法归入已知家族：返回文件名 stem，保证 provenance 可追溯，
+        # 绝不伪造 "hy-mt2"。
+        return stem
+    return ("%s-%s" % (family, quant)) if quant else family
 
 
 def read_gguf_meta(path, want=("tokenizer.chat_template",
@@ -2251,58 +2134,9 @@ def read_gguf_meta(path, want=("tokenizer.chat_template",
         早先版本预算耗尽后静默返回部分结果，导致有模板的 7B 被误报
         "未内置对话模板"。
     """
-    import struct
-    out = {}
-
-    def rd_str(f):
-        n = struct.unpack("<Q", f.read(8))[0]
-        if n > 100 * 1024 * 1024:
-            raise ValueError("KV 字符串长度异常")
-        return f.read(n).decode("utf-8", "replace")
-
-    budget = [max_elements]
-
-    def rd_val(f, t):
-        if t == 8:
-            return rd_str(f)
-        if t == 9:
-            et = struct.unpack("<I", f.read(4))[0]
-            n = struct.unpack("<Q", f.read(8))[0]
-            if budget[0] - n < 0:
-                raise ValueError("KV 数组元素数超出预算")
-            budget[0] -= n
-            if n > 8:
-                for _ in range(n):
-                    rd_val(f, et)
-                return "<array %d>" % n
-            return [rd_val(f, et) for _ in range(n)]
-        fmt, size = _GGUF_TYPES[t]
-        return struct.unpack("<" + fmt, f.read(size))[0]
-
-    complete = False
-    try:
-        size = os.path.getsize(path)
-        with open(path, "rb") as f:
-            head = f.read(min(size, head_bytes))
-        f = io.BytesIO(head)
-        if f.read(4) != b"GGUF":
-            return out
-        struct.unpack("<I", f.read(4))[0]
-        struct.unpack("<Q", f.read(8))[0]
-        n_kv = struct.unpack("<Q", f.read(8))[0]
-        for _ in range(n_kv):
-            key = rd_str(f)
-            t = struct.unpack("<I", f.read(4))[0]
-            if key in want:
-                out[key] = rd_val(f, t)
-            else:
-                rd_val(f, t)
-        complete = True
-    except Exception:
-        pass
-    if not complete:
-        out["__partial__"] = True
-    return out
+    return _runtime.read_gguf_meta(
+        path, want=want, max_elements=max_elements, head_bytes=head_bytes,
+    )
 
 
 def _fmt_mem(mib):
@@ -2318,41 +2152,9 @@ def estimate_vram_mib(model, ctx_per_route, parallel=1, gpu_layers=99):
     16384 token 正好 1024 MiB，与 server 日志一致。读不到 GGUF 结构时
     退回 64 KiB/token 的经验值，并在结果里标注 approx。
     """
-    # 统一用 MiB：权重/KV 都由字节除以 1024²，compute 直接是 MiB。
-    out = {"weights": 0, "kv": 0, "compute": 68, "total": 68,
-           "approx": True, "ok": False}
-    if not model or not os.path.isfile(model):
-        return out
-    try:
-        base = read_gguf_meta(model, want=("general.architecture",))
-        arch = str(base.get("general.architecture") or "").strip()
-        want = ()
-        if arch:
-            want = tuple(arch + "." + suffix for suffix in (
-                "block_count", "attention.head_count_kv",
-                "attention.key_length", "attention.value_length"))
-        meta = read_gguf_meta(model, want=want)
-        layers = int(meta.get(arch + ".block_count", 0))
-        heads = int(meta.get(arch + ".attention.head_count_kv", 0))
-        klen = int(meta.get(arch + ".attention.key_length", 0))
-        vlen = int(meta.get(arch + ".attention.value_length", 0))
-        if layers <= 0 or heads <= 0 or klen <= 0 or vlen <= 0:
-            raise ValueError("GGUF 缺少 KV 结构字段")
-        per_token = layers * heads * (klen + vlen) * 2
-        out["approx"] = False
-    except Exception:
-        per_token = 64 * 1024
-    kv_bytes = int(ctx_per_route) * max(1, int(parallel)) * per_token
-    kv = kv_bytes // (1024 * 1024)
-    try:
-        weights_bytes = os.path.getsize(model) if int(gpu_layers) > 0 else 0
-    except OSError:
-        weights_bytes = 0
-    weights = weights_bytes // (1024 * 1024)
-    out.update(weights=weights, kv=kv,
-               total=weights + kv + out["compute"],
-               ok=True)
-    return out
+    return _runtime.estimate_vram_mib(
+        model, ctx_per_route, parallel=parallel, gpu_layers=gpu_layers,
+    )
 
 
 def physical_ram_mb():
@@ -2361,30 +2163,7 @@ def physical_ram_mb():
     与 detect_nvidia_gpu 同族的本地硬件探测：非 Windows 或取不到一律返回 0，
     调用方据此回落固定档位，**不编造近似值**（与 detect_all_gpus 的口径一致）。
     """
-    if sys.platform != "win32":
-        return 0
-
-    class _MEMORYSTATUSEX(ctypes.Structure):
-        _fields_ = [
-            ("dwLength", ctypes.c_ulong),
-            ("dwMemoryLoad", ctypes.c_ulong),
-            ("ullTotalPhys", ctypes.c_ulonglong),
-            ("ullAvailPhys", ctypes.c_ulonglong),
-            ("ullTotalPageFile", ctypes.c_ulonglong),
-            ("ullAvailPageFile", ctypes.c_ulonglong),
-            ("ullTotalVirtual", ctypes.c_ulonglong),
-            ("ullAvailVirtual", ctypes.c_ulonglong),
-            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
-        ]
-
-    try:
-        st = _MEMORYSTATUSEX()
-        st.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
-        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
-            return 0
-        return int(st.ullTotalPhys // (1024 * 1024))
-    except Exception:
-        return 0
+    return _runtime.physical_ram_mb()
 
 
 def parallel_max_routes(budget_mib, weights_mib, kv_per_route_mib,
@@ -2397,14 +2176,9 @@ def parallel_max_routes(budget_mib, weights_mib, kv_per_route_mib,
     返回 0 = 没有预算信息（调用方回落固定档）；权重本身就超预算 ⇒ 1
     （单路仍可用，「显存估算」的 ⚠ 会单独提示吃紧）。
     """
-    budget = int(budget_mib or 0)
-    if budget <= 0:
-        return 0
-    fixed = int(weights_mib or 0) + int(compute_mib or 0)
-    if fixed >= budget:
-        return 1
-    marginal = max(1, int(kv_per_route_mib or 0))
-    return max(1, min(PARALLEL_CAP, (budget - fixed) // marginal))
+    return _runtime.parallel_max_routes(
+        budget_mib, weights_mib, kv_per_route_mib, compute_mib=compute_mib,
+    )
 
 
 def parallel_of_label(label):
@@ -2521,6 +2295,8 @@ def verify_artifact(path, task, log, known_hashes=None):
 
 
 class LlamaServer(object):
+    runtime_protocol = RUNTIME_PROTOCOL_VERSION
+
     def __init__(self, exe, model, variant, log, ctx_size=8192, tier="",
                  gpu_layers=99, parallel=1):
         self.exe = exe
@@ -2531,8 +2307,16 @@ class LlamaServer(object):
         # ★ 2.0.2：路数上限从写死的 4 放宽到 PARALLEL_CAP（动态选项）。
         self.parallel = max(1, min(PARALLEL_CAP, int(parallel)))
         self.tier = tier
+        known_tier = tier in TIER_PROFILES
         profile = TIER_PROFILES.get(tier) or {}
-        self.model_id = str(profile.get("model_id") or "hy-mt2")
+        # ★ 2.0.30 修复：custom 档（tier 不在内置档里）不能再兜底成
+        # "hy-mt2"——实测用户自选 HyMT1.5-2bit / Hy-MT3 时 provenance
+        # 仍写 model=hy-mt2，585 条记录无法追溯真实模型。
+        # 内置档保持原行为（含 mt2 的历史 model_id="hy-mt2"）。
+        if known_tier:
+            self.model_id = str(profile.get("model_id") or "hy-mt2")
+        else:
+            self.model_id = _infer_model_id_from_path(model)
         self.prompt_mode = str(profile.get("prompt_mode") or "legacy")
         self.sampling = dict(profile.get("sampling") or {})
         self.max_output_tokens = int(self.sampling.get("max_tokens") or 0)
@@ -2750,7 +2534,7 @@ class LlamaServer(object):
             except Exception as e:
                 last_err = str(e)
             time.sleep(1.5)
-        raise IOError("等待引擎就绪超时（%s）" % (last_err or "health 无响应"))
+        raise InfrastructureError("等待引擎就绪超时（%s）" % (last_err or "health 无响应"))
 
     def translate(self, text, src_lang, tgt_lang, glossary_hits=None,
                   timeout_sec=180, max_tokens=None, use_extra=True,
@@ -2765,7 +2549,7 @@ class LlamaServer(object):
         Hy-MT2 官方模板分布，供 A/B 对比；system 规则两版共用。
         """
         if not self.is_running():
-            raise IOError("引擎未运行")
+            raise InfrastructureError("引擎未运行")
         hymt3 = getattr(self, "prompt_mode", "legacy") == "hymt3"
         sampling = getattr(self, "sampling", {}) or {}
         max_output_tokens = int(getattr(self, "max_output_tokens", 0) or 0)
@@ -2868,7 +2652,7 @@ class LlamaServer(object):
                 raise OutputTruncated(
                     "输出达到 max_tokens(%d) 被截断" % max_tokens)
             return out
-        raise IOError("翻译请求失败：%s" % last_err)
+        raise InfrastructureError("翻译请求失败：%s" % last_err)
 
     def self_check(self):
         """启动自检：真跑一条极短翻译，确认模型能正常收尾。
@@ -2899,6 +2683,11 @@ class LlamaServer(object):
                 out = probe(256, 180)
             except OutputTruncated:
                 self.health_warn = tokenizer_warn
+            except InfrastructureError as e:
+                # 引擎断线不是「空输出复核」能覆盖的；转成普通告警，
+                # 避免 BaseException 穿透启动工作线程造成静默死亡。
+                self.health_warn = "启动自检请求失败（引擎/连接）：%s" % e
+                self.log(self.health_warn, "warn")
             except Exception as e:
                 self.health_warn = (
                     "启动自检请求失败：%s: %s（不影响启动；推理型模型常把小预算"
@@ -2915,6 +2704,11 @@ class LlamaServer(object):
             out = probe(16, 120)
         except OutputTruncated:
             self.health_warn = tokenizer_warn
+        except InfrastructureError as e:
+            # 引擎/连接故障：明确失败，不让 BaseException 穿透启动线程。
+            self.health_warn = "启动自检请求失败（引擎/连接）：%s" % e
+            self.log("启动自检未通过：" + self.health_warn, "warn")
+            return False
         except OSError as e:
             # "空输出"走推理型模型复核；真正的网络/本地服务错误不要再白等
             # 180 秒，也不要套用"推理型模型空输出"的说辞。
@@ -2965,7 +2759,7 @@ class LlamaServer(object):
                         temperature=None):
         """连续对话批量翻译：输入若干源文行，输出带 [n] 编号的译文。"""
         if not self.is_running():
-            raise IOError("引擎未运行")
+            raise InfrastructureError("引擎未运行")
         if src_lang in ("auto", "text"):
             src_lang = detect_text_lang(lines[0] if lines else "") or src_lang
         tgt = LANG_FULL.get(tgt_lang, tgt_lang)
@@ -3033,7 +2827,7 @@ class LlamaServer(object):
             if choice.get("finish_reason") == "length":
                 raise OutputTruncated("批量输出被截断")
             return content
-        raise IOError("批量翻译请求失败（%s）" % (last_err or "无响应"))
+        raise InfrastructureError("批量翻译请求失败（%s）" % (last_err or "无响应"))
 
     def stop(self):
         set_direct_infer_http(False)
@@ -5380,6 +5174,12 @@ class AiTranslateTab(object):
                     parallel=getattr(self.server, "parallel", 1),
                     pending_files=pending_files)
                 job.run()
+            except InfrastructureError as e:
+                # 引擎/连接故障：Worker 线程不能静默死亡，必须显式报错。
+                self.ui_call(
+                    self.log,
+                    "引擎/连接故障，翻译已中止（已完成的文本表保留，修复后重跑）：%s" % e,
+                    "err")
             except Exception as e:
                 self.ui_call(self.log, "翻译失败：%s" % e, "err")
             finally:
