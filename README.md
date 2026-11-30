@@ -349,6 +349,10 @@ python scripts/stalker_translate.py --config runtime/config.json translate "<MOD
 
 ### 安装
 
+> **任意 MOD 的语音在哪、包怎么解、汉语化怎么挂载**——完整图文流程见
+> [`docs/VOICE_MOD_GUIDE.md`](docs/VOICE_MOD_GUIDE.md)（语音位置与分层覆盖 /
+> 六种 MOD 包形态解法 / JSGME 挂载与层序 / 时长红标 / 常见问题）。
+
 - **在线插件**（需网络，全程在线下载依赖与模型）：
   1. 从 [Releases](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30) 下载 `zh_voice_plugin_0.3.2.zip`；
   2. 解压到宿主工具集 `plugins/` 目录，重启工具集；
