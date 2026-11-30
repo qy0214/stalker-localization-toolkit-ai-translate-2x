@@ -341,9 +341,9 @@ python scripts/stalker_translate.py --config runtime/config.json translate "<MOD
 
 ```powershell
 # 1) 改版本号 + 重建 zip/清单 + 打印可直接粘贴的注册表条目
-python tools/release_plugin.py 2.0.30
+python tools/release_plugin.py 2.0.31
 # 2) 把安装包传成 GitHub Release 资产（tag = v<版本号>）
-gh release create v2.0.30 dist/ai_translate_plugin_v2.0.30_install.zip --title "ai_translate 2.0.30"
+gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "ai_translate 2.0.31"
 # 3) 把第 1 步打印的条目追加进注册表 plugins 数组（需要该仓库写权限）
 ```
 
