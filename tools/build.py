@@ -65,6 +65,10 @@ def main() -> int:
             run_python("tools/gen_release_manifest_skill.py",
                        "--check" if args.check else "--build")
             built += 1
+        elif product == "zh_voice":
+            run_python("tools/gen_release_manifest_zh_voice.py",
+                       "--check" if args.check else "--build")
+            built += 1
         else:
             print("FAIL 未实现 active 产品构建分支", product)
             return 2

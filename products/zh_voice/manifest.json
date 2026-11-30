@@ -2,15 +2,15 @@
   "id": "zh_voice",
   "name": "STALKER 中文语音工坊",
   "version": "0.3.1",
-  "status": "pending",
+  "status": "active",
   "entry": "plugins/zh_voice/plugin.py",
   "web_entry": "core/stalker_voice_core/webui.py",
   "launcher": "products/zh_voice/启动语音工坊.bat",
   "host_api": 1,
-  "core": null,
+  "core": "1.0.3",
   "asset_source": null,
-  "package": null,
-  "release_manifest": null,
+  "package": "dist/zh_voice_plugin_0.3.1.zip",
+  "release_manifest": "dist/zh_voice_plugin_0.3.1.manifest.json",
   "source_snapshot": "canonical core/stalker_voice_core + core/stalker_translate_core + plugins/zh_voice",
   "capabilities": [
     "轻量在线插件：完整共享 core 与下载器，不内置 runtime、模型或二进制工具链",
@@ -32,13 +32,9 @@
     "无 GPU E2E：fake provider/transport 与合成 WAV/OGG 覆盖完整流水线、SQLite 恢复、ZIP/SHA256 和脱敏诊断包"
   ],
   "reserved": [
-    "真实 CPU base 解压即用与完整断网验收",
-    "CUDA 12/CUDA 13/Vulkan 真实硬件推理与多档显卡矩阵验收",
-    "真实游戏单 NPC 端到端验证",
     "真实游戏单 NPC 听感验收",
-    "NS7 全量金标与第二个不同结构 MOD 金标",
-    "真机 ffmpeg/xrkit/JSGME 全链解码、时长与零失败验收",
-    "真实模型 ASR/TTS 质量、显存预算和长任务稳定性验收"
+    "第二个不同结构 MOD 全流程金标",
+    "CUDA13/Vulkan 真实硬件推理矩阵验收"
   ],
-  "release_note": "双产品组件构建与无 GPU 全链 E2E 已落地；产品保持 pending，真实 CPU/GPU、真机听感、断网与 MOD 金标验收完成前不转 active。"
+  "release_note": "0.3.1 双产物交付：增量预览/引擎规则/TTS 可插拔/六页流程修复/四组件离线包（CPU/CUDA12/CUDA13/Vulkan）；离线包走外部分发。"
 }

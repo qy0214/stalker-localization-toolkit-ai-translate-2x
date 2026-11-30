@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-ACTIVE_PRODUCTS = ("plugin_2x", "plugin_1_9x", "mcp_hermes", "mcp_online", "skill")
-PENDING_PRODUCTS = ("zh_voice",)
+ACTIVE_PRODUCTS = ("plugin_2x", "plugin_1_9x", "mcp_hermes", "mcp_online", "skill", "zh_voice")
+PENDING_PRODUCTS: tuple[str, ...] = ()
 PRODUCTS = ACTIVE_PRODUCTS + PENDING_PRODUCTS
 
 

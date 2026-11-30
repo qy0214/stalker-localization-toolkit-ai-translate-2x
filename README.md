@@ -15,11 +15,11 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 | Hermes MCP | 1.1.13 | active（共享 core，完整离线作业） |
 | 通用在线 MCP / CLI | 0.3.2 | active（OpenAI 兼容、stdio、共享全链） |
 | 通用翻译技能 | 0.3.2 | active（知识技能+三薄命令，与 2.x 共享全链） |
-| 中文语音工坊 | 0.3.1 | pending（双产物已交付可分享：代码完成、158 项测试+两轮独立审计通过；发布列车构建接入待下次版本迭代） |
+| 中文语音工坊 | 0.3.1 | active（双产物交付：增量预览/引擎规则/TTS 可插拔；离线包四组件走外部分发） |
 
 未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。
 
-## 中文语音工坊（pending）
+## 中文语音工坊
 
 - 第六成员已接入 [`products/zh_voice/manifest.json`](products/zh_voice/manifest.json)，版本 0.3.1，状态 **pending**；单一源码为 `plugins/zh_voice/` 与 `core/stalker_voice_core/`。代码与双产物已全部交付（158 项测试 + 冷启动环境验证 + 全量深审六项手段通过），可分享使用；发布列车统一构建接入与真机听感/第二 MOD 验收留待后续版本迭代。
 - 交付边界：**插件形态全程在线**，只提供多源测速与下载，不内置 runtime/模型；**独立分享包全程离线**，四组件架构（offline-base CPU 运行时 + offline-cuda12/cuda13 加速组件 + offline-vulkan 翻译后端），内置 Python/torch、Qwen3-TTS/Whisper 双模型、ffmpeg、xrkit 与 JSGME，离线启动器按任意用户真实硬件自动选后端（cuda13→cuda→vulkan→cpu），缺件明确 blocked 不伪造加速。

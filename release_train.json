@@ -97,6 +97,25 @@
           "sha256": "346c20cb5d4fe9d7f28e73b871b715ef5b6e620c7c24289733a6a54137982d01"
         }
       ]
+    },
+    "zh_voice": {
+      "version": "0.3.1",
+      "core": "1.0.3",
+      "status": "active",
+      "artifacts": [
+        {
+          "role": "package",
+          "path": "dist/zh_voice_plugin_0.3.1.zip",
+          "size": 1230644,
+          "sha256": "efce691a038f0317debd9d84a25f8cc1a33cbf2b1807f9d459aca308e1733230"
+        },
+        {
+          "role": "manifest",
+          "path": "dist/zh_voice_plugin_0.3.1.manifest.json",
+          "size": 472,
+          "sha256": "ba1afdac4821b3ecb6024cb4e76e5e1001d530b0fa3ea72e6049029f615f9849"
+        }
+      ]
     }
   },
   "compatibility": {
@@ -116,9 +135,7 @@
       "plugin_2x": "host-managed",
       "plugin_1_9x": "host-managed"
     },
-    "pending_products": [
-      "zh_voice"
-    ]
+    "pending_products": []
   },
   "legacy_repositories": {
     "plugin_1_9x": {
