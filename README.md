@@ -33,7 +33,7 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 
 ## 统一发布列车
 
-当前列车：`2026.11.28`，tag：`suite-v2026.11.30`，已发布 GitHub Release（六产品 12 资产）。总清单与资产哈希见
+当前列车：`2026.11.30`，tag：`suite-v2026.11.30`，已发布 GitHub Release（六产品 12 资产）。总清单与资产哈希见
 [`release_train.json`](release_train.json) 和 [`RELEASE_TRAIN.md`](RELEASE_TRAIN.md)。
 
 ```powershell
@@ -57,7 +57,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **2.0.31**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、六产品同步重建。 |
+| **2.0.31**（2026.11.30 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、六产品同步重建。 |
 | **2.0.30**（2026.11.27 列车） | Hy-MT3 Q4_K_M/Q8_0 双正式档，MT2-1.8B 保持默认基线；8192 上下文与官方采样，Q4/Q8 真实 CUDA 冒烟通过。扫描按真实可译文件/条目/字符估算总体及每路 ETA，多路显示次线性吞吐和显存；同源 A/B Q4 约 1.94×、Q8 约 1.67× MT2。新增 Termbase v3 治理/TBX/TMX、数字型号保真、统一筛选追踪、round-trip/provenance、360 条 LQA 金标与 SARIF/JUnit；词库由 24455 精简到 21581。 |
 | **2.0.29**（2026.11.25 列车） | 五合一单仓库归库并首次 GitHub Release（suite-v2026.11.25）：两轮深度审计全修复（未定义名/调用点/只读化/畸形 XML 告警/锁退避/CI 加固/XML 非法字符，见 MONOREPO_DEEP_AUDIT_20261125.md）；wzyddg 解析器来源注释补全；`strip_output_wrappers` 输出外壳剥离（代码栅栏/"译文："前缀/引号包裹）接入单条+批量出口——小模型提示词不可依赖时由代码硬闸门兜底；术语库健康门 10 项回归纳入 CI；测试 34/34 全绿、ruff F821=0、bandit High=0。 |
 | **2.0.28** | 小模型交付可靠性修复：纯符号/零变化文本不再生成文件或记账，旧账本按 pipeline + SHA-256 强制迁移；取消/异常/写盘失败均撤销完成记录，生成 ID 定义表按文件事务落盘并补齐中断恢复；终检升级为结构化硬门禁（悬空 ID、占位符损坏、漏译、硬术语次数、语义方向冲突），失败不再显示「全部完成」；补齐严格 token 序列、提示词串入、多语言字段保真和原子替换并发保护。新增 60 项真实解析器/假模型边界回归，21 个测试文件全绿，发布一致性 25/25 |
@@ -79,7 +79,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **1.9.28**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复：基础设施故障（引擎未运行/断线）整批作废不落盘、取消只在文件边界生效、cfgxml 恢复源 XML 注释、InfrastructureError 连锁缺口（会话词表/启动自检/GUI 兜底）与 failed_strings 并发加锁；旧构造签名与数据根兼容保持不变。 |
+| **1.9.28**（2026.11.30 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复：基础设施故障（引擎未运行/断线）整批作废不落盘、取消只在文件边界生效、cfgxml 恢复源 XML 注释、InfrastructureError 连锁缺口（会话词表/启动自检/GUI 兜底）与 failed_strings 并发加锁；旧构造签名与数据根兼容保持不变。 |
 | **1.9.27**（2026.11.27 列车） | 同步 core 1.0.2：完整 round-trip/provenance、Termbase v3、数字型号保真、统一筛选与 21581 条精简词库；旧构造签名和数据根兼容保持不变。 |
 | **1.9.26**（2026.11.25 列车） | 纳入五合一单仓库（products/plugin_1_9x），切换共享 `OfflineTranslationJob` 完整作业，保留旧构造签名与数据根闸门；同步 core 1.0.1 全部修复和 `strip_output_wrappers` 出口外壳剥离。旧独立仓库已归档并引导至本库（[Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)）。 |
 | **1.9.25** | 小模型交付可靠性：零变化不落盘、旧账本强制迁移、取消/异常/写盘失败不记完成、生成 ID 事务、终检硬门禁与 54 项交付回归。 |
@@ -95,7 +95,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **1.1.13**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复（InfrastructureError 全链捕获、取消文件边界、cfgxml 注释恢复、源继承 XML 误报、provenance 真实模型名、needs_review 点名、并发加锁）。 |
+| **1.1.13**（2026.11.30 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复（InfrastructureError 全链捕获、取消文件边界、cfgxml 注释恢复、源继承 XML 误报、provenance 真实模型名、needs_review 点名、并发加锁）。 |
 | **1.1.12**（2026.11.27 列车） | 同步 core 1.0.2 的回写校验、溯源、术语策略与筛选追踪；修复带颜色码玩家文本被误判为标识符，管线账本断言升级为 runtime fingerprint。 |
 | **1.1.11**（2026.11.25 列车） | 纳入五合一单仓库并删除过渡内核，完整作业改由共享 core 提供。`translate_mod` 异步化，新增 `translation_plan/job_status/job_cancel`、MCP 取消通知、本地令牌控制端点与进度页暂停/继续/停止；无 elicitation 时安全回退 1.8B 单路。进度改用全局分母且运行中封顶 99%，只显示验收译文；排除嵌套旧输出，新增相邻条目污染、人物名一致性、英文碎片终检；端点 429/5xx/断连指数退避，UTF-8 日志，`allowed_roots` 文件边界。旧独立仓库已归档并引导至本库（[Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)）。 |
 | **1.1.10** | 修复中断悬空 ID、零变化输出、占位符损坏、漏译和完成状态误报；增加语义方向、硬术语终检、问题文件重译与旧账本迁移。 |
@@ -112,7 +112,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.2**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复与发布列车接入。 |
+| **0.3.2**（2026.11.30 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 同步 core 1.0.3 双轮 12 项缺陷修复与发布列车接入。 |
 | **0.3.1**（2026.11.27 列车） | 同步 core 1.0.2；项目回写接受 vendor 归一化的裸 `&` 源文，同时保留属性/注释/BOM/换行结构校验与条目溯源。 |
 | **0.3.0** | 协议重铸：账本三命令整体退役（pending_entries/apply_batch 移除），换为知识技能薄工具 `plan_translation`/`extract_batch`/`merge_answers`——批次落紧凑 TSV（sid 短哈希，六十四位键零泄露），stdout 只回摘要；plan 内嵌规模熔断（unique>3000 建议引擎、>20000 判定 engine_required）。| 
 | **0.2.2** | 批次协议两处关键修正：**同源多键折叠**（同一句在不同场景提示键只须作答一次，答任意键全键生效）与 **stale 清理**（本轮未再问起的旧 pending 键自动出清单，杜绝“循环至零”空转）。0.2.0 接入共享 core 全链（与 2.x 同源判定链/词库直取/运行期掩码/闸门回写/断点账本）、`pending_entries`/`apply_batch` 协议、core 提示词统一与 MCP stdout 隔离。 |
@@ -123,7 +123,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.2**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 核心定译表随 core 1.0.3 重新生成；同步双轮 12 项缺陷修复。 |
+| **0.3.2**（2026.11.30 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 核心定译表随 core 1.0.3 重新生成；同步双轮 12 项缺陷修复。 |
 | **0.3.1**（2026.11.27 列车） | 核心定译表随精简词库重新生成；共享 core 升级到 1.0.2，保留 plan/extract/merge 薄命令与规模熔断。 |
 | **0.3.0** | 技能回归知识本体：随包 `GLOSSARY-CORE.md`（24455 条主库自动切出~650 条宇宙正字法：地名/阵营/怪物/硬词，约 2.6K token）；工作流三拍 `plan→extract→merge`，AI 不再见请求键/不再读整库/不再逐轮重吐清单；统一性三层执法=核心表(事前)+逐行hint(事中)+merge回填闸门(事后)；plan 报价含模式判定，大 MOD 对话硬翻在第一步被熔断。 |
 | **0.2.2** | 发布三连修：0.2.0 包装层白名单漏转发 pending/apply-batch（用户第一步即报错，0.2.1 补齐）；0.2.2 修同源折叠与 stale 清理保证清单收敛。工作流定稿**对话 AI 批量协议**（收集 pending → 平台 AI 作答 → apply-batch → 填充遍，循环至 pending=0）：筛选/直取/掩码/回写全部程序侧完成，模型只答筛后残余、一遍过；SKILL.md 硬护栏改为「禁止本地小模型代答、技能不做 API 编排」（自动 API 需求指向通用在线 MCP 独立包）。 |
