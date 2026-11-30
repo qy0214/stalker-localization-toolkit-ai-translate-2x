@@ -57,7 +57,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **2.0.31**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、五产品同步重建。 |
+| **2.0.31**（2026.11.28 列车，[GitHub Release](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)） | 共享 core 升至 1.0.3，修复 IWP 双轮审计确认的 12 项代码缺陷（不重译、不改译文产物）：基础设施故障（引擎未运行/断线）与模型输出不合格分流，整批作废而非「保留原文」落盘；取消只在文件边界生效，消除「账本有记录但输出缺失」；cfgxml 回写恢复源 XML 注释；源继承非法 XML 不再误判为输出回归；custom 档 provenance 绑定真实模型名；闸门重试耗尽记录 needs_review 并点名；第二轮补齐 InfrastructureError 连锁缺口（会话词表/启动自检/GUI 线程捕获）与 failed_strings 并发加锁。11 项回归、test_all 全绿、六产品同步重建。 |
 | **2.0.30**（2026.11.27 列车） | Hy-MT3 Q4_K_M/Q8_0 双正式档，MT2-1.8B 保持默认基线；8192 上下文与官方采样，Q4/Q8 真实 CUDA 冒烟通过。扫描按真实可译文件/条目/字符估算总体及每路 ETA，多路显示次线性吞吐和显存；同源 A/B Q4 约 1.94×、Q8 约 1.67× MT2。新增 Termbase v3 治理/TBX/TMX、数字型号保真、统一筛选追踪、round-trip/provenance、360 条 LQA 金标与 SARIF/JUnit；词库由 24455 精简到 21581。 |
 | **2.0.29**（2026.11.25 列车） | 五合一单仓库归库并首次 GitHub Release（suite-v2026.11.25）：两轮深度审计全修复（未定义名/调用点/只读化/畸形 XML 告警/锁退避/CI 加固/XML 非法字符，见 MONOREPO_DEEP_AUDIT_20261125.md）；wzyddg 解析器来源注释补全；`strip_output_wrappers` 输出外壳剥离（代码栅栏/"译文："前缀/引号包裹）接入单条+批量出口——小模型提示词不可依赖时由代码硬闸门兜底；术语库健康门 10 项回归纳入 CI；测试 34/34 全绿、ruff F821=0、bandit High=0。 |
 | **2.0.28** | 小模型交付可靠性修复：纯符号/零变化文本不再生成文件或记账，旧账本按 pipeline + SHA-256 强制迁移；取消/异常/写盘失败均撤销完成记录，生成 ID 定义表按文件事务落盘并补齐中断恢复；终检升级为结构化硬门禁（悬空 ID、占位符损坏、漏译、硬术语次数、语义方向冲突），失败不再显示「全部完成」；补齐严格 token 序列、提示词串入、多语言字段保真和原子替换并发保护。新增 60 项真实解析器/假模型边界回归，21 个测试文件全绿，发布一致性 25/25 |
@@ -343,7 +343,7 @@ python cli.py --config config.json translate "D:\mods\你的MOD"
 
 ### 安装
 
-1. 解压 `dist/stalker-translate-skill-0.3.1.zip`。
+1. 解压 `dist/stalker-translate-skill-0.3.2.zip`。
 2. 将整个目录放入所用平台的技能目录（不同平台路径不同）。
 3. 编辑包内 `runtime/config.example.json` 并保存为 `runtime/config.json`，配置 Provider、模型、`allowed_roots` 和密钥环境变量。
 4. 直接使用技能，或运行：
@@ -443,7 +443,7 @@ gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
-- 技能发布 zip SHA-256：`d35e5d85b2ed730de08de2233413e36d5f6be0ef320a8b8f848d9eeeef278f87`
+- 技能发布 zip SHA-256：`e53b7eab04246cd00d9e6fd9a2d9a87a8918f65e547f27d33d313826d7ca0e7b`
 - 术语规模：两张 JSON 各 **21581** 条、13 个分类、条目数一致；canon 4169 /
   names 4341 / reference 13053 / technical 18。使用审计与回滚备份见
   [`TERMBASE_COMPACTION_20261126.json`](audit-reports/TERMBASE_COMPACTION_20261126.json)。
@@ -466,8 +466,8 @@ Get-FileHash 'dist\zh_voice_plugin_0.3.2.zip' -Algorithm SHA256
 python tests/test_core_contracts.py       # 共享 core 契约
 python tests/test_monorepo_layout.py      # 结构、版本、镜像哈希
 python tests/test_zh_voice_shell.py        # 语音 worker/插件全链路
-python tools/build_voice_plugin.py --output dist/zh_voice_plugin_0.3.1.zip  # 在线插件代码包
-python tools/build_voice_offline.py --python-runtime <Python根> --worker-env <语音venv> --models <模型根> --bin <bin目录> --xrkit <xrkit目录> --output dist/zh_voice_offline_full_0.3.1.zip
+python tools/build_voice_plugin.py --output dist/zh_voice_plugin_0.3.2.zip  # 在线插件代码包
+python tools/build_voice_offline.py --python-runtime <Python根> --worker-env <语音venv> --models <模型根> --bin <bin目录> --xrkit <xrkit目录> --output dist/zh_voice_offline_full_0.3.2.zip
 python tools/check.py                     # Monorepo 总门禁
 python tools/test_all.py                  # core + 当前 active 产品回归
 python tests/test_1_9x_core_adapter.py    # 1.9.x 适配器与独立包
@@ -476,14 +476,14 @@ python tests/test_online_service.py        # 在线 Provider/缓存/预算/质�
 python tests/test_online_jobs.py           # 在线项目任务/断点/校验
 python tests/test_online_mcp_cli.py        # 在线 MCP stdio + CLI + 独立包
 python tests/test_skill.py                 # 通用技能包 + 跨平台包装脚本
-python tests/test_release_train.py         # 五产品发布列车清单与哈希
+python tests/test_release_train.py         # 六产品发布列车清单与哈希
 python tools/build.py --product plugin_2x # 同步 core/assets 并重建 2.x 包
 python tools/build.py --product plugin_1_9x   # 重建 1.9.x 独立包
 python tools/build.py --product mcp_hermes    # 重建 Hermes MCP 独立包
 python tools/build.py --product mcp_online    # 重建通用在线 MCP/CLI 独立包
 python tools/build.py --product skill         # 重建通用翻译技能包
 python tools/build.py --product all --check   # 校验全部 active 产品
-python tools/release.py --check               # 校验五产品发布列车
+python tools/release.py --check               # 校验六产品发布列车
 python tools/test_random20_per_mod.py "" 0 "" all   # 全 MOD 全文件判定链重放
 ```
 
@@ -491,7 +491,7 @@ python tools/test_random20_per_mod.py "" 0 "" all   # 全 MOD 全文件判定链
 Hermes MCP 适配器 1、在线服务 6、在线项目任务 2、在线 MCP/CLI 全流程 1、
 技能包 1、发布列车 3、契约 67、功能回归 358、动态多路 42、提示词规则 46、
 页签与宿主门面 34、分享包 30、2.0.28 交付闸门 60、2.0.24 专项 27、
-2.0.25 专项 24，及各版本专项）；五个 active 产品构建门禁全部通过，2.x 发布一致性 25/25。
+2.0.25 专项 24，及各版本专项）；六个 active 产品构建门禁全部通过，2.x 发布一致性 25/25。
 1.9.x 另用原仓库 10 个功能测试文件在新包临时仓库中全量回归通过。
 2.0.28 新测试使用真实 X-Ray 解析器与临时文件，只在模型/宿主边界 programmable fake；
 覆盖零变化输出、旧账本迁移、取消与写盘失败、生成 ID 事务、终检假绿、token 序列、
