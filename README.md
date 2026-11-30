@@ -337,7 +337,7 @@ python scripts/stalker_translate.py --config runtime/config.json translate "<MOD
 - **Python 版本边界**：产品按 Python 3.12 设计。Python 3.13+ 需 `audioop-lts`（产品内置兼容层自动处理）；语音链路另需 `numpy`、`soundfile`、`scipy`。缺任一项时 worker 会以明确错误码报告，不会伪造成功。
 - **断网翻译内置**：包内含 llama-server 引擎（CUDA）与 Hy-MT3-1.8B-Q8_0 翻译模型，ASR→翻译→合成→组包全流程零联网；双击启动器自动发现两者。
 - NS7 全量实证：10,170 组真实合成、21,015 条 OGG、0 失败、双产物哈希独立核实；高级引擎规则六项边界（fsgame 完整别名顺序/存档头/IX-Ray addon.init 拓扑排序/本地化包选择/`.xrignore`/MO2 层序）已实现并接入发现流程。
-- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 7.2GB，SHA256 `8bf739ca…`，四组件全硬件覆盖；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
+- 两个产物已分离：在线插件代码包 [`dist/zh_voice_plugin_0.3.2.zip`](dist/zh_voice_plugin_0.3.2.zip)（约 1.2MB，不含 runtime/模型）；完全离线包 `dist/zh_voice_offline_full_0.3.2.zip`（约 9.5GB，SHA256 `f2e4f7ce…`，四组件 + 断网翻译引擎与模型；超 GitHub 单文件上限，走网盘/直接拷贝分发）。
 
 ### 功能
 
