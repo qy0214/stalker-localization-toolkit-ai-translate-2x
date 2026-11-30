@@ -1,7 +1,7 @@
 # STALKER AI Translate Suite 发布列车
 
-- Release train：`2026.11.28`
-- Git tag：`suite-v2026.11.28`
+- Release train：`2026.11.30`
+- Git tag：`suite-v2026.11.30`
 - 共享 core：`1.0.3`
 
 ## 产品与资产

@@ -1,6 +1,6 @@
 {
-  "release_train": "2026.11.28",
-  "tag": "suite-v2026.11.28",
+  "release_train": "2026.11.30",
+  "tag": "suite-v2026.11.30",
   "core": "1.0.3",
   "products": {
     "plugin_2x": {
@@ -119,7 +119,7 @@
     }
   },
   "compatibility": {
-    "release_train": "2026.11.28",
+    "release_train": "2026.11.30",
     "core": "1.0.3",
     "products": {
       "plugin_2x": "2.0.31",

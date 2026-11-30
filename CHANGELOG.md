@@ -8,7 +8,7 @@
 
 ## 版本迭代（明细）
 
-- **未发布 · zh_voice 0.3.2**：**TTS 崩溃模式护栏**（社区实测教训落地）——`clean_tts_text` 扩展 Markdown/表情/控制字符清洗与同字符超长重复折叠（防 Markdown 被朗读、防无限循环合成）；`tts_text_needs_review` 原始文本超 300 字符人工复核（自回归长文本跳字/幻觉风险）；`_synthesize_one` CUDA OOM 自动清缓存降级重试一次、失败进批次隔离；转 active 接入统一发布列车（suite-v2026.11.28，六产品 12 资产）并发布 GitHub Release；README 六合一口径全量校对。回归 163 项语音测试全绿。
+- **未发布 · zh_voice 0.3.2**：**TTS 崩溃模式护栏**（社区实测教训落地）——`clean_tts_text` 扩展 Markdown/表情/控制字符清洗与同字符超长重复折叠（防 Markdown 被朗读、防无限循环合成）；`tts_text_needs_review` 原始文本超 300 字符人工复核（自回归长文本跳字/幻觉风险）；`_synthesize_one` CUDA OOM 自动清缓存降级重试一次、失败进批次隔离；转 active 接入统一发布列车（suite-v2026.11.30，六产品 12 资产）并发布 GitHub Release；README 六合一口径全量校对。回归 163 项语音测试全绿。
 
 - **未发布 · zh_voice 0.3.1 完整版离线包（四组件全硬件覆盖）**：按"任意设备/任意环境/任意网络"产品初衷补齐全部加速组件。`zh_voice_offline_full_0.3.1.zip`（7.2GB，SHA256 `e4c4f010…`，58,702 条目，full profile）：offline-base（CPU torch 2.11.0 + Qwen3-TTS/Whisper 双模型 + ffmpeg/xrkit/JSGME，无 N 卡完全离线可用）+ offline-cuda12（CUDA torch cu128 完整栈，`cublas64_12.dll`）+ offline-cuda13（CUDA torch cu130 完整栈，`cublas64_13.dll`，新驱动用户）+ offline-vulkan（llama.cpp b12855 官方 Vulkan 后端二进制，AMD/Intel 翻译加速；PyTorch 无 Vulkan 后端，TTS/ASR 在此类设备由启动器明确回退 CPU，不伪造）。离线启动器按真实硬件自动选组件（cuda13→cuda→vulkan→cpu 顺序，缺件明确 blocked）。构建全部走国内镜像（阿里云 pytorch-wheels cu130 wheel + gh-proxy 代理 llama.cpp 官方二进制），单连接限速场景新增 `tools/parallel_fetch.py` 8 线程分段并行下载；新增 `tools/assemble_voice_full.py` 四组件组装。包内逐项验证 14 项全 OK（双模型、四后端 torch/DLL、工具链、今日全部代码修复）。CPU-only 旧 base 包已按用户指示删除；真机 GPU/听感验收仍按清单执行。
 
