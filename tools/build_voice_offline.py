@@ -35,7 +35,8 @@ _GENERATED_TOP = {
 }
 _LAUNCHER = """@echo off
 setlocal EnableExtensions
-set "VOICE_ROOT=%~dp0"
+set "VOICE_ROOT=%~dp0."
+rem %~dp0 末尾反斜杠会转义 --root 闭引号，加点号消除
 set "PYTHON=%VOICE_ROOT%runtime\\python.exe"
 if not exist "%PYTHON%" (
   echo [BLOCKED] offline-base runtime missing: runtime\\python.exe
@@ -46,7 +47,10 @@ set "PYTHONPATH=%VOICE_ROOT%core;%PYTHONPATH%"
 set "PATH=%VOICE_ROOT%bin;%PATH%"
 "%PYTHON%" -m stalker_voice_core.offline --root "%VOICE_ROOT%" --backend "%STALKER_VOICE_BACKEND%" --launch %*
 set "VOICE_EXIT=%ERRORLEVEL%"
-if not "%VOICE_EXIT%"=="0" echo [BLOCKED] offline preflight failed; see JSON report above.
+if not "%VOICE_EXIT%"=="0" (
+  echo [BLOCKED] offline preflight failed; see JSON report above.
+  pause
+)
 exit /b %VOICE_EXIT%
 """
 

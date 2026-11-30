@@ -169,6 +169,8 @@ def _normalize_backend(value: str) -> str:
 def preflight_offline(root: str | Path, requested_backend="auto", *,
                       hardware=None, verify_hashes=False) -> dict:
     """Inspect an extracted package without importing torch or loading a model."""
+    # 兼容旧启动器：%~dp0 尾反斜杠转义闭引号，把后续参数吞进 root——清理。
+    root = str(root).rstrip('\\"')
     root = Path(root).expanduser().resolve()
     requested = _normalize_backend(requested_backend)
     report = {
@@ -324,6 +326,17 @@ def preflight_offline(root: str | Path, requested_backend="auto", *,
             "STALKER_VOICE_ASR_MODEL": str(root / "models/faster-whisper-small"),
         },
     })
+    # 离线翻译引擎：包内 bin/cuda/llama-server.exe 存在时自动指向它，
+    # 免去用户手动配置 STALKER_VOICE_LLAMA_SERVER；同时回落兼容
+    # 主汉化插件已装引擎（%LOCALAPPDATA%\...\ai_translate\bin）。
+    llama = root / "bin/cuda/llama-server.exe"
+    if llama.is_file():
+        report["environment"]["STALKER_VOICE_LLAMA_SERVER"] = str(llama)
+    gguf = root / "models/Hy-MT3-1.8B-Q8_0.gguf"
+    if gguf.is_file():
+        # 包内翻译模型直指（桌面 Hy-MT3-1.8B-Q8_0，Apache-2.0 可分发）；
+        # 用户仍可用 STALKER_VOICE_TRANSLATE_MODEL/TIER 覆盖为其它档位。
+        report["environment"]["STALKER_VOICE_TRANSLATE_MODEL"] = str(gguf)
     return report
 
 
