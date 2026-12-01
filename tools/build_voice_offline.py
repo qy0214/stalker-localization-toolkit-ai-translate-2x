@@ -35,21 +35,24 @@ _GENERATED_TOP = {
 }
 _LAUNCHER = """@echo off
 setlocal EnableExtensions
-set "VOICE_ROOT=%~dp0."
-rem %~dp0 末尾反斜杠会转义 --root 闭引号，加点号消除
-set "PYTHON=%VOICE_ROOT%runtime\\python.exe"
+chcp 65001 >nul
+rem %~dp0 尾反斜杠会转义 --root 闭引号；%%~fI 规范化去掉它，拼接引用统一加 \\。
+for %%%%I in ("%~dp0") do set "VOICE_ROOT=%%%%~fI"
+set "PYTHON=%VOICE_ROOT%\\runtime\\python.exe"
 if not exist "%PYTHON%" (
   echo [BLOCKED] offline-base runtime missing: runtime\\python.exe
+  echo [BLOCKED] 请确认已完整解压（runtime 目录必须与本 BAT 在同一层）。
+  pause
   exit /b 3
 )
 if not defined STALKER_VOICE_BACKEND set "STALKER_VOICE_BACKEND=auto"
-set "PYTHONPATH=%VOICE_ROOT%core;%PYTHONPATH%"
-set "PATH=%VOICE_ROOT%bin;%PATH%"
+set "PYTHONPATH=%VOICE_ROOT%\\core;%PYTHONPATH%"
+set "PATH=%VOICE_ROOT%\\bin;%PATH%"
 "%PYTHON%" -m stalker_voice_core.offline --root "%VOICE_ROOT%" --backend "%STALKER_VOICE_BACKEND%" --launch %*
 set "VOICE_EXIT=%ERRORLEVEL%"
-if not "%VOICE_EXIT%"=="0" (
-  echo [BLOCKED] offline preflight failed; see JSON report above.
-  pause
+if not "%VOICE_EXIT%"=="0" (
+  echo [BLOCKED] offline preflight failed; see JSON report above.
+  pause
 )
 exit /b %VOICE_EXIT%
 """
