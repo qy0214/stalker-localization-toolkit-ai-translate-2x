@@ -24,11 +24,10 @@ from voice_package_common import (  # noqa: E402
 COMPONENT_BACKENDS = {
     "offline-base": "cpu",
     "offline-cuda12": "cuda",
-    "offline-cuda13": "cuda13",
     "offline-vulkan": "vulkan",
 }
 PHYSICAL_COMPONENTS = tuple(COMPONENT_BACKENDS)
-PROFILES = ("base", "cuda12", "cuda13", "vulkan", "full")
+PROFILES = ("base", "cuda12", "vulkan", "full")
 _GENERATED_TOP = {
     "COMPONENT_MANIFEST.json", "OFFLINE_MANIFEST.json", "启动语音工坊.bat",
     "components",

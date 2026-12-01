@@ -153,9 +153,10 @@ def _base_issues(root: Path) -> list[dict]:
 def _backend_order(hardware: dict) -> tuple[str, ...]:
     variant = str(hardware.get("variant") or "cpu").lower()
     if variant == "cuda":
-        if hardware.get("cuda13_ok"):
-            return ("cuda13", "cuda", "vulkan", "cpu")
-        return ("cuda", "cuda13", "vulkan", "cpu")
+        # 产品决策（2026-12-01）：不再选择 CUDA13 组件——CUDA12 全链兼容性
+        # 更好（ctranslate2/llama-server/ggml-cuda 均为 CUDA12 构建），
+        # cuda13 组件仅保留目录兼容不再参与自动选择。
+        return ("cuda", "vulkan", "cpu")
     if variant == "vulkan":
         return ("vulkan", "cpu")
     return ("cpu",)
@@ -305,6 +306,11 @@ def preflight_offline(root: str | Path, requested_backend="auto", *,
     if site_packages.is_dir():
         pythonpath.insert(0, str(site_packages))
     path_entries = [str(root / "bin")]
+    if (root / "bin/cuda").is_dir():
+        # ctranslate2（faster-whisper）按 CUDA12 构建需要 bin/cuda 下的
+        # cublas64_12.dll / cudart64_12.dll——独立于所选组件（cuda13 组件
+        # 服务 llama-server）。必须进 PATH/DLL 目录，否则 GPU 转写崩溃。
+        path_entries.insert(0, str(root / "bin/cuda"))
     if component_bin.is_dir() and component_bin != root / "bin":
         path_entries.insert(0, str(component_bin))
     report.update({
@@ -324,6 +330,7 @@ def preflight_offline(root: str | Path, requested_backend="auto", *,
                 root / "models/Qwen3-TTS-12Hz-0.6B-Base"
             ),
             "STALKER_VOICE_ASR_MODEL": str(root / "models/faster-whisper-small"),
+            "STALKER_VOICE_ASR_PROVIDER": "faster_whisper",
         },
     })
     # 离线翻译引擎：包内 bin/cuda/llama-server.exe 存在时自动指向它，
@@ -360,7 +367,8 @@ def _configure_launch(report: dict) -> list[object]:
     if hasattr(os, "add_dll_directory"):
         payload = root / report["components"][report["selected_component"]]["payload_root"]
         candidates = [
-            payload / "bin", payload / "runtime/Lib/site-packages/torch/lib",
+            payload / "bin", payload / "bin/cuda",
+            payload / "runtime/Lib/site-packages/torch/lib",
             *sorted((payload / "runtime/Lib/site-packages/nvidia").glob("*/lib")),
         ]
         for directory in candidates:
@@ -380,10 +388,17 @@ def launch_webui(root: str | Path, requested_backend="auto", *,
     if report["status"] != "ready":
         return report
     handles = _configure_launch(report)
+    # 优先 tkinter 原生界面（零浏览器依赖，任意用户可用）；
+    # tkinter 不可用（精简系统）时降级 webui（浏览器链）。
     previous = sys.argv
     sys.argv = [_LAUNCHER_NAME, *args]
     try:
-        runpy.run_module("stalker_voice_core.webui", run_name="__main__")
+        try:
+            from stalker_voice_core import tkui
+            tkui.main(str(root))
+        except ImportError as exc:
+            print("[INFO] tkinter UI 不可用（%s），降级浏览器界面" % exc, flush=True)
+            runpy.run_module("stalker_voice_core.webui", run_name="__main__")
     finally:
         sys.argv = previous
         for handle in handles:

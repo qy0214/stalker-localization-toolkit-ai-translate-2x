@@ -114,3 +114,61 @@ MOD 作者把文件放在哪。
   工坊不会覆盖人工修改。
 - **挂载顺序与 JSGME**：JSGME 没有独立的层序配置，启用顺序即顺序——调整
   时先停用再按正确顺序重新启用。
+
+
+## 环境变量参考（高级用户）
+
+全部可选；不设置时工坊用内置默认值。以下按用途分组（与代码读取点一一对应）。
+
+### ASR（台词表转写）
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `STALKER_VOICE_ASR_PROVIDER` | faster_whisper | 转写后端（faster_whisper / command） |
+| `STALKER_VOICE_ASR_MODEL` | 包内 faster-whisper-small | Whisper 模型目录 |
+| `STALKER_VOICE_ASR_DEVICE` | 自动（有 CUDA 用 cuda） | 强制设备（cuda/cpu） |
+| `STALKER_VOICE_ASR_COMPUTE_TYPE` | 自动（cuda=float16/cpu=int8） | 计算精度 |
+| `STALKER_VOICE_ASR_BEAM_SIZE` | 1 | 转写束宽（1=快；5=更准更慢） |
+| `STALKER_VOICE_ASR_LOGPROB` | -0.75 | 低置信度段丢弃阈值（越负越宽松） |
+| `STALKER_VOICE_ASR_NOSPEECH` | 0.6 | 非语音判定阈值 |
+| `STALKER_VOICE_ASR_COMPRATIO` | 2.4 | 压缩比阈值（重复循环兜底） |
+| `STALKER_VOICE_ASR_HOTWORDS` | 空 | 热词表（空格分隔，注入提示词提升术语识别） |
+| `STALKER_VOICE_ASR_WORKERS` | 按可用显存自动（1.1GB/路，上限 4） | 转写并行路数 |
+| `STALKER_VOICE_ASR_COMMAND` | 空 | command 后端的命令模板（须含 {audio} 占位符） |
+| `STALKER_VOICE_ASR_TIMEOUT` | 300 | command 后端超时秒数 |
+
+### 翻译（llama-server / 档位）
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `STALKER_VOICE_TRANSLATE_TIER` | mt2 | 翻译档位（mt3_q8 / mt3_q4 / mt2 / 7b / custom）；离线包自动设 mt3_q8 |
+| `STALKER_VOICE_TRANSLATE_MODEL` | 按档位在 MODEL_DIR 解析 | 直接指定 GGUF 路径（覆盖档位） |
+| `STALKER_VOICE_TRANSLATE_MODEL_DIR` / `STALKER_VOICE_MODEL_DIR` | 包内 models | 档位解析目录 |
+| `STALKER_VOICE_LLAMA_SERVER` | 自动发现（包内/主汉化插件/PATH） | llama-server 引擎路径 |
+| `STALKER_VOICE_TRANSLATE_VARIANT` | 离线包按组件 | 引擎变体（cuda/cuda13/vulkan/cpu） |
+| `STALKER_VOICE_TRANSLATE_SOURCE` | official | 翻译来源类型 |
+| `STALKER_VOICE_TRANSLATE_URL` / `STALKER_VOICE_TRANSLATE_BASE_URL` | 空 | custom 档的 API 端点 |
+
+### TTS（合成）
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `STALKER_VOICE_TTS_PROVIDER` | qwen3_tts | 合成后端（qwen3_tts / command） |
+| `STALKER_VOICE_TTS_MODEL` | 包内 0.6B | Qwen3-TTS 权重目录（可指更大权重） |
+| `STALKER_VOICE_TTS_DEVICE` | 自动 | 设备（如 cuda:0 / cpu） |
+| `STALKER_VOICE_TTS_DTYPE` | 自动 | 精度（如 bfloat16） |
+| `STALKER_VOICE_TTS_ATTN` | 自动 | 注意力实现（如 sdpa / flash_attention_2 / eager） |
+| `STALKER_VOICE_TTS_COMMAND` | 空 | command 后端的命令模板（输出须为 WAV） |
+| `STALKER_VOICE_TTS_TIMEOUT` | 600 | command 后端超时秒数 |
+
+### 启动与工具链
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `STALKER_VOICE_WEBUI_PORT` | 51047 | 浏览器界面固定端口 |
+| `STALKER_VOICE_NO_BROWSER` | 未设 | =1 禁止自动弹出浏览器（无头/自动化场景） |
+| `STALKER_VOICE_PYTHON` | 自动探测 | worker Python 路径覆盖（在线插件） |
+| `STALKER_VOICE_CORE_DIR` | 自动发现 | 共享核心目录覆盖（在线插件） |
+| `STALKER_VOICE_TOOLKIT_DIR` | 自动探测 | 工具集根目录（供 file_system 搜索） |
+| `STALKER_VOICE_DATA_DIR` | 当前目录 | 诊断包输出目录 |
+| `STALKER_VOICE_FFMPEG` / `STALKER_VOICE_FFPROBE` | PATH/包内 | ffmpeg/ffprobe 路径覆盖 |

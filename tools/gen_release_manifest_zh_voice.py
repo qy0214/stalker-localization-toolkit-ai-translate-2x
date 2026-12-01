@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """构建 / 校验 zh_voice 在线插件包与发布清单。
 
-离线完整包（7.2GB）超 GitHub 限制，走外部分发，不进列车清单；
+离线完整包（约 9.5GB）超 GitHub 限制，走外部分发，不进列车清单；
 列车资产为在线插件包 zh_voice_plugin_<版本>.zip。
 """
 from __future__ import annotations
@@ -65,8 +65,8 @@ def build() -> dict[str, Any]:
                 "PLUGIN_PACKAGE_MANIFEST.json").decode("utf-8")
         ).get("runtime_protocol"),
         "offline_package_note": (
-            "离线完整包 zh_voice_offline_full_%s.zip（四组件 CPU/CUDA12/"
-            "CUDA13/Vulkan，约 9.5GB）超 GitHub 单文件上限，走网盘/直接"
+            "离线完整包 zh_voice_offline_full_%s.zip（三组件 CPU/CUDA12/"
+            "Vulkan，约 9.5GB）超 GitHub 单文件上限，走网盘/直接"
             "拷贝分发；SHA-256 见 dist 旁车文件。" % version()),
     }
     manifest_path().write_text(

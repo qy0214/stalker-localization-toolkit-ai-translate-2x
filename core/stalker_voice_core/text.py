@@ -6,10 +6,13 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import time
 from pathlib import Path
 
 from .asr import ASRCancelled
+
+_MANIFEST_SAVE_INTERVAL = 20
 
 MANIFEST_FORMAT = "zh-voice-dialogue/1"
 _VALID_STATUS = {"pending", "transcribed", "failed"}
@@ -115,8 +118,57 @@ def _new_entry(relative, language):
     }
 
 
+def _transcribe_entry(provider, full, entry, language, now):
+    """处理单个音频：哈希/头校验/转写。返回 entry 更新 dict；已转写且
+    未变更时返回 None；失败返回 failed 更新；取消上抛 ASRCancelled。"""
+    try:
+        audio_hash = _sha1_file(full)
+    except OSError as exc:
+        return {"status": "failed", "error": "read failed: %s" % exc,
+                "updated": now}
+    if (entry["status"] == "transcribed"
+            and entry.get("audio_sha1") == audio_hash):
+        return None
+    updates = {"attempts": int(entry.get("attempts") or 0) + 1,
+               "updated": now}
+    try:
+        if full.stat().st_size == 0:
+            raise ValueError("empty audio")
+        with open(full, "rb") as handle:
+            header = handle.read(4)
+        if full.suffix.lower() == ".wav":
+            if header != b"RIFF":
+                raise ValueError("invalid RIFF header")
+        elif header != b"OggS":
+            raise ValueError("invalid OggS header")
+        result = provider.transcribe(
+            str(full), language=entry.get("source_lang") or language)
+        if isinstance(result, dict):
+            text = str(result.get("text") or "").strip()
+            result_lang = str(result.get("language") or "")
+            confidence = result.get("confidence", 0.0)
+        else:
+            text = str(getattr(result, "text", "")).strip()
+            result_lang = str(getattr(result, "language") or "")
+            confidence = getattr(result, "confidence", 0.0)
+        if not text:
+            raise ValueError("empty ASR text")
+        updates.update(
+            status="transcribed", text=text, source_text=text, error="",
+            source_lang=result_lang or entry.get("source_lang") or language or "",
+            confidence=float(confidence)
+            if isinstance(confidence, (int, float)) else 0.0,
+            audio_sha1=audio_hash)
+        return updates
+    except Exception as exc:
+        updates.update(status="failed", error="%s: %s" % (
+            type(exc).__name__, str(exc)[:300]), audio_sha1=audio_hash)
+        return updates
+
+
 def transcribe_manifest(audio_root, manifest_file, provider, language=None,
-                        cancel=None, progress=None):
+                        cancel=None, progress=None, workers=None,
+                        provider_factory=None):
     audio_root = Path(audio_root).expanduser().resolve()
     manifest_file = Path(manifest_file).expanduser().resolve()
     if not audio_root.is_dir():
@@ -162,69 +214,79 @@ def transcribe_manifest(audio_root, manifest_file, provider, language=None,
 
     cancelled = False
     done = 0
-    for relative, full in audio_files:
-        if cancel is not None and cancel.is_set():
-            cancelled = True
-            break
+    total = len(audio_files)
+
+    # 路数解析：显式参数 > 环境变量 > 按被识别 GPU 可用显存自动（1.1GB/路，上限 4）
+    if workers is None:
+        raw = os.environ.get("STALKER_VOICE_ASR_WORKERS", "").strip()
+        try:
+            workers = max(1, int(raw)) if raw else None
+        except ValueError:
+            workers = None
+    if workers is None:
+        from .asr import auto_asr_workers
+        workers = auto_asr_workers(getattr(provider, "device", ""))
+    if workers > 1 and provider_factory is None:
+        workers = 1
+
+    def _finish_one(relative, updates):
+        nonlocal done
         entry = by_audio[relative]
-        try:
-            audio_hash = _sha1_file(full)
-        except OSError as exc:
-            entry.update(status="failed", error="read failed: %s" % exc,
-                         updated=now)
-            done += 1
-            _atomic_json(manifest_file, manifest)
-            continue
-        if (entry["status"] == "transcribed"
-                and entry.get("audio_sha1") == audio_hash):
-            done += 1
-            continue
-        entry["attempts"] = int(entry.get("attempts") or 0) + 1
-        entry["updated"] = now
-        try:
-            if full.stat().st_size == 0:
-                raise ValueError("empty audio")
-            with open(full, "rb") as handle:
-                header = handle.read(4)
-            if full.suffix.lower() == ".wav":
-                if header != b"RIFF":
-                    raise ValueError("invalid RIFF header")
-            elif header != b"OggS":
-                raise ValueError("invalid OggS header")
-            result = provider.transcribe(
-                str(full), language=entry.get("source_lang") or language,
-                cancel=cancel)
-            if isinstance(result, dict):
-                text = str(result.get("text") or "").strip()
-                result_lang = str(result.get("language") or "")
-                confidence = result.get("confidence", 0.0)
-            else:
-                text = str(getattr(result, "text", "")).strip()
-                result_lang = str(getattr(result, "language", "") or "")
-                confidence = getattr(result, "confidence", 0.0)
-            if not text:
-                raise ValueError("empty ASR text")
-            entry.update(
-                status="transcribed", text=text, source_text=text, error="",
-                source_lang=result_lang or entry.get("source_lang") or language or "",
-                confidence=float(confidence)
-                if isinstance(confidence, (int, float)) else 0.0,
-                audio_sha1=audio_hash, updated=now)
-        except ASRCancelled:
-            entry.update(status="pending", error="", audio_sha1=audio_hash,
-                         updated=now)
-            cancelled = True
-            _atomic_json(manifest_file, manifest)
-            break
-        except Exception as exc:
-            entry.update(status="failed", error="%s: %s" % (
-                type(exc).__name__, str(exc)[:300]), audio_sha1=audio_hash,
-                updated=now)
+        if updates is not None:
+            entry.update(**updates)
         done += 1
         manifest["updated"] = now
-        _atomic_json(manifest_file, manifest)
+        # 万条级 manifest 逐条落盘 IO 开销大：每 20 条或收尾时落盘
+        if done == total or done % _MANIFEST_SAVE_INTERVAL == 0:
+            _atomic_json(manifest_file, manifest)
         if progress is not None:
-            progress(done, len(audio_files), relative)
+            progress(done, total, relative)
+
+    if workers > 1:
+        import concurrent.futures as _cf
+        local = threading.local()
+
+        def _thread_provider():
+            prov = getattr(local, "provider", None)
+            if prov is None:
+                prov = provider_factory()
+                local.provider = prov
+            return prov
+
+        def _work(item):
+            relative, full = item
+            updates = _transcribe_entry(
+                _thread_provider(), full, by_audio[relative], language, now)
+            return relative, updates
+
+        with _cf.ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(_work, item) for item in audio_files]
+            for fut in _cf.as_completed(futures):
+                try:
+                    relative, updates = fut.result()
+                except ASRCancelled:
+                    cancelled = True
+                    break
+                _finish_one(relative, updates)
+            if cancelled:
+                pool.shutdown(wait=False, cancel_futures=True)
+                _atomic_json(manifest_file, manifest)
+    else:
+        for relative, full in audio_files:
+            if cancel is not None and cancel.is_set():
+                cancelled = True
+                _atomic_json(manifest_file, manifest)
+                break
+            try:
+                updates = _transcribe_entry(
+                    provider, full, by_audio[relative], language, now)
+            except ASRCancelled:
+                by_audio[relative].update(status="pending", error="",
+                                         updated=now)
+                cancelled = True
+                _atomic_json(manifest_file, manifest)
+                break
+            _finish_one(relative, updates)
     counts = {status: sum(entry["status"] == status
                           for entry in manifest["entries"])
               for status in _VALID_STATUS}

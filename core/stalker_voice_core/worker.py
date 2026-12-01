@@ -299,7 +299,8 @@ def _run_text(job_id, payload):
     result = transcribe_manifest(
         audio_root, manifest_file, provider,
         language=str(p.get("language") or "").strip() or None,
-        cancel=cancel, progress=progress)
+        cancel=cancel, progress=progress,
+        provider_factory=build_provider)
     STATE.set_status(job_id, "cancelled" if result["cancelled"] else "done",
                      result=result)
 
@@ -803,6 +804,33 @@ def _heartbeat_loop():
         time.sleep(protocol.HEARTBEAT_SEC)
 
 
+def _extend_dll_search():
+    """在线路径的 GPU 依赖 DLL 搜索：ctranslate2（CUDA12 构建）需要
+    cublas64_12.dll——在线安装来自 torch CUDA wheel（torch/lib）或
+    nvidia-* pip 包（site-packages/nvidia/*/lib）。不设置会在真实
+    转写时崩溃（与离线包 bin/cuda 同一问题，见 2026-12-01 修复）。"""
+    candidates = []
+    for site in (__import__("site").getsitepackages()
+                 + [os.path.dirname(os.__file__)]):
+        base = Path(site)
+        candidates.append(base / "torch" / "lib")
+        nvidia = base / "nvidia"
+        if nvidia.is_dir():
+            candidates.extend(sorted(d for d in nvidia.glob("*/lib") if d.is_dir()))
+    added = 0
+    for d in candidates:
+        if d.is_dir() and hasattr(os, "add_dll_directory"):
+            try:
+                os.add_dll_directory(str(d))
+                added += 1
+            except OSError:
+                pass
+        if d.is_dir():
+            os.environ["PATH"] = str(d) + os.pathsep + os.environ.get("PATH", "")
+    if added:
+        print("worker: %d 个 DLL 目录已加入搜索路径" % added, flush=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="stalker_voice_core worker")
     ap.add_argument("--port", type=int, default=0,
@@ -812,6 +840,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.project_db:
         os.environ["STALKER_VOICE_PROJECT_DB"] = args.project_db
+    _extend_dll_search()
     try:
         recover_project_store()
     except Exception as exc:

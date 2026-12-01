@@ -344,7 +344,10 @@ def recommend_translation_plan(model, tier="mt2", ctx_size=None, variant="auto",
     budget_parallel = parallel_max_routes(budget, weights, kv)
     profile_parallel = {"7b": 1, "mt2": 2, "mt3_q8": 2, "mt3_q4": 3,
                         "custom": 1}[tier]
-    recommended = max(1, min(profile_parallel, budget_parallel or 1))
+    # 自动路数按用户硬件显存预算取最优（每槽位仍是完整 8192 上下文，
+    # 权重只载一份）；档位保守值仅作预算不可用时的回退，不再封顶。
+    recommended = max(1, min(budget_parallel or profile_parallel,
+                             PARALLEL_CAP))
     selected_parallel = recommended if parallel in (None, "", "auto") else int(parallel)
     if not 1 <= selected_parallel <= PARALLEL_CAP:
         raise ValueError("翻译并发必须在 1..%d" % PARALLEL_CAP)
@@ -773,6 +776,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
         else:
             jobs.append((key, group))
     completed = 0
+    quality_failed = 0
     failure = None
     stop = threading.Event()
     if jobs:
@@ -792,6 +796,20 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
                     key, group = futures[future]
                     try:
                         result = future.result()
+                    except TranslationQualityError as exc:
+                        # 产品策略（语音工坊）：单行质量失败标记 failed 并继续，
+                        # 不中止整体——失败行 TTS 自动跳过（游戏保留原声）。
+                        issues = exc.args[1] if len(exc.args) > 1 else []
+                        err = "质量闸门: " + "; ".join(
+                            "%s(%s)" % (i.get("code"), i.get("message"))
+                            for i in issues) or str(exc)
+                        stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
+                        for index in group["indices"]:
+                            entries[index].update(
+                                status="failed", error=err[:300],
+                                translation_dedup_key=key, updated=stamp)
+                        quality_failed += len(group["indices"])
+                        continue
                     except Exception as exc:
                         stop.set()
                         if failure is None:
@@ -801,8 +819,9 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
                     completed_results[key] = result
                     _atomic_json(checkpoint_path, checkpoint)
                     completed += 1
+                    resolved = completed + quality_failed
                     if progress is not None:
-                        progress(completed, len(jobs), key)
+                        progress(resolved, len(jobs), key)
             finally:
                 if cancel is not None and cancel.is_set():
                     stop.set()
@@ -819,7 +838,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
                 raise exc
             raise TranslationError("TRANSLATION_PROVIDER_FAILED", str(exc),
                                    {"dedup_key": _key}) from exc
-    if jobs and provider is not None and completed != len(jobs):
+    if jobs and provider is not None and (completed + quality_failed) != len(jobs):
         raise TranslationError("TRANSLATION_PROVIDER_FAILED", "存在未完成的翻译请求")
     config = getattr(provider, "config", None)
     now = time.strftime("%Y-%m-%dT%H:%M:%S")
@@ -835,6 +854,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
         "variant": getattr(config, "variant", settings.get("variant", "injected")),
         "ctx_size": getattr(config, "ctx_size", settings.get("ctx_size", 0)),
         "parallel": selected_parallel, "retries": selected_retries,
+        "quality_failed": quality_failed,
         "unique_requests": len(jobs),
         "deduplicated_entries": sum(len(group["indices"]) - 1 for group in groups.values()),
         "source_manifest_sha256": hashlib.sha256(manifest_file.read_bytes()).hexdigest(),
