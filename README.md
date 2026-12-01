@@ -447,7 +447,7 @@ gh release create v2.0.31 dist/ai_translate_plugin_v2.0.31_install.zip --title "
 - 在线翻译技能版本：`0.3.2`
 - 中文语音工坊版本：`0.3.3`，**active**（已接入发布列车）
 - 在线语音插件包 SHA-256：`534059aee93f282967a82656eadc6b5ed31040bbfe0319f1e127fbb40f1d9fbf`
-- 完全离线语音包 SHA-256：`b92fe795e5597566`…（0.3.2，含 TTS 崩溃护栏与断网翻译能力）
+- 完全离线语音包 SHA-256：`3074eeee1e2a6238a7961ec51ce9c0a48fb01d9428e02baba0634ce62d5e7456`…（0.3.2，含 TTS 崩溃护栏与断网翻译能力）
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
