@@ -243,6 +243,11 @@ def main(argv=None):
     url = "http://%s:%d" % server.server_address
     print(json.dumps({"url": url, "service": "zh_voice_webui"}, ensure_ascii=False),
           flush=True)
+    # 自动弹出浏览器（STALKER_VOICE_NO_BROWSER=1 可禁用，供无头/自动化场景）
+    if os.environ.get("STALKER_VOICE_NO_BROWSER") != "1":
+        import threading
+        import webbrowser
+        threading.Timer(0.8, webbrowser.open, args=(url,)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
