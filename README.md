@@ -6,6 +6,8 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 
 仓库：<https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x>
 
+> **项目总览**：全项目现状、进度与文档索引见 [`PROJECT_STATUS.md`](PROJECT_STATUS.md)（六产品矩阵 / 迭代主线 / 审计证据 / 历史快照终态对照 / 真相源速查）。
+
 ## 产品矩阵
 
 | 产品 | 当前版本 | 状态 |
@@ -37,7 +39,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 [`suite-v2026.11.25`](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.25)
 当时包含五个分享包，当前
 [`suite-v2026.11.30`](https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x/releases/tag/suite-v2026.11.30)
-已扩展为六合一（含中文语音工坊 0.3.1）。
+已扩展为六合一（含中文语音工坊 0.3.4）。
 
 ## 2.x 插件迭代
 
