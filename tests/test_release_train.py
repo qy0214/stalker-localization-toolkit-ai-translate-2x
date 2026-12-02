@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""五产品统一发布列车清单与门禁测试。"""
+"""六产品统一发布列车清单与门禁测试（资产数从 release_train.json 动态读取）。"""
 from __future__ import annotations
 
 import json
@@ -30,7 +30,8 @@ class ReleaseTrainTests(unittest.TestCase):
                 self.assertEqual(path.stat().st_size, artifact["size"])
                 self.assertEqual(sha256(path), artifact["sha256"])
                 total += 1
-        self.assertEqual(total, 10)
+        self.assertEqual(total, sum(
+            len(info["artifacts"]) for info in data["products"].values()))
 
     def test_package_manifests_match_release_products(self):
         versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
@@ -50,12 +51,13 @@ class ReleaseTrainTests(unittest.TestCase):
             self.assertEqual(details["package_sha256"], package["sha256"])
 
     def test_release_check_command(self):
+        data = json.loads((ROOT / "release_train.json").read_text(encoding="utf-8"))
         result = subprocess.run(
             [sys.executable, str(ROOT / "tools/release.py"), "--check"],
             cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("products=5", result.stdout)
+        self.assertIn("products=%d" % len(data["products"]), result.stdout)
 
     def test_markdown_mentions_legacy_switch(self):
         text = (ROOT / "RELEASE_TRAIN.md").read_text(encoding="utf-8")

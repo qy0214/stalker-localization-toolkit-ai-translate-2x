@@ -1,7 +1,7 @@
 {
   "id": "zh_voice",
   "name": "STALKER 中文语音工坊",
-  "version": "0.3.4",
+  "version": "0.3.7",
   "status": "active",
   "entry": "plugins/zh_voice/plugin.py",
   "web_entry": "core/stalker_voice_core/webui.py",
@@ -9,8 +9,8 @@
   "host_api": 1,
   "core": "1.0.3",
   "asset_source": null,
-  "package": "dist/zh_voice_plugin_0.3.4.zip",
-  "release_manifest": "dist/zh_voice_plugin_0.3.4.manifest.json",
+  "package": "dist/zh_voice_plugin_0.3.7.zip",
+  "release_manifest": "dist/zh_voice_plugin_0.3.7.manifest.json",
   "source_snapshot": "canonical core/stalker_voice_core + core/stalker_translate_core + plugins/zh_voice",
   "capabilities": [
     "轻量在线插件：完整共享 core 与下载器，不内置 runtime、模型或二进制工具链",
@@ -27,14 +27,14 @@
     "真实硬件/网络/依赖/模型/磁盘预检与缺项、CPU 风险、离线包引导",
     "十页插件向导：环境/依赖/模型/解包台词/TTS/组包",
     "独立本地 Web UI 向导与 worker 代理",
-    "离线组件：offline-base、offline-cuda12、offline-cuda13、offline-vulkan、offline-full",
+    "离线组件：offline-base、offline-cuda12、offline-vulkan、offline-full（三组件，无 CUDA13）",
     "离线启动器按硬件选择隔离组件、记录 worker/runtime protocol 与组件/文件 SHA256，缺加速组件明确 blocked 并可降级 CPU",
     "无 GPU E2E：fake provider/transport 与合成 WAV/OGG 覆盖完整流水线、SQLite 恢复、ZIP/SHA256 和脱敏诊断包"
   ],
   "reserved": [
     "真实游戏单 NPC 听感验收",
     "第二个不同结构 MOD 全流程金标",
-    "CUDA13/Vulkan 真实硬件推理矩阵验收"
+    "Vulkan 真实硬件推理矩阵验收"
   ],
-  "release_note": "0.3.1 双产物交付：增量预览/引擎规则/TTS 可插拔/六页流程修复/四组件离线包（CPU/CUDA12/CUDA13/Vulkan）；离线包走外部分发。"
+  "release_note": "0.3.7 修复全流程 BUG：游戏根空值误落 CWD、_index.csv 非原子写、queued 取消被覆盖、UI 取消误报完成、组包错误诊断、6GB 选档回退、尾空格路径、输出盘写权限预检、ASR 取消事件透传，以及任意 MOD/引擎的通用识别（不依赖固定 EXE 名）。"
 }

@@ -55,11 +55,12 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--base", help="本地基准提交（默认 HEAD^）")
+    parser.add_argument("--message", help="覆盖远程提交信息（默认取 HEAD 提交信息）")
     args = parser.parse_args(argv)
 
     head = git("rev-parse", "HEAD")
     parent = args.base or git("rev-parse", "HEAD^")
-    message = git("log", "-1", "--format=%B", head)
+    message = args.message or git("log", "-1", "--format=%B", head)
 
     remote_head = gh("repos/%s/commits/%s" % (REPO, BRANCH))["sha"]
     remote_tree = gh("repos/%s/git/commits/%s" % (REPO, remote_head))["tree"]["sha"]

@@ -64,3 +64,5 @@ build/
 # 离线完整包超 GitHub 100MB 单文件上限：产物走外部分发（dist 本地保留），不入库
 dist/zh_voice_offline_*.zip
 dist/zh_voice_offline_*.zip.sha256
+# 网盘上传客户端临时文件（外部分发用，不入库）
+*.uploading.cfg

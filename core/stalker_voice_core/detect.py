@@ -14,25 +14,42 @@
 import os
 import re
 
-# 识别表：exe 文件名（小写）→ 游戏类型。
-# 注意：晴空与普Call 共用 xrEngine.exe，二者靠附加证据区分；
-# 证据不足时返回 unknown_xray，绝不猜。
-GAME_EXE_HINTS = (
-    ("xr_3da.exe", "soc"),
-    ("stalker-cop.exe", "cop"),
-    ("stalker_cop.exe", "cop"),
-    ("xrengine.exe", "xray_modern"),  # 晴空/普Call/IX-Ray 待附加证据
+# X-Ray 系引擎的 EXE 命名没有固定形式：原版有 XR_3DA.exe（SoC）、
+# xrEngine.exe（CS/CoP），社区 fork 有 xrEngine_patched.exe、各 MOD 自定义 exe，
+# Anomaly/xray-monolith、OGSR、OpenXRay、IX-Ray 又各有自己的构建名。
+# 因此这里不做"全名白名单"，而用可扩展的**词法模式 + 生态证据**识别：
+#   - 引擎词根：xr_3da / xrengine（含 xrengine_patched 等后缀）
+#   - 明确的官方 exe：stalker-cop / stalker_cop
+#   - 任何匹配词根的 .exe 都算 X-Ray 系证据（含未知 fork）
+GAME_EXE_PATTERNS = (
+    (re.compile(r"^xr_3da(?:[_-].*)?\.exe$", re.IGNORECASE), "soc"),
+    (re.compile(r"^stalker[-_]cop(?:[_-].*)?\.exe$", re.IGNORECASE), "cop"),
+    (re.compile(r"^xrengine(?:[_-].*)?\.exe$", re.IGNORECASE), "xray_modern"),
 )
 
-# 晴空的附加证据（真机校验点：需在真实安装目录上复核文件名）
+# 晴空/普Call 的细分证据只作保守提示；生态里 db0/dbc 被大量 fork 复用，
+# 冲突或证据不足时必须保持 xray_modern，绝不按单一文件名硬猜。
 CS_HINTS = ("bin\\xrEngine.exe", "gamedata.dbc")
 COP_HINTS = ("gamedata.db0", "gamedata.db1", "gamedata.db2")
+
+# X-Ray 生态通用标志：按证据强度分层，新增引擎 fork/MOD 形态只需扩展这些常量。
+# 强证据：游戏配置文件 + X-Ray 存档命名（后者由 is_archive_path 的通用正则覆盖）
+_XRAY_STRONG_FILE_MARKERS = (
+    re.compile(r"^fsgame\.ltx$", re.IGNORECASE),
+)
+# 中证据：常见配置/存档目录名（集合化，可随时加入新 fork 的目录约定）
+_XRAY_DIR_MARKERS = frozenset({
+    "gamedata", "database", "configs", "gamedata_root", "datafiles",
+})
+# 弱证据：音频树（任意语音 MOD 都可能有），单独出现不足以判定，
+# 但可与其它证据叠加提高置信度。
+_XRAY_AUDIO_DIR_MARKERS = frozenset({"sounds", "sound", "audio"})
 
 KIND_LABELS = {
     "soc": "潜行者：切尔诺贝利的阴影 (SoC)",
     "cs": "潜行者：晴空 (Clear Sky)",
     "cop": "潜行者：普里皮亚季的召唤 (CoP)",
-    "xray_modern": "X-Ray 系（晴空/普Call/IX-Ray，需附加证据细分）",
+    "xray_modern": "X-Ray 系引擎（任意 MOD/引擎 fork，未细分到具体作品）",
     "unknown_xray": "疑似 X-Ray 系（证据不足）",
     "unknown": "未识别",
 }
@@ -86,9 +103,12 @@ def detect_game(root):
                 "evidence": ["root 不存在"]}
 
     lower_files = {}
+    lower_dirs = set()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d.lower() not in
                        ("mods", "voice_src", "__pycache__")]
+        for d in dirnames:
+            lower_dirs.add(d.lower())
         for fn in filenames:
             lower_files.setdefault(fn.lower(),
                                    os.path.relpath(dirpath, root))
@@ -97,17 +117,50 @@ def detect_game(root):
 
     evidence = []
     kind = "unknown"
-    for exe, hint in GAME_EXE_HINTS:
-        if exe in lower_files:
-            evidence.append("%s @ %s" % (exe, lower_files[exe]))
-            kind = hint
-            break
+    exe_hits = []
+    for filename, rel_dir in lower_files.items():
+        for pattern, hint in GAME_EXE_PATTERNS:
+            if pattern.match(filename):
+                exe_hits.append((hint, filename, rel_dir))
+                break
+    # 引擎 exe 命中取优先级：soc > cop > xray_modern（xray_modern 最通用）。
+    priority = {"soc": 3, "cop": 2, "xray_modern": 1}
+    if exe_hits:
+        best = max(exe_hits, key=lambda hit: priority[hit[0]])
+        kind = best[0]
+        for hit_kind, filename, rel_dir in exe_hits:
+            evidence.append("引擎 exe: %s @ %s" % (
+                filename, rel_dir or "."))
+
+    # 生态通用证据：即便 exe 名不在已知模式里，fsgame/gamedata 树也足以
+    # 判定"这是 X-Ray 系（任意 MOD）"，只是无法细分到某作。
+    strong_hits = [name for name in lower_files
+                   if any(m.match(name) for m in _XRAY_STRONG_FILE_MARKERS)]
+    # 存档命名是跨 MOD 通用的强证据：gamedata.db*/sq*、*.xdb 等由通用正则覆盖。
+    archive_hits = [name for name in lower_files if is_archive_path(name)]
+    dir_hits = sorted(lower_dirs & _XRAY_DIR_MARKERS)
+    audio_hits = sorted(lower_dirs & _XRAY_AUDIO_DIR_MARKERS)
+    if strong_hits or archive_hits or dir_hits or (audio_hits and exe_hits):
+        combined = sorted(set(strong_hits + archive_hits + dir_hits))
+        if audio_hits:
+            combined.append("音频树(%s)" % ",".join(audio_hits))
+        evidence.append("X-Ray 通用标志: %s" % ", ".join(combined[:8]))
+        if kind == "unknown":
+            kind = "xray_modern"
 
     if kind == "xray_modern":
-        hit_cs = [h for h in CS_HINTS
-                  if h.replace("\\", os.sep).lower() in
-                  {p.replace("\\", os.sep) for p in lower_files}]
-        hit_cop = [h for h in COP_HINTS if h in lower_files]
+        # lower_files 的 value 是相对目录、key 是文件名；先拼出相对路径集合，
+        # 再按 / 与 \ 两种写法匹配，避免 "bin\xrEngine.exe" 永不命中。
+        rel_paths = set()
+        for filename, rel_dir in lower_files.items():
+            rel_paths.add(os.path.join(rel_dir, filename).replace("\\", "/").lower())
+            rel_paths.add(filename.replace("\\", "/").lower())
+
+        def _hint_hit(hint):
+            return str(hint).replace("\\", "/").lower() in rel_paths
+
+        hit_cs = [h for h in CS_HINTS if _hint_hit(h)]
+        hit_cop = [h for h in COP_HINTS if _hint_hit(h)]
         if hit_cop and not hit_cs:
             kind = "cop"
             evidence += ["普Call 证据: %s" % ", ".join(hit_cop)]
@@ -115,7 +168,7 @@ def detect_game(root):
             kind = "cs"
             evidence += ["晴空证据: %s" % ", ".join(hit_cs)]
         else:
-            evidence.append("晴空/普Call 证据冲突或均缺，保持 xray_modern")
+            evidence.append("晴空/普Call 证据冲突或均缺，保持 xray_modern（不硬猜）")
 
     return {"kind": kind,
             "label": KIND_LABELS.get(kind, kind),

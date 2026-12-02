@@ -8,6 +8,12 @@
 
 ## 版本迭代（明细）
 
+- **zh_voice 0.3.7（2026.12.02，suite-v2026.11.30 列车）**：全流程 BUG 修复（任意用户/设备/网络/安装位置口径）。核心：① tkui 所有作业入口统一校验游戏根，空值不再静默落到进程 CWD；② `_index.csv` 改 tempfile+os.replace 原子写，强杀不留半截表头；③ worker `queued` 取消不再被任务线程覆盖，`_dispatch` 入口短路；④ tkui 结果状态按 `cancelled/failed` 分支显示，不再误报“完成/可进入组包”；⑤ 组包缺索引时按 `tts_manifest.json`/质量报告给出具体原因（从未 TTS/已取消/有失败/目录填错）；⑥ 6GB/12GB 卡选档回退到包内实际存在的 `mt3_q8`，不再指向不存在的 7B；⑦ 离线 root 清理只剥离 cmd 吞参产生的尾 `\"`，不吞合法尾空格；⑧ worker 任务入口预检输出目录写权限，只读盘/网络盘明确返回 `OUTPUT_DIR_NOT_WRITABLE`；⑨ ASR 取消事件透传到 provider，并行路径也检查 cancel；⑩ `detect_game` 改为分层通用证据模型（EXE 词根模式 + 存档命名 + 配置/音频树），不依赖固定 EXE 名，任意 MOD/引擎 fork 均可识别为 X-Ray 系。另修一处跨项目译文复用（换游戏根后不再用旧项目 manifest）。测试侧：新增 11 份回归测试；更新 8 处过时断言（六产品/12 资产、无 CUDA13、质量失败不中止、动态路数、webui 文案、缺 soundfile 时跳过）；`C:\GAME` 下 11 个真实多引擎 MOD 目录全部识别通过。在线插件包、8.2GB 三组件离线完整包与列车资产均已升 0.3.7；离线包 SHA-256 80b6a562d59cfafb1b761633d9ab4f4dcbf97ebdd75a2028b2d38a9a6d6241a7（46867 文件，启动 BAT 冒烟与离线预检 ready 均通过）。
+
+- **zh_voice 0.3.6（2026.12.02，suite-v2026.11.30 列车）**：修复 0.3.5 启动 BAT 修复不完整的问题——`for` 循环得到的路径仍带尾反斜杠，`--root "...\"` 的闭引号被 cmd/CRT 当作转义引号，导致 `--backend auto --launch` 整段并入 root，预检报 `OFFLINE_MANIFEST_INVALID`。模板增加显式去尾斜杠；`%~` 写法不得出现在 rem 注释（cmd 仍会展开）。新增 `tools/audit/launcher_smoke.py`，实际由 cmd 执行 BAT 并回显 Python argv，已接入 `tools/check.py` 作为硬门禁；端到端离线预检返回 `status: ready`。
+
+- **zh_voice 0.3.5（2026.12.02，suite-v2026.11.30 列车）**：修复离线包启动 BAT 双击无反应——生成器遗留 Python %-format 转义，BAT 内写成 `%%%%I`，cmd 报「此时不应有 %%I。」并立即退出；叠加 UTF-8 无 BOM + 中文 rem/echo 与 chcp 造成的行解析错位。启动模板改为纯 ASCII + CRLF + `%%I`/`%%~fI`，移除中文提示与 chcp；在线插件包与三组件离线包同步迭代 0.3.5。
+
 - **zh_voice 0.3.4（2026.12.02，suite-v2026.11.30 列车）**：tkui 原生界面（tkinter 优先/WebUI 降级/固定端口/自动弹浏览器）；ASR 防幻听五件套 + 源语言固定 + 显存自适应多路（ASR 1.1GB/路上限 4、翻译 90% 预算硬件最优）；翻译质量失败不中止（失败行标记跳过）；断网翻译内置（llama-server + Hy-MT3-1.8B-Q8_0 正式 mt3_q8 档）；启动器 cd/d 修复（双击闪退）+ 移除 CUDA13 组件；在线 worker DLL 路径修复；WebUI 体检报告化/进度卡片/目录选择器；第二代全量深审计六法（tools/audit/cross_a..f）+ 2 项修复。离线包同步迭代 0.3.4。
 
 - **zh_voice 0.3.3（2026.12.01，suite-v2026.11.30 列车）**：**在线插件翻译引擎自动发现**——`discover_llama_server` 按序探测（③页显式配置 → 环境变量 → 主汉化插件已装引擎 `%LOCALAPPDATA%\…\ai_translate\bin\<variant>/llama-server.exe` → PATH），③页新增引擎路径输入；离线包翻译改走共享 core 正式 **mt3_q8 档**（纠正此前 env 直指绕过档位表丢失 hymt3 提示词/官方采样的问题——MT3 档位实际存在，key=mt3_q8/mt3_q4）；启动器 `%~dp0` 尾反斜杠转义修复（双击闪退）+ 失败 pause；离线包内置 llama-server（CUDA）+ Hy-MT3-1.8B-Q8_0 翻译模型（9.5GB 断网全流程）；新增 docs/VOICE_MOD_GUIDE.md 任意 MOD 语音处理指南。回归 15 项 TTS 测试全绿。

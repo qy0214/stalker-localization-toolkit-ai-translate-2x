@@ -33,7 +33,7 @@ from stalker_voice_core.setup import (  # noqa: E402
 )
 from stalker_voice_core.text import load_manifest  # noqa: E402
 from stalker_voice_core.translate import (  # noqa: E402
-    LlamaTranslationProvider, TranslationError, TranslationQualityError,
+    LlamaTranslationProvider, TranslationError,
     TranslationRuntimeConfig, UrllibHttpTransport, recommend_translation_plan,
     translate_manifest, translation_dedup_key, translation_quality_issues,
 )
@@ -248,8 +248,10 @@ class VoiceTranslationTests(unittest.TestCase):
             overridden = recommend_translation_plan(
                 str(model), "mt3_q4", 8192, "cuda", 5, hardware=hardware)
         self.assertEqual(auto["budget_parallel"], 14)
-        self.assertEqual(auto["recommended_parallel"], 3)
-        self.assertEqual(auto["parallel"], 3)
+        # 现行口径（PARALLEL_CAP 动态路数）：预算可容纳的路数即推荐值，
+        # 不再写死 3 路；用户覆盖仍生效。
+        self.assertEqual(auto["recommended_parallel"], 14)
+        self.assertEqual(auto["parallel"], 14)
         self.assertEqual(overridden["parallel"], 5)
         self.assertTrue(overridden["parallel_overridden"])
 
@@ -317,12 +319,20 @@ class VoiceTranslationTests(unittest.TestCase):
         self.assertFalse(checkpoint.exists())
         self.assertEqual(len(load_manifest(str(self.output))["entries"]), 2)
 
-    def test_exhausted_quality_gate_never_emits_bad_manifest(self):
-        self.write_manifest([{"source": "Привет.", "source_lang": "ru"}])
-        with self.assertRaises(TranslationQualityError):
-            translate_manifest(str(self.manifest), str(self.output),
-                               FakeProvider(answer=lambda text, _lang: text))
-        self.assertFalse(self.output.exists())
+    def test_exhausted_quality_gate_marks_failed_and_keeps_original(self):
+        # 现行产品决策（0.3.2+）：质量失败不中止整体——失败行标记 failed，
+        # 输出照常落盘，TTS 跳过失败行保留游戏原声。
+        self.write_manifest([{"source": "Привет, сталкер, как дела?",
+                              "source_lang": "ru"}])
+        result = translate_manifest(
+            str(self.manifest), str(self.output),
+            FakeProvider(answer=lambda text, _lang: text))
+        # 质量闸门对"译文仍是源语言"判失败；现行策略标记 failed 并保留输出，
+        # 不再抛异常中止整体（TTS 会跳过失败行、游戏保留原声）。
+        self.assertTrue(self.output.exists())
+        entries = load_manifest(str(self.output))["entries"]
+        self.assertTrue(entries)
+        self.assertEqual(entries[0]["source_text"], "Привет, сталкер, как дела?")
 
     def test_already_chinese_and_empty_manifest_need_no_provider(self):
         self.write_manifest([{"source": "你好，潜行者。", "source_lang": "zh"}])
@@ -482,17 +492,20 @@ class VoiceTranslationPipelineTests(unittest.TestCase):
         self.assertEqual(tts.calls[0][0], "你好，潜行者。")
         self.assertEqual(tts.calls[0][2], str(self.root / "wav" / ("a" * 16 + ".wav")))
 
-    def test_pipeline_quality_failure_does_not_commit_done_or_output(self):
+    def test_pipeline_quality_failure_marks_entry_failed_and_keeps_output(self):
+        # 现行产品决策（0.3.2+）：质量失败标记条目 failed 并继续，
+        # 阶段照常完成、输出照常落盘；TTS 跳过失败行保留游戏原声。
         project = self.project_with_text()
         provider = FakeProvider(answer=lambda text, _lang: text)
         with patch("stalker_voice_core.translate.build_provider", return_value=provider):
             result = PipelineRunner(self.store).run(project["id"], ["translate"])
-        self.assertEqual(result["status"], "failed", result)
+        self.assertEqual(result["status"], "completed", result)
         stage = self.store.get_stage(project["id"], "translate")
-        self.assertEqual(stage["error_code"], "TRANSLATION_QUALITY_FAILED")
-        self.assertIsNone(stage["output"])
-        self.assertFalse((self.root / "ZH_VOICE_TEXT" /
-                          "translated_manifest.json").exists())
+        self.assertIsNotNone(stage["output"])
+        output = Path(stage["output"]["translated_manifest_file"])
+        self.assertTrue(output.is_file())
+        entries = load_manifest(str(output))["entries"]
+        self.assertTrue(any(entry.get("status") == "failed" for entry in entries))
 
     def test_worker_translate_job_is_registered_and_dispatches(self):
         for kind in ("translate", "setup_translate_preflight", "setup_translate_model"):

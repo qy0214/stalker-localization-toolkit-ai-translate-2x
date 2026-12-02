@@ -118,7 +118,7 @@ def _new_entry(relative, language):
     }
 
 
-def _transcribe_entry(provider, full, entry, language, now):
+def _transcribe_entry(provider, full, entry, language, now, cancel=None):
     """处理单个音频：哈希/头校验/转写。返回 entry 更新 dict；已转写且
     未变更时返回 None；失败返回 failed 更新；取消上抛 ASRCancelled。"""
     try:
@@ -142,7 +142,8 @@ def _transcribe_entry(provider, full, entry, language, now):
         elif header != b"OggS":
             raise ValueError("invalid OggS header")
         result = provider.transcribe(
-            str(full), language=entry.get("source_lang") or language)
+            str(full), language=entry.get("source_lang") or language,
+            cancel=cancel)
         if isinstance(result, dict):
             text = str(result.get("text") or "").strip()
             result_lang = str(result.get("language") or "")
@@ -256,7 +257,8 @@ def transcribe_manifest(audio_root, manifest_file, provider, language=None,
         def _work(item):
             relative, full = item
             updates = _transcribe_entry(
-                _thread_provider(), full, by_audio[relative], language, now)
+                _thread_provider(), full, by_audio[relative], language, now,
+                cancel=cancel)
             return relative, updates
 
         with _cf.ThreadPoolExecutor(max_workers=workers) as pool:
@@ -268,6 +270,11 @@ def transcribe_manifest(audio_root, manifest_file, provider, language=None,
                     cancelled = True
                     break
                 _finish_one(relative, updates)
+                # 0.3.7：并行路径也必须响应外部 cancel.set()（此前只有串行
+                # 分支检查，provider 只 set 事件不抛异常时取消被静默忽略）。
+                if cancel is not None and cancel.is_set():
+                    cancelled = True
+                    break
             if cancelled:
                 pool.shutdown(wait=False, cancel_futures=True)
                 _atomic_json(manifest_file, manifest)
@@ -279,7 +286,8 @@ def transcribe_manifest(audio_root, manifest_file, provider, language=None,
                 break
             try:
                 updates = _transcribe_entry(
-                    provider, full, by_audio[relative], language, now)
+                    provider, full, by_audio[relative], language, now,
+                    cancel=cancel)
             except ASRCancelled:
                 by_audio[relative].update(status="pending", error="",
                                          updated=now)

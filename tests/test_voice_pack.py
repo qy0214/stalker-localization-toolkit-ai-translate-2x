@@ -182,7 +182,10 @@ class VoicePackTests(unittest.TestCase):
 
 
     def test_wav_target_is_preserved_validated_and_archived(self):
-        import soundfile
+        try:
+            import soundfile
+        except ImportError:
+            self.skipTest("需要 soundfile（可选音频依赖）")
 
         source = self.wav / "voice.wav"
         soundfile.write(str(source), [0.1 * ((index % 10) - 4) for index in range(2400)],

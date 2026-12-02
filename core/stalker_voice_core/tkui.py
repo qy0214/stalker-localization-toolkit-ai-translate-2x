@@ -69,6 +69,39 @@ _TTS_RECO_DEFAULT = (
 )
 
 
+def probe_writable(game_root):
+    """在真正会写入的 ZH_VOICE_WORK 目录探测权限，并用 finally 清理探针。"""
+    work = Path(game_root) / "ZH_VOICE_WORK"
+    probe = work / ".zh_voice_write_test"
+    report = {"writable": False, "issues": [], "probe": str(probe)}
+    try:
+        work.mkdir(parents=True, exist_ok=True)
+        probe.write_bytes(b"t")
+        report["writable"] = True
+    except OSError as exc:
+        report["issues"].append("工作目录不可写——请检查目录权限/同步盘锁定: %s" % exc)
+    finally:
+        try:
+            if probe.exists():
+                probe.unlink()
+        except OSError:
+            pass
+    return report, str(probe)
+
+
+def check_disk_free(game_root, free=None, error=None):
+    """磁盘剩余检查：失败写入 issues 而非静默 pass 后显示 NoneGB。"""
+    report = {"disk_free_gb": None, "warns": [], "issues": []}
+    if error or free is None:
+        report["issues"].append("无法读取游戏盘剩余空间: %s" % (error or "未知原因"))
+        return report
+    free = float(free)
+    report["disk_free_gb"] = round(free / (1 << 30), 1)
+    if free < 8 << 30:
+        report["warns"].append("游戏盘剩余 %.1fGB——需要约 8GB 以上" % (free / (1 << 30)))
+    return report
+
+
 class VoiceWorkshopUI:
     """语音工坊主窗口（离线包入口）。"""
 
@@ -249,10 +282,23 @@ class VoiceWorkshopUI:
     def game_root(self):
         return self.game_var.get().strip().strip('"')
 
-    def prep_check(self):
+    def _require_game_root(self):
+        """作业入口统一校验：空值/不存在的游戏根必须明确拒绝。
+
+        0.3.7 修复：此前 job_* 只在 prep_check 校验，TTS/组包直接拿空串
+        拼 `Path("")/"ZH_VOICE_WORK"`，经 resolve() 后静默落到进程 CWD
+        （即离线包解压目录），导致组包指向错误位置。
+        """
         g = self.game_root()
+        if not g or not Path(g).is_dir():
+            messagebox.showinfo(
+                "提示", "请先在 ④ 页选择有效的游戏根目录（含 fsgame.ltx 的那一层）")
+            return None
+        return str(Path(g).resolve())
+
+    def prep_check(self):
+        g = self._require_game_root()
         if not g:
-            messagebox.showinfo("提示", "请先选择游戏根目录")
             return
 
         def work():
@@ -271,23 +317,19 @@ class VoiceWorkshopUI:
                     report["warns"].append("fsgame.ltx 读取失败: %s" % exc)
             else:
                 report["warns"].append("未找到 fsgame.ltx——确认所选目录是游戏根（老版本 SoC/OLR 无 fsgame 属正常）")
-            probe = Path(g) / ".zh_voice_write_test"
-            try:
-                probe.write_bytes(b"t")
-                probe.unlink()
-                report["writable"] = True
-            except OSError:
-                report["writable"] = False
-                report["issues"].append("游戏根不可写——请检查目录权限/同步盘锁定")
+            writable_report, _ = probe_writable(g)
+            report["writable"] = writable_report["writable"]
+            report["issues"].extend(writable_report["issues"])
             if len(g) > 180:
                 report["warns"].append("路径较长（%d 字符）——建议放浅层目录" % len(g))
             try:
                 free = shutil.disk_usage(g).free
-                report["disk_free_gb"] = round(free / (1 << 30), 1)
-                if free < 8 << 30:
-                    report["warns"].append("游戏盘剩余 %.1fGB——需要约 8GB 以上" % (free / (1 << 30)))
-            except OSError:
-                pass
+                disk = check_disk_free(g, free=free)
+            except OSError as exc:
+                disk = check_disk_free(g, error=str(exc))
+            report["disk_free_gb"] = disk["disk_free_gb"]
+            report["warns"].extend(disk["warns"])
+            report["issues"].extend(disk["issues"])
             return report
 
         self._set_status("预检中…")
@@ -311,15 +353,22 @@ class VoiceWorkshopUI:
         self._run_job("预检", work, after=done)
 
     def job_scan(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             from stalker_voice_core.detect import survey
-            return survey(self.game_root())
+            return survey(g)
         self._run_job("扫描语音", work)
 
     def job_extract(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             from stalker_voice_core import extract
-            g = self.game_root()
             archives = extract.find_archives(g)
             out_dir = str(Path(g) / "ZH_VOICE_WORK" / "VOICE_SRC")
             work_root = str(Path(g) / "ZH_VOICE_WORK")
@@ -337,9 +386,12 @@ class VoiceWorkshopUI:
         self._run_job("解包", work, after=self.refresh_after_extract)
 
     def job_text(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             from stalker_voice_core.setup import scan_environment
-            g = self.game_root()
             audio_root = str(Path(g) / "ZH_VOICE_WORK" / "VOICE_SRC")
             manifest_file = str(Path(g) / "ZH_VOICE_WORK" / "dialogue_manifest.json")
             from stalker_voice_core.text import transcribe_manifest
@@ -366,10 +418,13 @@ class VoiceWorkshopUI:
         self._run_job("台词表（ASR）", work, after=self.refresh_after_extract)
 
     def job_translate(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             from stalker_voice_core.translate import translation_settings, translate_manifest
             settings = translation_settings({"gpu_layers": 99})
-            g = self.game_root()
             manifest_file = str(Path(g) / "ZH_VOICE_WORK" / "dialogue_manifest.json")
             output_file = str(Path(g) / "ZH_VOICE_WORK" / "translated_manifest.json")
             return translate_manifest(
@@ -381,12 +436,26 @@ class VoiceWorkshopUI:
     def mark_translated(self, result):
         mf = (result or {}).get("manifest_file")
         if mf:
+            # 0.3.7：记住 manifest 所属游戏根；换根后不再复用旧项目产物。
+            self.translated_manifest_root = str(Path(mf).parent.resolve())
             self.translated_manifest = mf
             self._set_status("翻译完成——可进入 ⑤ 合成")
 
     def refresh_after_extract(self, result):
+        self._extract_after(result)
+
+    def _extract_after(self, result):
+        result = result or {}
+        if result.get("cancelled"):
+            self._set_status("解包已取消（已完成 %s 个）" %
+                             result.get("extracted", 0))
+            return
+        failed = result.get("failed", 0)
+        if failed:
+            self._set_status("解包完成但有 %s 个失败——请检查日志" % failed)
+            return
         self._set_status("解包完成: %s 个语音文件 → 可点「台词表（ASR）」" %
-                         (result or {}).get("extracted", "?"))
+                         result.get("extracted", "?"))
 
 
     # ---------- ⑤ 合成 ----------
@@ -450,6 +519,10 @@ class VoiceWorkshopUI:
         self.tts_reco_text.configure(state="disabled")
 
     def job_tts(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             import os as _os
             from stalker_voice_core.tts import build_provider, synthesize_manifest
@@ -473,10 +546,11 @@ class VoiceWorkshopUI:
                 if not cmd:
                     raise ValueError("command 模式需填写 TTS 命令模板（输出需为 WAV）")
                 _os.environ["STALKER_VOICE_TTS_COMMAND"] = cmd
-            g = self.game_root()
             work_root = Path(g) / "ZH_VOICE_WORK"
-            manifest_file = self.translated_manifest or str(
-                work_root / "translated_manifest.json")
+            cached = self.translated_manifest
+            if cached and getattr(self, "translated_manifest_root", None) != str(work_root):
+                cached = None  # 换游戏根后旧项目译文不得串到当前项目
+            manifest_file = cached or str(work_root / "translated_manifest.json")
             if not Path(manifest_file).is_file():
                 manifest_file = str(work_root / "dialogue_manifest.json")
             payload_refs = self.refs_var.get().strip()
@@ -493,8 +567,20 @@ class VoiceWorkshopUI:
                 audio_root=audio_root or None,
                 progress=lambda d, t, note="": self._set_status(
                     "合成 %d/%d %s" % (d, t, note)))
-        self._run_job("TTS 合成", work, after=lambda r: self._set_status(
-            "合成完成——可进入 ⑥ 组包（wav 已在 ZH_VOICE_WORK/wav）"))
+        self._run_job("TTS 合成", work, after=self._tts_after)
+
+    def _tts_after(self, result):
+        result = result or {}
+        if result.get("cancelled"):
+            self._set_status("合成已取消（已生成 %s 条）——请重新进入 ⑤ 续跑后再组包" %
+                             result.get("generated", 0))
+            return
+        failed = result.get("failed", 0)
+        if failed:
+            self._set_status("合成完成但有 %s 条失败——失败行保留原声，建议回 ⑤ 续跑" %
+                             failed)
+            return
+        self._set_status("合成完成——可进入 ⑥ 组包（wav 已在 ZH_VOICE_WORK/wav）")
 
     # ---------- ⑥ 组包 ----------
     def _build_pack(self, tab):
@@ -514,9 +600,12 @@ class VoiceWorkshopUI:
             anchor="w", padx=8)
 
     def job_pack(self):
+        g = self._require_game_root()
+        if not g:
+            return
+
         def work():
             from stalker_voice_core.pack import pack_voice_mod
-            g = self.game_root()
             return pack_voice_mod(
                 wav_dir=self.wav_var.get().strip() or str(
                     Path(g) / "ZH_VOICE_WORK" / "wav"),
@@ -525,8 +614,18 @@ class VoiceWorkshopUI:
                 orig_root=str(Path(g) / "ZH_VOICE_WORK" / "VOICE_SRC" / "sounds"),
                 progress=lambda d, t, note="": self._set_status(
                     "组包 %d/%d %s" % (d, t, note)))
-        self._run_job("组包", work, after=lambda r: self._set_status(
-            "组包完成——JSGME 启用即可（详见 docs/VOICE_MOD_GUIDE.md）"))
+        self._run_job("组包", work, after=self._pack_after)
+
+    def _pack_after(self, result):
+        result = result or {}
+        if result.get("cancelled"):
+            self._set_status("组包已取消——MOD 未发布，请重新组包")
+            return
+        failed = result.get("failed", 0)
+        if failed:
+            self._set_status("组包有 %s 条失败——请检查日志后再发布" % failed)
+            return
+        self._set_status("组包完成——JSGME 启用即可（详见 docs/VOICE_MOD_GUIDE.md）")
 
     # ---------- job 执行统一入口 ----------
     def _run_job(self, label, work, after=None):
@@ -548,7 +647,12 @@ class VoiceWorkshopUI:
                     self.status_var.set(payload)
                 elif kind == "job_done":
                     label, result, after = payload
-                    self._set_status(label + " 完成")
+                    if (result or {}).get("cancelled"):
+                        self._set_status(label + " 已取消")
+                    elif (result or {}).get("failed"):
+                        self._set_status(label + " 完成（有失败项）")
+                    else:
+                        self._set_status(label + " 完成")
                     if after:
                         after(result)
                 elif kind == "job_error":

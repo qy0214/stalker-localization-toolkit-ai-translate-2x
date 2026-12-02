@@ -15,9 +15,9 @@
 | Hermes MCP | 1.1.13 | active | 独立包 + manifest（2 资产） | 已去过渡内核，全链共享 core |
 | 通用在线 MCP / CLI | 0.3.2 | active | 独立包 + manifest（2 资产） | OpenAI 兼容 / stdio / 共享全链 |
 | 通用翻译技能 | 0.3.2 | active | 技能包 + manifest（2 资产） | **知识技能 + 七薄命令**（plan/extract/merge/validate/preview/review/polish） |
-| 中文语音工坊 | 0.3.4 | active | 在线插件包 + manifest（2 资产） | 三组件离线包（CPU/CUDA12/Vulkan）外部分发；tkui 原生界面 |
+| 中文语音工坊 | 0.3.7 | active | 在线插件包 + manifest（2 资产） | 三组件离线包（CPU/CUDA12/Vulkan）外部分发（已升 0.3.7）；tkui 原生界面 |
 
-- 统一发布列车：`suite-v2026.11.30`（标识不变，车内语音工坊资产为 0.3.4），共 **12 资产**（6 产品 × 2）。
+- 统一发布列车：`suite-v2026.11.30`（标识不变，车内语音工坊资产为 0.3.7），共 **12 资产**（6 产品 × 2）。
 - 共享 core：`1.0.3`；旧 `stalker-translate-mcp`、`stalker-localization-toolkit-ai-translate` 两库已归档。
 - 12 个发布制品 SHA-256 与 `release_train.json` 逐项复算一致（2026-12-02 校验）。
 
@@ -32,6 +32,8 @@
 | 2026.11.30 | 语音工坊 0.3.1 转 active 接入列车（六合一、12 资产）；0.3.2 同日发布 TTS 护栏；`suite-v2026.11.30` 建立 |
 | 2026.12.01 | 语音工坊 0.3.3：翻译引擎自动发现、mt3_q8 正式档、启动器双击修复 |
 | 2026.12.02 | 语音工坊 0.3.4：tkui 原生界面、ASR 防幻听五件套、硬件自适应多路、质量失败不中止、断网翻译内置、移除 CUDA13 |
+| 2026.12.02 | 语音工坊 0.3.6：离线启动 BAT 双击无反应修复（百分号写法 + ASCII/CRLF），在线包与离线包同步迭代 |
+| 2026.12.02 | 语音工坊 0.3.7：全流程 BUG 修复（游戏根校验/索引原子写/取消语义/错误诊断/选档回退/通用 MOD 识别等 11 项），在线包与外部分发离线包均已升 0.3.7（SHA-256 80b6a562d59c…） |
 
 明细见 `CHANGELOG.md`；语音逐版见 README「中文语音工坊迭代」。
 
@@ -73,8 +75,8 @@
 | `.sessions/SESSION_2026-11-25-shared-pipeline-migration.md` | 管线迁移分批验收、TranslationJob 未迁 | **已完成**：6 批全迁入 core，Hermes 去过渡内核，1.9.x 切共享作业 |
 | `.sessions/SESSION_2026-11-25-skill-020-dual-track.md` | 技能 0.2.0 双轨批量协议 | **已被 0.3.0 知识技能重铸取代**：pending/apply-batch 命令已删除 |
 | `.sessions/SESSION_2026-11-26-skill-030-knowledge-recast.md` | 知识技能三命令重铸 | **已发布 0.3.2**：七薄命令，GLOSSARY-CORE 随包 |
-| `.sessions/SESSION_2026-11-28-ns7-voice-next-phase.md` | NS7 语音待验收、产品 pending | **已 active 0.3.4**：四组件/CUDA13 已被三组件取代，多数待办过期 |
-| `docs/plans/2026-11-28-*.md` / `2026-11-30-*.md` / `voice-acceptance-checklist.md` | pending→active 发布门、full 组件方案 | **已被 0.3.4 现行口径覆盖**；保留作决策追溯 |
+| `.sessions/SESSION_2026-11-28-ns7-voice-next-phase.md` | NS7 语音待验收、产品 pending | **已 active 0.3.6**：四组件/CUDA13 已被三组件取代，多数待办过期 |
+| `docs/plans/2026-11-28-*.md` / `2026-11-30-*.md` / `voice-acceptance-checklist.md` | pending→active 发布门、full 组件方案 | **已被 0.3.7 现行口径覆盖**；保留作决策追溯 |
 | IWP 325 条重译工单 | 全量待重译 | 二次深审后 **127 条仍有效、198 条过期/已修**；主体 ~20,600 句挂引擎轨待跑 |
 
 ## 6. 待办与开放风险

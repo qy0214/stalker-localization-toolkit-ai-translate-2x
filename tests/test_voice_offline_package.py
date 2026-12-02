@@ -184,7 +184,8 @@ class VoiceOfflinePackageTests(unittest.TestCase):
         self.assertIn("runtime/Lib/site-packages/torch/__init__.py", names)
         extracted = _extract(output, self.root / "extracted-full")
         cases = (
-            ({"variant": "cuda", "cuda13_ok": True}, "cuda13"),
+            # CUDA13 组件已移除（0.3.4+）：cuda13_ok 也不再选 cuda13。
+            ({"variant": "cuda", "cuda13_ok": True}, "cuda"),
             ({"variant": "cuda", "cuda13_ok": False}, "cuda"),
             ({"variant": "vulkan"}, "vulkan"),
             ({"variant": "cpu"}, "cpu"),
@@ -315,7 +316,8 @@ class VoiceOfflinePackageTests(unittest.TestCase):
         self.assertEqual(code, 3)
         payload = json.loads(stdout.getvalue())
         self.assertEqual(payload["status"], "blocked")
-        self.assertEqual(len(payload["blocked"]), 3)
+        # 三组件时代：缺 cuda12 与 vulkan 两个加速组件（CUDA13 已移除）。
+        self.assertEqual(len(payload["blocked"]), 2)
         self.assertFalse(output.exists())
 
     def test_total_manifest_detects_component_hash_and_manifest_tampering(self):

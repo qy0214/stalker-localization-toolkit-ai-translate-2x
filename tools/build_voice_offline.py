@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""构建 zh_voice 组件化离线包：base、CUDA 12/13、Vulkan 与 full。"""
+"""构建 zh_voice 组件化离线包：base、CUDA 12、Vulkan 与 full。"""
 from __future__ import annotations
 
 import argparse
@@ -32,15 +32,20 @@ _GENERATED_TOP = {
     "COMPONENT_MANIFEST.json", "OFFLINE_MANIFEST.json", "启动语音工坊.bat",
     "components",
 }
+# The launcher must stay plain ASCII with CRLF endings: cmd.exe mis-parses
+# UTF-8 BAT files around chcp, and Chinese rem/echo text was observed being
+# split into commands. Only the zip writer needs to carry these bytes.
 _LAUNCHER = """@echo off
 setlocal EnableExtensions
-chcp 65001 >nul
-rem %~dp0 尾反斜杠会转义 --root 闭引号；%%~fI 规范化去掉它，拼接引用统一加 \\。
-for %%%%I in ("%~dp0") do set "VOICE_ROOT=%%%%~fI"
+rem The script directory ends with a backslash. Remove it explicitly,
+rem otherwise the closing quote of --root is escaped and cmd/CRT merges
+rem --backend and --launch into the root value.
+for %%I in ("%~dp0") do set "VOICE_ROOT=%%~fI"
+if "%VOICE_ROOT:~-1%"=="\\" set "VOICE_ROOT=%VOICE_ROOT:~0,-1%"
 set "PYTHON=%VOICE_ROOT%\\runtime\\python.exe"
 if not exist "%PYTHON%" (
   echo [BLOCKED] offline-base runtime missing: runtime\\python.exe
-  echo [BLOCKED] 请确认已完整解压（runtime 目录必须与本 BAT 在同一层）。
+  echo [BLOCKED] Extract the whole package first; runtime must sit next to this BAT.
   pause
   exit /b 3
 )
@@ -280,7 +285,7 @@ def _compose_payloads(payloads: list[ComponentPayload], profile: str,
             "file_count": len(payload.files),
             "sha256": payload.sha256,
         }
-    launcher = _LAUNCHER.encode("utf-8")
+    launcher = _LAUNCHER.replace("\n", "\r\n").encode("ascii")
     assert_no_private_paths(launcher, [ROOT, *(item.source for item in payloads)])
     extras.append(("启动语音工坊.bat", launcher))
     files = []

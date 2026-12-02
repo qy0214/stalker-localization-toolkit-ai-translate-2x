@@ -361,15 +361,16 @@ def t4_temporal_causality():
                              "product": product, "version": version})
 
     # CHANGELOG 条目顺序必须时间递减（扫描形如 2026.11.30 / 2026.12.02 的日期）
-    date_strings = re.findall(r"\d{4}\.\d{2}\.\d{2}", changelog)
+    date_strings = re.findall(r"(?<!suite-v)\d{4}\.\d{2}\.\d{2}", changelog)
     date_values = [datetime.strptime(d, "%Y.%m.%d") for d in date_strings]
     if date_values != sorted(date_values, reverse=True):
         findings.append({"kind": "changelog_date_order",
                          "detail": "CHANGELOG 日期非严格递减"})
 
-    # 0.3.4 声明日期 2026.12.02，制品 mtime 不应早于 2026.12.01
+    # 当前语音版本的声明日期 2026.12.02，制品 mtime 不应早于 2026.12.01
     today = datetime(2026, 12, 2)
-    for path in sorted((ROOT / "dist").glob("*0.3.4*")):
+    current_voice = str(_read_json(ROOT / "versions.json").get("zh_voice", ""))
+    for path in sorted((ROOT / "dist").glob("*%s*" % current_voice)):
         mtime = datetime.fromtimestamp(path.stat().st_mtime)
         if mtime > today.replace(hour=23, minute=59):
             findings.append({"kind": "future_mtime", "path": path.name,
@@ -378,8 +379,8 @@ def t4_temporal_causality():
         "T4 时间因果一致性",
         ok=not findings,
         findings=findings[:60],
-        detail="核对 %d 个产品版本、%d 个 CHANGELOG 日期、0.3.4 制品时间" % (
-            len(versions), len(date_values)),
+        detail="核对 %d 个产品版本、%d 个 CHANGELOG 日期、%s 制品时间" % (
+            len(versions), len(date_values), current_voice),
     )
 
 
@@ -413,7 +414,7 @@ def t5_release_invariants():
                              "product": product, "manifest": v_manifest,
                              "train": v_train})
 
-    # git 历史：出现 fix(zh_voice) 提交后，必须存在版本提升（0.3.3 -> 0.3.4）
+    # git 历史：出现 fix(zh_voice) 提交后，CHANGELOG 最新语音版本必须等于当前版本
     try:
         log = subprocess.run(
             ["git", "-C", str(ROOT), "log", "--pretty=format:%h %s", "-40"],
@@ -423,7 +424,11 @@ def t5_release_invariants():
     except (OSError, subprocess.SubprocessError):
         log = ""
     fix_commits = [line for line in log.splitlines() if line.split(" ", 1)[-1].startswith("fix(")]
-    if fix_commits and "0.3.4" not in (ROOT / "versions.json").read_text(encoding="utf-8"):
+    versions_now = _read_json(ROOT / "versions.json") or {}
+    changelog_text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    latest_zh = re.search(r"zh_voice\s+(\d+\.\d+\.\d+)", changelog_text)
+    if fix_commits and latest_zh and latest_zh.group(1) != str(
+            versions_now.get("zh_voice")):
         findings.append({"kind": "fix_without_version_bump",
                          "count": len(fix_commits)})
     return _result(

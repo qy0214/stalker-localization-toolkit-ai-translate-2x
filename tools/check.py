@@ -59,6 +59,12 @@ def main() -> int:
     if core_check.returncode:
         errors.append("2.x vendored core 与根 core 不一致")
 
+    # 入口必须实际执行：静态检查抓不到 cmd 参数展开/引号转义问题。
+    bat_smoke = run_python("tools/audit/launcher_smoke.py", check=False)
+    if bat_smoke.returncode:
+        errors.append("离线启动 BAT 可执行冒烟失败：%s" % (
+            (bat_smoke.stdout or bat_smoke.stderr or "").strip()[-300:]))
+
     for base in (ROOT / "products", ROOT / "skills"):
         for path in base.rglob("stalker_termbase.json"):
             errors.append("产品目录存在重复术语库：%s" % path.relative_to(ROOT))

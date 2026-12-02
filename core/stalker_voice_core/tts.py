@@ -746,12 +746,21 @@ def inspect_tts_output(path, silence_dbfs=DEFAULT_SILENCE_DBFS):
 
 
 def _write_index(path, rows):
+    """原子写 _index.csv（0.3.7：强杀/中断不留下半截或只剩表头的文件）。"""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["wav", "sound", "char", "line"])
-        writer.writeheader()
-        writer.writerows(rows)
+    fd, temporary = tempfile.mkstemp(prefix=".zhv_index_", suffix=".tmp",
+                                     dir=str(path.parent))
+    os.close(fd)
+    try:
+        with open(temporary, "w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["wav", "sound", "char", "line"])
+            writer.writeheader()
+            writer.writerows(rows)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
 
 
 def _batch_item(task, reference):

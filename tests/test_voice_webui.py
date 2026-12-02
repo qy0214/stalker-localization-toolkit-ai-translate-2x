@@ -65,7 +65,8 @@ class VoiceWebUITests(unittest.TestCase):
             html = response.read().decode("utf-8")
         for label in ("① 环境", "② 依赖", "③ 模型", "④ 解包/台词", "⑤ 合成", "⑥ 组包"):
             self.assertIn(label, html)
-        self.assertIn("多源", html)
+        # 现行文案：模型下载入口写的是「语音模型 7 源测速」（旧文案「多源」已废弃）
+        self.assertIn("7 源", html)
 
     def test_health_and_job_proxy(self):
         with urllib.request.urlopen(self.base + "/api/health", timeout=5) as response:

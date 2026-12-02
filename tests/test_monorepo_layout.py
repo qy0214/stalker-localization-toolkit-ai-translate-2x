@@ -57,17 +57,16 @@ class MonorepoLayoutTests(unittest.TestCase):
         self.assertEqual(manifest["runtime"], "mcp_online")
         self.assertEqual(manifest["status"], "active")
 
-    def test_zh_voice_is_pending_and_not_release_ready(self):
+    def test_zh_voice_is_active_and_release_ready(self):
         versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
         manifest = json.loads(
             (ROOT / "products/zh_voice/manifest.json").read_text(encoding="utf-8")
         )
         self.assertEqual(manifest["version"], versions["zh_voice"])
-        self.assertEqual(manifest["status"], "pending")
-        self.assertIsNone(manifest["core"])
-        self.assertIsNone(manifest["package"])
+        self.assertEqual(manifest["status"], "active")
+        self.assertEqual(manifest["core"], versions["core"])
+        self.assertTrue(manifest["package"])
         self.assertTrue(any("Qwen3-TTS" in item for item in manifest["capabilities"]))
-        self.assertIn("真实游戏单 NPC 端到端验证", manifest["reserved"])
 
     def test_2x_asset_mirror_matches_canonical_assets(self):
         canonical = AssetBundle.load(ROOT / "assets").hashes

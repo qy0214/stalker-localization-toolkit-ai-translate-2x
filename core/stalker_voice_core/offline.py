@@ -167,12 +167,48 @@ def _normalize_backend(value: str) -> str:
     return {"cuda12": "cuda", "auto": "auto"}.get(backend, backend)
 
 
+def _clean_root(value) -> str:
+    """清理启动器传入的 root（0.3.7：不吞合法尾空格）。
+
+    只剥离 cmd 吞参产生的尾 `\\"` 与包裹引号；普通空格属于合法路径内容，
+    旧版 `rstrip('\\\\"')` 会把以空格结尾的目录名破坏，导致误报
+    OFFLINE_MANIFEST_INVALID。
+    """
+    raw = str(value or "")
+    if raw.endswith('\\"'):
+        raw = raw[:-2]
+    if raw.startswith('"') and raw.endswith('"'):
+        raw = raw[1:-1]
+    elif raw.endswith('"'):
+        raw = raw[:-1]
+    return raw
+
+
+def resolve_offline_tier(vram_mb: int, models_dir: str | Path) -> str:
+    """按硬件推荐档位，但若包内没有对应 GGUF 则回退到实际存在的档位。
+
+    0.3.7 修复：6GB/12GB 卡被 `runtime.recommend_hardware` 判为 `7b`，
+    而离线包只内置 Hy-MT3-1.8B-Q8_0；若把 `7b` 写进环境变量，
+    `resolve_translation_model` 找不到文件会抛 TRANSLATION_MODEL_MISSING。
+    """
+    tier = "7b" if int(vram_mb or 0) >= 5120 else "mt2"
+    models = Path(models_dir)
+    if tier == "mt2":
+        return tier
+    # 7b 需要包内存在 7B GGUF；不存在则回退到包内实际可解析的正式档。
+    has_7b = any(models.glob("*7B*.gguf")) or any(models.glob("*7b*.gguf"))
+    if has_7b:
+        return tier
+    if (models / "Hy-MT3-1.8B-Q8_0.gguf").is_file():
+        return "mt3_q8"
+    return "mt2"
+
+
 def preflight_offline(root: str | Path, requested_backend="auto", *,
                       hardware=None, verify_hashes=False) -> dict:
     """Inspect an extracted package without importing torch or loading a model."""
     # 兼容旧启动器：%~dp0 尾反斜杠转义闭引号，把后续参数吞进 root——清理。
-    root = str(root).rstrip('\\"')
-    root = Path(root).expanduser().resolve()
+    root = Path(_clean_root(root)).expanduser().resolve()
     requested = _normalize_backend(requested_backend)
     report = {
         "status": "blocked",
@@ -343,9 +379,13 @@ def preflight_offline(root: str | Path, requested_backend="auto", *,
         # 包内带 Hy-MT3-1.8B-Q8_0（Apache-2.0 可分发）→ 走共享 core 正式
         # mt3_q8 档：resolve 在 STALKER_VOICE_MODEL_DIR（=包内 models）命中，
         # prompt_mode=hymt3 / model_id=hy-mt3 / 官方采样全部正确。
+        # 0.3.7：按硬件推荐档位，但只选包内实际存在的 GGUF，避免 6GB/12GB
+        # 卡被判 7b 档后找不到模型而启动失败。
         # 用户仍可用 STALKER_VOICE_TRANSLATE_TIER 覆盖为其它档位。
-        report["environment"].setdefault(
-            "STALKER_VOICE_TRANSLATE_TIER", "mt3_q8")
+        vram_mb = int((hardware or {}).get("vram", 0)
+                      or (report.get("hardware") or {}).get("vram", 0))
+        tier = resolve_offline_tier(vram_mb, root / "models")
+        report["environment"].setdefault("STALKER_VOICE_TRANSLATE_TIER", tier)
     return report
 
 

@@ -377,6 +377,12 @@ def case_worker_m3():
 
 def case_worker_m3_pack():
     print("== W7 worker pack 全链路 ==")
+    try:
+        import soundfile  # noqa: F401  # fake_media.py 编码助手依赖它
+    except ImportError:
+        check("W7a pack 任务完成", True, "跳过：缺可选依赖 soundfile")
+        check("W7b JSGME 目录与 manifest", True, "跳过：缺可选依赖 soundfile")
+        return
     import csv
     tmp = _fake_game()
     wav_dir = os.path.join(tmp, "work", "wav")
@@ -432,6 +438,11 @@ def case_worker_m3_pack():
 
 def case_worker_m3_tts():
     print("== W8 worker TTS 全链路 ==")
+    try:
+        import soundfile  # noqa: F401
+    except ImportError:
+        check("W8 worker TTS 全链路", True, "跳过：缺可选依赖 soundfile")
+        return
     tmp = _fake_game()
     text_dir = os.path.join(tmp, "ZH_VOICE_TEXT")
     refs_dir = os.path.join(tmp, "refs")

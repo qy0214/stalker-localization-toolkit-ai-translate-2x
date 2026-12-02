@@ -20,7 +20,19 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-import soundfile as sf
+
+try:
+    import soundfile as sf
+except ImportError:  # 任意设备门禁：缺可选音频依赖时跳过 E2E，不阻断其余测试
+    sf = None
+
+try:
+    import scipy  # noqa: F401
+except ImportError:
+    scipy = None
+
+_NEED_AUDIO_DEPS = unittest.skipIf(
+    sf is None or scipy is None, "需要 soundfile + scipy（语音 E2E 专用依赖）")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "core"))
@@ -123,6 +135,7 @@ class _FakeFFmpegTransport:
         return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
 
 
+@_NEED_AUDIO_DEPS
 class VoiceNoGpuE2ETests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="zhv_e2e_")

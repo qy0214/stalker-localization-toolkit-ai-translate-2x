@@ -110,8 +110,9 @@ class _State(object):
                     if job.get("payload", {}).get("project_id") and \
                             job["status"] != "done":
                         store.request_cancel(job["payload"]["project_id"])
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print("worker.cancel_job 写库失败: %s" % exc,
+                          file=sys.stderr)
             return job is not None
 
     def set_status(self, job_id, status, result=None, error=None):
@@ -126,8 +127,9 @@ class _State(object):
                     try:
                         _get_project_store(job.get("payload") or {}).update_job(
                             job_id, status, result=job.get("result"), error=job.get("error"))
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        print("worker.set_status 写库失败: %s" % exc,
+                              file=sys.stderr)
 
     def get_job(self, job_id):
         with self.jobs_lock:
@@ -324,6 +326,10 @@ def _run_translate(job_id, payload):
     if os.path.abspath(manifest_file) == os.path.abspath(output_file):
         STATE.set_status(job_id, "error", error="翻译输出不能覆盖输入 manifest")
         return
+    unwritable = _check_output_writable(Path(output_file).parent)
+    if unwritable:
+        STATE.set_status(job_id, "error", error=unwritable)
+        return
     cancel = STATE.cancel_events.get(job_id, threading.Event())
 
     def progress(done, total, note):
@@ -401,6 +407,10 @@ def _run_pack(job_id, payload):
     if not wav_dir or not os.path.isdir(wav_dir):
         STATE.set_status(job_id, "error", error="wav_dir 无效")
         return
+    unwritable = _check_output_writable(Path(game_root) / "MODS")
+    if unwritable:
+        STATE.set_status(job_id, "error", error=unwritable)
+        return
     orig_root = str(p.get("orig_root") or "").strip() or None
     if orig_root and not _within(orig_root, game_root):
         STATE.set_status(job_id, "error", error="orig_root 超出游戏根目录")
@@ -440,6 +450,10 @@ def _run_tts(job_id, payload):
         return
     if not wav_dir:
         STATE.set_status(job_id, "error", error="wav_dir 无效")
+        return
+    unwritable = _check_output_writable(wav_dir)
+    if unwritable:
+        STATE.set_status(job_id, "error", error=unwritable)
         return
     if not auto_reference and (not refs_dir or not os.path.isdir(refs_dir)):
         STATE.set_status(job_id, "error", error="refs_dir 无效")
@@ -657,7 +671,29 @@ def _run_setup_translate_model(job_id, payload):
     STATE.set_status(job_id, "done", result=result)
 
 
+def _check_output_writable(path):
+    """任务入口预检输出目录写权限（0.3.7）。
+
+    只读盘/网络盘无写权限时，checkpoint 与 manifest 写入会在任务中途抛
+    PermissionError，既让任务失败又可能丢失已完成进度。这里提前明确拒绝。
+    """
+    target = Path(path)
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        probe = target / (".zhv_write_test_%d" % os.getpid())
+        with open(probe, "wb") as handle:
+            handle.write(b"t")
+        probe.unlink()
+        return None
+    except (OSError, ValueError):
+        return "OUTPUT_DIR_NOT_WRITABLE"
+
+
 def _dispatch(job_id, kind, payload):
+    # 0.3.7：queued 阶段被取消的作业不得再启动任务线程覆盖 cancelled 状态。
+    job = STATE.get_job(job_id)
+    if job is not None and job["status"] == "cancelled":
+        return
     try:
         if kind == "echo":
             _run_echo(job_id, payload)

@@ -66,6 +66,37 @@ def _atomic_json(path, payload):
             os.remove(temporary)
 
 
+def _diagnose_missing_index(wav_dir):
+    """缺 _index.csv 时按 TTS 产物状态给出可执行的具体提示（0.3.7）。"""
+    wav_dir = Path(wav_dir)
+    manifest_path = wav_dir / "tts_manifest.json"
+    quality_path = wav_dir / "tts_quality_report.json"
+
+    def _read(path):
+        try:
+            with open(path, encoding="utf-8-sig") as handle:
+                data = json.load(handle)
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    manifest = _read(manifest_path)
+    quality = _read(quality_path)
+    if not manifest and not quality:
+        return ("找不到 _index.csv：该目录尚未运行 TTS，或 WAV 目录填错"
+                "（应为 游戏根/ZH_VOICE_WORK/wav）。请先在 ⑤ 页完成 TTS 合成。")
+    if manifest.get("cancelled") or quality.get("cancelled"):
+        generated = manifest.get("generated", quality.get("generated", "?"))
+        return ("找不到 _index.csv：TTS 已被取消（已生成 %s 条），"
+                "请重新进入 ⑤ 页续跑完成后再组包。" % generated)
+    failed = quality.get("failed", manifest.get("failed", 0))
+    if failed:
+        return ("找不到 _index.csv：TTS 有 %s 条失败，请回到 ⑤ 页处理失败项"
+                "（失败行保留原声）后再组包。" % failed)
+    return ("找不到 _index.csv：TTS 产物不完整（tts_manifest.json 存在但索引缺失），"
+            "请重新进入 ⑤ 页完成 TTS 合成后再组包。")
+
+
 def load_manifest(path):
     with open(path, "r", encoding="utf-8-sig") as handle:
         data = json.load(handle)
@@ -252,7 +283,7 @@ def pack_voice_mod(wav_dir, game_root, mod_name, *, ffmpeg=None, ffprobe=None,
         raise ValueError("MOD 名只能含字母、数字、点、下划线和连字符")
     index_path = wav_dir / "_index.csv"
     if not index_path.is_file():
-        raise ValueError("找不到 _index.csv，请先完成 TTS")
+        raise ValueError(_diagnose_missing_index(wav_dir))
     rows = _load_index(index_path)
     final_root = game_root / "MODS" / ("ZH_Voice_%s" % mod_name)
     stage_root = final_root.with_name("." + final_root.name + ".staging")
