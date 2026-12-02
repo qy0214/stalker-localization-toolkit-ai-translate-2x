@@ -8,6 +8,8 @@
 
 ## 版本迭代（明细）
 
+- **未发布 · zh_voice 0.3.4**：tkui 原生界面（tkinter 优先/WebUI 降级/固定端口/自动弹浏览器）；ASR 防幻听五件套 + 源语言固定 + 显存自适应多路（ASR 1.1GB/路上限 4、翻译 90% 预算硬件最优）；翻译质量失败不中止（失败行标记跳过）；断网翻译内置（llama-server + Hy-MT3-1.8B-Q8_0 正式 mt3_q8 档）；启动器 cd/d 修复（双击闪退）+ 移除 CUDA13 组件；在线 worker DLL 路径修复；WebUI 体检报告化/进度卡片/目录选择器；第二代全量深审计六法（tools/audit/cross_a..f）+ 2 项修复。离线包同步迭代 0.3.4。
+
 - **未发布 · zh_voice 0.3.3**：**在线插件翻译引擎自动发现**——`discover_llama_server` 按序探测（③页显式配置 → 环境变量 → 主汉化插件已装引擎 `%LOCALAPPDATA%\…\ai_translate\bin\<variant>/llama-server.exe` → PATH），③页新增引擎路径输入；离线包翻译改走共享 core 正式 **mt3_q8 档**（纠正此前 env 直指绕过档位表丢失 hymt3 提示词/官方采样的问题——MT3 档位实际存在，key=mt3_q8/mt3_q4）；启动器 `%~dp0` 尾反斜杠转义修复（双击闪退）+ 失败 pause；离线包内置 llama-server（CUDA）+ Hy-MT3-1.8B-Q8_0 翻译模型（9.5GB 断网全流程）；新增 docs/VOICE_MOD_GUIDE.md 任意 MOD 语音处理指南。回归 15 项 TTS 测试全绿。
 
 - **未发布 · zh_voice 0.3.2**：**TTS 崩溃模式护栏**（社区实测教训落地）——`clean_tts_text` 扩展 Markdown/表情/控制字符清洗与同字符超长重复折叠（防 Markdown 被朗读、防无限循环合成）；`tts_text_needs_review` 原始文本超 300 字符人工复核（自回归长文本跳字/幻觉风险）；`_synthesize_one` CUDA OOM 自动清缓存降级重试一次、失败进批次隔离；转 active 接入统一发布列车（suite-v2026.11.30，六产品 12 资产）并发布 GitHub Release；README 六合一口径全量校对。回归 163 项语音测试全绿。

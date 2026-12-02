@@ -136,10 +136,14 @@ def read_text(path: Path) -> str:
 
 
 def dir_size(path: Path) -> tuple[int, int]:
+    """统计可发布文件：排除本地 Python 缓存（未跟踪，不随包分发）。"""
     total = 0
     count = 0
-    for base, _dirs, files in os.walk(path):
+    for base, dirs, files in os.walk(path):
+        dirs[:] = [name for name in dirs if name != "__pycache__"]
         for name in files:
+            if name.endswith(".pyc"):
+                continue
             try:
                 total += os.path.getsize(os.path.join(base, name))
                 count += 1
