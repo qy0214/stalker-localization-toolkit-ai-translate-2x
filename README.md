@@ -14,7 +14,7 @@ Hermes MCP、通用在线 MCP/CLI、通用翻译技能、中文语音工坊。
 | 1.9.x 兼容离线插件 | 1.9.28 | active |
 | Hermes MCP | 1.1.13 | active（共享 core，完整离线作业） |
 | 通用在线 MCP / CLI | 0.3.2 | active（OpenAI 兼容、stdio、共享全链） |
-| 通用翻译技能 | 0.3.2 | active（知识技能+三薄命令，与 2.x 共享全链） |
+| 通用翻译技能 | 0.3.2 | active（知识技能+七薄命令：plan/extract/merge/validate/preview/review/polish，与 2.x 共享全链） |
 | 中文语音工坊 | 0.3.4 | active（**tkui 原生界面/防幻听五件套/显存自适应多路/翻译硬件最优路数/质量失败不中止/断网翻译内置**；三组件 CPU/CUDA12/Vulkan） |
 
 未发布生态强化已覆盖在线 MCP 幂等/取消/结构化输出、PyPI 自包含分发、共享 core 人工编辑保护与增量重译、技能 preview/review/polish、TMX/CSV、默认关闭 OTel、CI LQA 报告，以及 PO/XLIFF/SRT/ASS/JSON/VDF/Ren'Py/Unreal locres 八种格式适配器。
