@@ -11,6 +11,12 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 
+try:
+    import tkinter  # noqa: F401
+    TKINTER_AVAILABLE = True
+except ImportError:
+    TKINTER_AVAILABLE = False
+
 
 class _Stub:
     """仅提供 _require_game_root 所需属性的最小替身。"""
@@ -35,6 +41,7 @@ def _require(game_root):
     return VoiceWorkshopUI._require_game_root(_Stub(game_root))
 
 
+@unittest.skipUnless(TKINTER_AVAILABLE, "tkinter unavailable")
 class TkuiGameRootTests(unittest.TestCase):
     def test_empty_returns_none(self):
         with patch("stalker_voice_core.tkui.messagebox.showinfo") as shown:

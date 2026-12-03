@@ -1,25 +1,25 @@
 # AI 离线翻译插件（2.x）· 发布清单
 
-- 生成时间：`2026-12-02T10:15:14+08:00`
+- 生成时间：`2026-12-03T21:28:30+08:00`
 - 范围：**AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x**
-- Git：`main` @ `6ad167c`（有未提交改动）
-- 已跟踪文件：1742 个，89.80 MB
+- Git：`main` @ `6543b4b`（有未提交改动）
+- 已跟踪文件：1761 个，89.17 MB
 
 ## 1. 版本与交付物
 
 | 项 | 值 |
 |---|---|
-| 插件版本 | `2.0.31` |
-| 预期版本 | `2.0.31` |
+| 插件版本 | `2.0.32` |
+| 预期版本 | `2.0.32` |
 | 宿主插件 API | `1` |
 | 适用平台 | `STALKER Localization Toolkit 2.x` |
 
 | 角色 | 路径 | 大小 | SHA-256 | 说明 |
 |---|---|---:|---|---|
-| 插件入口 | `plugins\ai_translate\plugin.py` | 222.51 KB | `7b5d8a1756d29ae2544c7945b28275e76e4febf80491497e22b7dcc45c427962` | 2.x 目录插件（api.ui 门面） |
+| 插件入口 | `plugins\ai_translate\plugin.py` | 217.35 KB | `25ba3336b1e566cf5a062940ec8ca976d931f3ea5da907a61edd427738a9bf2a` | 2.x 目录插件（api.ui 门面） |
 | 插件分享目录 | `plugins\ai_translate` | 2.87 MB | — | 42 个文件（目录） |
-| 插件发布 zip | `dist\ai_translate_plugin_v2.0.31.zip` | 984.51 KB | `8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82` | 当前发布包 |
-| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.31_install.zip` | 983.86 KB | `dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413` | 给平台插件管理器直接解压用 |
+| 插件发布 zip | `dist\ai_translate_plugin_v2.0.32.zip` | 984.51 KB | `858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99` | 当前发布包 |
+| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.32_install.zip` | 983.85 KB | `29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f` | 给平台插件管理器直接解压用 |
 | 术语库（随包，只读） | `plugins\ai_translate\assets\glossary_builtin.json` | 1.04 MB | `ad3b12caa67541c3509660c946e2eb1fcc43d2d24a05377ab4214319d580bfbb` | 运行时匹配的内置层 |
 | 术语基表（分类） | `plugins\ai_translate\assets\stalker_termbase.json` | 1.05 MB | `71b138ee7a9ba8964e2da15b4666ab4f800710c443469a18eb6a849633ec1a0d` | 导入用 |
 | X-Ray 解析器 | `plugins\ai_translate\assets\xray_pkg.zip` | 9.06 KB | `603b11069eb69aa4148df260e7f14bfb07993044bf04cb70a745ab62923205f2` | 解析 XML/LTX/脚本 |
@@ -47,13 +47,13 @@
 | 检查 | 结果 | 说明 |
 |---|---|---|
 | 插件语法 | 一致 | compile() 通过 |
-| 插件版本 == 预期 | 一致 | PLUGIN_INFO 2.0.31 / 预期 2.0.31 |
+| 插件版本 == 预期 | 一致 | PLUGIN_INFO 2.0.32 / 预期 2.0.32 |
 | PLUGIN_API == 1（2.x 宿主契约） | 一致 | 1 |
 | PLUGIN_INFO.id 为 ASCII | 一致 | ai_translate |
 | PLUGIN_INFO.repo 指向 2.x 专用仓库 | 一致 | https://github.com/qy0214/stalker-localization-toolkit-ai-translate-2x |
 | 目录插件形状：plugins/ai_translate/{plugin.py,assets/} | 一致 | plugin.py + assets/ |
 | 无 2.x 禁用导入（ssl/http/urllib.request/urllib.error/tkinter） | 一致 | 干净 |
-| zip 文件名含插件版本 | 一致 | ai_translate_plugin_v2.0.31.zip |
+| zip 文件名含插件版本 | 一致 | ai_translate_plugin_v2.0.32.zip |
 | zip 条目 == 预期文件 | 一致 | 多出：无；缺少：无 |
 | zip 不含空目录/运行库/模型/日志/__pycache__ | 一致 | 干净 |
 | 随包术语库：内置词表 + 分类基表都在 zip 内 | 一致 | 缺少：无 |
@@ -64,7 +64,7 @@
 | 官方哈希：10 个合法 SHA-256 | 一致 | 10 个 |
 | 官方哈希：llama.cpp 标签 b11612 | 一致 | 源码常量 _LLAMA_TAG='b11612' |
 | 分享目录不含 bin/models/logs/downloads/config.json | 一致 | 干净 |
-| 插件目录无被跟踪的 __pycache__ | 一致 | 本地缓存存在但未跟踪（不影响发布包） |
+| 插件目录无被跟踪的 __pycache__ | 一致 | 干净 |
 | 无绝对路径/用户名泄漏 | 一致 | 未发现 |
 | 术语基表：_meta.total_entries == 实际分类合计 | 一致 | meta 21581 / 实际 21581 |
 | 术语基表：_meta.categories == 实际分类条数 | 一致 | meta 13 类 / 实际 13 类，差异：无 |
@@ -92,7 +92,7 @@
 
 ```powershell
 # 校验当前插件 zip
-Get-FileHash 'dist\ai_translate_plugin_v2.0.31.zip' -Algorithm SHA256
+Get-FileHash 'dist\ai_translate_plugin_v2.0.32.zip' -Algorithm SHA256
 
 # 重新打包 + 重生成清单
 python tools/gen_release_manifest.py --build

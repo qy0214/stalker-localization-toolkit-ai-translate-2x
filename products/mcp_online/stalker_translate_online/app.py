@@ -40,7 +40,7 @@ def check_env(cfg: Config, provider: OpenAICompatibleProvider,
     bundle = AssetBundle.load(asset_root)
     result = {
         "ready": bool(cfg.model and endpoint.get("ok")),
-        "server": {"name": "stalker-translate-online", "version": "0.3.2"},
+        "server": {"name": "stalker-translate-online", "version": "0.3.3"},
         "core": core_version,
         "provider": provider.name,
         "pipeline_mode": "shared_core_full_chain",

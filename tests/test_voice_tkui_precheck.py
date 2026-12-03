@@ -9,9 +9,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 
-from stalker_voice_core import tkui  # noqa: E402
+try:
+    import tkinter  # noqa: F401
+except ImportError:  # 无界面构建环境可能没有 tkinter
+    tkui = None
+else:
+    from stalker_voice_core import tkui  # noqa: E402
 
 
+@unittest.skipUnless(tkui is not None, "tkinter unavailable")
 class PrecheckTests(unittest.TestCase):
     def test_probe_targets_work_root_and_is_cleaned(self):
         with tempfile.TemporaryDirectory() as td:

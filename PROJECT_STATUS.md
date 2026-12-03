@@ -10,11 +10,11 @@
 
 | 产品 | 版本 | 状态 | 交付物 | 备注 |
 |---|---|---|---|---|
-| 2.x 离线桌面插件 | 2.0.31 | active | 插件包 + 安装包装包（2 资产） | core 1.0.3；IWP 双轮 12 项缺陷已修 |
-| 1.9.x 兼容离线插件 | 1.9.28 | active | 插件包 + manifest（2 资产） | 已切共享 core 完整作业 |
-| Hermes MCP | 1.1.13 | active | 独立包 + manifest（2 资产） | 已去过渡内核，全链共享 core |
+| 2.x 离线桌面插件 | 2.0.32 | active | 插件包 + 安装包装包（2 资产） | core 1.0.4；IWP 双轮 12 项缺陷已修 |
+| 1.9.x 兼容离线插件 | 1.9.29 | active | 插件包 + manifest（2 资产） | 已切共享 core 完整作业 |
+| Hermes MCP | 1.1.14 | active | 独立包 + manifest（2 资产） | 已去过渡内核，全链共享 core |
 | 通用在线 MCP / CLI | 0.3.2 | active | 独立包 + manifest（2 资产） | OpenAI 兼容 / stdio / 共享全链 |
-| 通用翻译技能 | 0.3.2 | active | 技能包 + manifest（2 资产） | **知识技能 + 七薄命令**（plan/extract/merge/validate/preview/review/polish） |
+| 通用翻译技能 | 0.3.3 | active | 技能包 + manifest（2 资产） | **知识技能 + 七薄命令**（plan/extract/merge/validate/preview/review/polish） |
 | 中文语音工坊 | 0.3.7 | active | 在线插件包 + manifest（2 资产） | 三组件离线包（CPU/CUDA12/Vulkan）外部分发（已升 0.3.7）；tkui 原生界面 |
 
 - 统一发布列车：`suite-v2026.11.30`（标识不变，车内语音工坊资产为 0.3.7），共 **12 资产**（6 产品 × 2）。

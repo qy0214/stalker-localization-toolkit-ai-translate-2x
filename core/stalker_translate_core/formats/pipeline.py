@@ -2,6 +2,9 @@
 """High-level localization format pipeline built on the adapter registry."""
 from __future__ import annotations
 
+import os
+import tempfile
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -60,13 +63,32 @@ def translate_file(
     if output is not None:
         target = Path(output)
         target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_name(target.name + ".part")
+        # A fixed "<target>.part" name races when several workers translate the
+        # same target: they overwrite or unlink each other's temp file. Create
+        # a unique temp file in the destination directory and atomically
+        # replace the target after the full payload has been written.
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix="." + target.name + ".", suffix=".part",
+            dir=str(target.parent))
+        temporary = Path(temporary_name)
         try:
             if isinstance(rendered, bytes):
-                temporary.write_bytes(rendered)
+                with os.fdopen(descriptor, "wb") as handle:
+                    handle.write(rendered)
             else:
-                temporary.write_text(rendered, encoding="utf-8", newline="")
-            temporary.replace(target)
+                with os.fdopen(descriptor, "w", encoding="utf-8",
+                               newline="") as handle:
+                    handle.write(rendered)
+            # Windows may briefly lock the destination while another worker
+            # finishes its own replace; retry instead of losing the payload.
+            for attempt in range(6):
+                try:
+                    os.replace(temporary, target)
+                    break
+                except PermissionError:
+                    if attempt == 5:
+                        raise
+                    time.sleep(0.01 * (attempt + 1))
         finally:
             if temporary.exists():
                 temporary.unlink()

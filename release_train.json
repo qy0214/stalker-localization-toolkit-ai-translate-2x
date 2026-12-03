@@ -1,132 +1,132 @@
 {
   "release_train": "2026.11.30",
   "tag": "suite-v2026.11.30",
-  "core": "1.0.3",
+  "core": "1.0.4",
   "products": {
     "plugin_2x": {
-      "version": "2.0.31",
-      "core": "1.0.3",
+      "version": "2.0.32",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/ai_translate_plugin_v2.0.31.zip",
-          "size": 1008141,
-          "sha256": "8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82"
+          "path": "dist/ai_translate_plugin_v2.0.32.zip",
+          "size": 1008136,
+          "sha256": "858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99"
         },
         {
           "role": "install_package",
-          "path": "dist/ai_translate_plugin_v2.0.31_install.zip",
-          "size": 1007469,
-          "sha256": "dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413"
+          "path": "dist/ai_translate_plugin_v2.0.32_install.zip",
+          "size": 1007464,
+          "sha256": "29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f"
         }
       ]
     },
     "plugin_1_9x": {
-      "version": "1.9.28",
-      "core": "1.0.3",
+      "version": "1.9.29",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/ai_translate_plugin_v1.9.28.zip",
-          "size": 1021692,
-          "sha256": "a21f427c22b00b9aeb1fe3296a23f229c6a0091689a33b583aa1df4e72ca6035"
+          "path": "dist/ai_translate_plugin_v1.9.29.zip",
+          "size": 1021693,
+          "sha256": "146477d75b0714291bf828f61a863ea07ae7f7c948fbc84d762d894282749fbd"
         },
         {
           "role": "manifest",
-          "path": "dist/ai_translate_plugin_v1.9.28.manifest.json",
+          "path": "dist/ai_translate_plugin_v1.9.29.manifest.json",
           "size": 6182,
-          "sha256": "0d8ed7a417a9ee12c17de87cfd1dfc6c6aba0b7ea369dce2a9556fd47d294a2e"
+          "sha256": "827b48dde8e47ad6bb04c3ec4230ad25caa27fc920ebd0c351d545de69d553fb"
         }
       ]
     },
     "mcp_hermes": {
-      "version": "1.1.13",
-      "core": "1.0.3",
+      "version": "1.1.14",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/stalker-translate-MCP-1.1.13.zip",
-          "size": 12119900,
-          "sha256": "dc0e20b11aefe1cd3ac467b3ac59da71f6464b278f9e11126d2b1e62bc16527b"
+          "path": "dist/stalker-translate-MCP-1.1.14.zip",
+          "size": 12120282,
+          "sha256": "bd03dcc0195d60d3e3899f2218a953be29fabcfebc2fd6636302ad78ffd66262"
         },
         {
           "role": "manifest",
-          "path": "dist/stalker-translate-MCP-1.1.13.manifest.json",
+          "path": "dist/stalker-translate-MCP-1.1.14.manifest.json",
           "size": 7166,
-          "sha256": "f6483c813ee3905aececec3aee84f4dde0f852f5e6bbf2e08354faddad936cbd"
+          "sha256": "6f401846d78020768656bb6d34ebc85b805cbfa22ea519e441a9d4f1a0d9dd58"
         }
       ]
     },
     "mcp_online": {
-      "version": "0.3.2",
-      "core": "1.0.3",
+      "version": "0.3.3",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/stalker-translate-online-MCP-0.3.2.zip",
-          "size": 999680,
-          "sha256": "11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8"
+          "path": "dist/stalker-translate-online-MCP-0.3.3.zip",
+          "size": 1000042,
+          "sha256": "8eb4abafeb858b5634ae3aef85525f96da304ffb7383455b4f4d852747c7fa72"
         },
         {
           "role": "manifest",
-          "path": "dist/stalker-translate-online-MCP-0.3.2.manifest.json",
-          "size": 6678,
-          "sha256": "3cb9925c913a4ec1d5569ff3dc36574510774ea257cf9ea1ffaa347fe9ad44ea"
+          "path": "dist/stalker-translate-online-MCP-0.3.3.manifest.json",
+          "size": 6679,
+          "sha256": "81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a"
         }
       ]
     },
     "skill": {
-      "version": "0.3.2",
-      "core": "1.0.3",
+      "version": "0.3.3",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/stalker-translate-skill-0.3.2.zip",
-          "size": 1013991,
-          "sha256": "e53b7eab04246cd00d9e6fd9a2d9a87a8918f65e547f27d33d313826d7ca0e7b"
+          "path": "dist/stalker-translate-skill-0.3.3.zip",
+          "size": 1014351,
+          "sha256": "137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887"
         },
         {
           "role": "manifest",
-          "path": "dist/stalker-translate-skill-0.3.2.manifest.json",
+          "path": "dist/stalker-translate-skill-0.3.3.manifest.json",
           "size": 4018,
-          "sha256": "346c20cb5d4fe9d7f28e73b871b715ef5b6e620c7c24289733a6a54137982d01"
+          "sha256": "cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f"
         }
       ]
     },
     "zh_voice": {
       "version": "0.3.7",
-      "core": "1.0.3",
+      "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
           "path": "dist/zh_voice_plugin_0.3.7.zip",
-          "size": 1253370,
-          "sha256": "6c1e722bb06a61a72bbe150b9b3f682fc08688483d35456e74eb3c31f2dd39d7"
+          "size": 1253754,
+          "sha256": "da38e75bbe27a3c13cbd71c2a180b3d5998984fbf6091e2bb1797d1be46d0f10"
         },
         {
           "role": "manifest",
           "path": "dist/zh_voice_plugin_0.3.7.manifest.json",
           "size": 465,
-          "sha256": "5a5149f7ffa1668ca9de64a381105fd77fadf35f89c43fb408079fff9bc338e3"
+          "sha256": "ebf057afd5df16ffa4acff7f69b2b8ef642deb90f6cd34df0d6ea01d4e586256"
         }
       ]
     }
   },
   "compatibility": {
     "release_train": "2026.11.30",
-    "core": "1.0.3",
+    "core": "1.0.4",
     "products": {
-      "plugin_2x": "2.0.31",
-      "plugin_1_9x": "1.9.28",
-      "mcp_hermes": "1.1.13",
-      "mcp_online": "0.3.2",
-      "skill": "0.3.2",
+      "plugin_2x": "2.0.32",
+      "plugin_1_9x": "1.9.29",
+      "mcp_hermes": "1.1.14",
+      "mcp_online": "0.3.3",
+      "skill": "0.3.3",
       "core": "1.0.3",
       "zh_voice": "0.3.7"
     },

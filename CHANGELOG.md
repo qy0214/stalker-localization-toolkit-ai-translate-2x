@@ -8,6 +8,8 @@
 
 ## 版本迭代（明细）
 
+- **core 1.0.4 / 2.0.32 / 1.9.29 / Hermes 1.1.14 / online·skill 0.3.3（2026.12.03，suite-v2026.11.30 列车）**：修复 `formats.translate_file` 并发写同一目标时共用固定 `<target>.part` 的竞态——改为在目标目录用 `tempfile.mkstemp` 建唯一临时文件、写完 `os.replace` 原子替换并保证异常清理；同步到四份 vendored core。CI：`Any` 未导入（F821×3）、Windows 8.3 短路径导致的两处资产路径断言、`test_all.py` 首个失败即退出掩盖完整失败面均已修复；tkui 测试在无 tkinter 环境正确跳过。语音工坊 0.3.7 不调用该接口，版本与 8.2GB 离线包不变。
+
 - **zh_voice 0.3.7（2026.12.02，suite-v2026.11.30 列车）**：全流程 BUG 修复（任意用户/设备/网络/安装位置口径）。核心：① tkui 所有作业入口统一校验游戏根，空值不再静默落到进程 CWD；② `_index.csv` 改 tempfile+os.replace 原子写，强杀不留半截表头；③ worker `queued` 取消不再被任务线程覆盖，`_dispatch` 入口短路；④ tkui 结果状态按 `cancelled/failed` 分支显示，不再误报“完成/可进入组包”；⑤ 组包缺索引时按 `tts_manifest.json`/质量报告给出具体原因（从未 TTS/已取消/有失败/目录填错）；⑥ 6GB/12GB 卡选档回退到包内实际存在的 `mt3_q8`，不再指向不存在的 7B；⑦ 离线 root 清理只剥离 cmd 吞参产生的尾 `\"`，不吞合法尾空格；⑧ worker 任务入口预检输出目录写权限，只读盘/网络盘明确返回 `OUTPUT_DIR_NOT_WRITABLE`；⑨ ASR 取消事件透传到 provider，并行路径也检查 cancel；⑩ `detect_game` 改为分层通用证据模型（EXE 词根模式 + 存档命名 + 配置/音频树），不依赖固定 EXE 名，任意 MOD/引擎 fork 均可识别为 X-Ray 系。另修一处跨项目译文复用（换游戏根后不再用旧项目 manifest）。测试侧：新增 11 份回归测试；更新 8 处过时断言（六产品/12 资产、无 CUDA13、质量失败不中止、动态路数、webui 文案、缺 soundfile 时跳过）；`C:\GAME` 下 11 个真实多引擎 MOD 目录全部识别通过。在线插件包、8.2GB 三组件离线完整包与列车资产均已升 0.3.7；离线包 SHA-256 80b6a562d59cfafb1b761633d9ab4f4dcbf97ebdd75a2028b2d38a9a6d6241a7（46867 文件，启动 BAT 冒烟与离线预检 ready 均通过）。
 
 - **zh_voice 0.3.6（2026.12.02，suite-v2026.11.30 列车）**：修复 0.3.5 启动 BAT 修复不完整的问题——`for` 循环得到的路径仍带尾反斜杠，`--root "...\"` 的闭引号被 cmd/CRT 当作转义引号，导致 `--backend auto --launch` 整段并入 root，预检报 `OFFLINE_MANIFEST_INVALID`。模板增加显式去尾斜杠；`%~` 写法不得出现在 rem 注释（cmd 仍会展开）。新增 `tools/audit/launcher_smoke.py`，实际由 cmd 执行 BAT 并回显 Python argv，已接入 `tools/check.py` 作为硬门禁；端到端离线预检返回 `status: ready`。

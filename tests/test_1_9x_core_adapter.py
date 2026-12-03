@@ -171,8 +171,9 @@ class AdapterTests(unittest.TestCase):
         extracted = Path(self._tmp.name) / "extract/plugins/ai_translate.py"
         module = load_plugin(extracted, "ait19_package")
         self.assertEqual(module.PLUGIN_INFO["version"], VERSION)
+        # Windows temp dirs can be 8.3 short paths; the plugin resolves them.
         self.assertEqual(Path(module._ASSETS),
-                         extracted.parent / "ai_translate_assets")
+                         (extracted.parent / "ai_translate_assets").resolve())
         self.assertEqual(module.termbase_lookup("КПК"), "PDA")
 
         manifest = json.loads(

@@ -2,35 +2,35 @@
 
 - Release train：`2026.11.30`
 - Git tag：`suite-v2026.11.30`
-- 共享 core：`1.0.3`
+- 共享 core：`1.0.4`
 
 ## 产品与资产
 
 | 产品 | 版本 | 资产 | 字节 | SHA-256 |
 |---|---|---|---:|---|
-| plugin_2x | 2.0.31 | `dist/ai_translate_plugin_v2.0.31.zip` | 1008141 | `8611e78b15e6bcc08cb07e887426de0c68299ebbed19b68c16a67803b7a7dd82` |
-| plugin_2x | 2.0.31 | `dist/ai_translate_plugin_v2.0.31_install.zip` | 1007469 | `dc9989c010fff8b792e8ab32f76aa1c45bb394f2ff80e1f7f0598a5179c5c413` |
-| plugin_1_9x | 1.9.28 | `dist/ai_translate_plugin_v1.9.28.zip` | 1021692 | `a21f427c22b00b9aeb1fe3296a23f229c6a0091689a33b583aa1df4e72ca6035` |
-| plugin_1_9x | 1.9.28 | `dist/ai_translate_plugin_v1.9.28.manifest.json` | 6182 | `0d8ed7a417a9ee12c17de87cfd1dfc6c6aba0b7ea369dce2a9556fd47d294a2e` |
-| mcp_hermes | 1.1.13 | `dist/stalker-translate-MCP-1.1.13.zip` | 12119900 | `dc0e20b11aefe1cd3ac467b3ac59da71f6464b278f9e11126d2b1e62bc16527b` |
-| mcp_hermes | 1.1.13 | `dist/stalker-translate-MCP-1.1.13.manifest.json` | 7166 | `f6483c813ee3905aececec3aee84f4dde0f852f5e6bbf2e08354faddad936cbd` |
-| mcp_online | 0.3.2 | `dist/stalker-translate-online-MCP-0.3.2.zip` | 999680 | `11a015460205b6ebf6fec30adc0165a25e1bb2131775f41cefb67b16cdd0ebf8` |
-| mcp_online | 0.3.2 | `dist/stalker-translate-online-MCP-0.3.2.manifest.json` | 6678 | `3cb9925c913a4ec1d5569ff3dc36574510774ea257cf9ea1ffaa347fe9ad44ea` |
-| skill | 0.3.2 | `dist/stalker-translate-skill-0.3.2.zip` | 1013991 | `e53b7eab04246cd00d9e6fd9a2d9a87a8918f65e547f27d33d313826d7ca0e7b` |
-| skill | 0.3.2 | `dist/stalker-translate-skill-0.3.2.manifest.json` | 4018 | `346c20cb5d4fe9d7f28e73b871b715ef5b6e620c7c24289733a6a54137982d01` |
-| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.zip` | 1253370 | `6c1e722bb06a61a72bbe150b9b3f682fc08688483d35456e74eb3c31f2dd39d7` |
-| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.manifest.json` | 465 | `5a5149f7ffa1668ca9de64a381105fd77fadf35f89c43fb408079fff9bc338e3` |
+| plugin_2x | 2.0.32 | `dist/ai_translate_plugin_v2.0.32.zip` | 1008136 | `858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99` |
+| plugin_2x | 2.0.32 | `dist/ai_translate_plugin_v2.0.32_install.zip` | 1007464 | `29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f` |
+| plugin_1_9x | 1.9.29 | `dist/ai_translate_plugin_v1.9.29.zip` | 1021693 | `146477d75b0714291bf828f61a863ea07ae7f7c948fbc84d762d894282749fbd` |
+| plugin_1_9x | 1.9.29 | `dist/ai_translate_plugin_v1.9.29.manifest.json` | 6182 | `827b48dde8e47ad6bb04c3ec4230ad25caa27fc920ebd0c351d545de69d553fb` |
+| mcp_hermes | 1.1.14 | `dist/stalker-translate-MCP-1.1.14.zip` | 12120282 | `bd03dcc0195d60d3e3899f2218a953be29fabcfebc2fd6636302ad78ffd66262` |
+| mcp_hermes | 1.1.14 | `dist/stalker-translate-MCP-1.1.14.manifest.json` | 7166 | `6f401846d78020768656bb6d34ebc85b805cbfa22ea519e441a9d4f1a0d9dd58` |
+| mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.zip` | 1000042 | `8eb4abafeb858b5634ae3aef85525f96da304ffb7383455b4f4d852747c7fa72` |
+| mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.manifest.json` | 6679 | `81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a` |
+| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014351 | `137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887` |
+| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f` |
+| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.zip` | 1253754 | `da38e75bbe27a3c13cbd71c2a180b3d5998984fbf6091e2bb1797d1be46d0f10` |
+| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.manifest.json` | 465 | `ebf057afd5df16ffa4acff7f69b2b8ef642deb90f6cd34df0d6ea01d4e586256` |
 
 ## 兼容矩阵
 
 | 组件 | 版本/要求 |
 |---|---|
-| core | 1.0.3 |
-| plugin_2x | 2.0.31 |
-| plugin_1_9x | 1.9.28 |
-| mcp_hermes | 1.1.13 |
-| mcp_online | 0.3.2 |
-| skill | 0.3.2 |
+| core | 1.0.4 |
+| plugin_2x | 2.0.32 |
+| plugin_1_9x | 1.9.29 |
+| mcp_hermes | 1.1.14 |
+| mcp_online | 0.3.3 |
+| skill | 0.3.3 |
 | core | 1.0.3 |
 | zh_voice | 0.3.7 |
 | Python core | >=3.11 |

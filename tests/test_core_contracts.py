@@ -767,8 +767,10 @@ class AssetTests(unittest.TestCase):
                 (assets / name).write_bytes(b"x")
             plugin = root / "ai_translate.py"
             plugin.write_text("", encoding="utf-8")
+            # Windows temp dirs may be 8.3 short paths; resolve_asset_root
+            # returns a canonical long path, so compare canonical forms.
             self.assertEqual(
-                resolve_asset_root(plugin, "ai_translate_assets"), assets
+                resolve_asset_root(plugin, "ai_translate_assets"), assets.resolve()
             )
 
     def test_pipeline_fingerprint_is_order_independent(self):

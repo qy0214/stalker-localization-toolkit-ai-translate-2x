@@ -367,8 +367,8 @@ def t4_temporal_causality():
         findings.append({"kind": "changelog_date_order",
                          "detail": "CHANGELOG 日期非严格递减"})
 
-    # 当前语音版本的声明日期 2026.12.02，制品 mtime 不应早于 2026.12.01
-    today = datetime(2026, 12, 2)
+    # 制品 mtime 不应晚于运行当天（避免硬编码日期随发布推进误报 future_mtime）
+    today = datetime.now()
     current_voice = str(_read_json(ROOT / "versions.json").get("zh_voice", ""))
     for path in sorted((ROOT / "dist").glob("*%s*" % current_voice)):
         mtime = datetime.fromtimestamp(path.stat().st_mtime)

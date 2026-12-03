@@ -9,6 +9,12 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 
+try:
+    import tkinter  # noqa: F401
+    TKINTER_AVAILABLE = True
+except ImportError:
+    TKINTER_AVAILABLE = False
+
 
 class _StatusStub:
     def __init__(self):
@@ -28,6 +34,7 @@ def _extract_after(stub):
     return lambda result: VoiceWorkshopUI._extract_after(stub, result)
 
 
+@unittest.skipUnless(TKINTER_AVAILABLE, "tkinter unavailable")
 class TkuiStatusTests(unittest.TestCase):
     def test_tts_cancelled_not_reported_done(self):
         stub = _StatusStub()

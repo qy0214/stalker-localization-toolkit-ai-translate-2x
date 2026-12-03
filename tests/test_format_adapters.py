@@ -5,6 +5,7 @@ from __future__ import annotations
 import struct
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -413,6 +414,33 @@ class FormatPipelineTests(unittest.TestCase):
                              document.entries)
             self.assertEqual(document.entries[0].target, "你好 Hello {name}")
             self.assertIsInstance(rendered, str)
+
+    def test_translate_file_concurrent_writers_do_not_race(self):
+        # Every writer must use its own temp file; a shared "<target>.part"
+        # lets writers overwrite/unlink each other and corrupt the output.
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.po"
+            source.write_text('msgid "Hello {name}"\nmsgstr ""\n', encoding="utf-8")
+            output = Path(tmp) / "translated.po"
+            errors: list[Exception] = []
+
+            def worker():
+                try:
+                    translate_file(
+                        source, lambda text, _src, _tgt: "你好 " + text,
+                        output=output)
+                except Exception as exc:  # pragma: no cover - regression guard
+                    errors.append(exc)
+
+            threads = [threading.Thread(target=worker) for _ in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertFalse(errors, errors)
+            self.assertEqual(output.read_text(encoding="utf-8").count("你好 Hello"), 1)
+            leftovers = sorted(path.name for path in Path(tmp).glob("*part*"))
+            self.assertFalse(leftovers, leftovers)
 
     def test_translate_file_rejects_placeholder_damage(self):
         with tempfile.TemporaryDirectory() as tmp:
