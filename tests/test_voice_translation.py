@@ -333,6 +333,10 @@ class VoiceTranslationTests(unittest.TestCase):
         entries = load_manifest(str(self.output))["entries"]
         self.assertTrue(entries)
         self.assertEqual(entries[0]["source_text"], "Привет, сталкер, как дела?")
+        # 质量失败请求不得计入 translated；必须单列，避免报告虚报已翻译。
+        self.assertEqual(result["translated"], 0)
+        self.assertEqual(result["quality_failed_requests"], 1)
+        self.assertEqual(result["failed"], 1)
 
     def test_already_chinese_and_empty_manifest_need_no_provider(self):
         self.write_manifest([{"source": "你好，潜行者。", "source_lang": "zh"}])

@@ -13,12 +13,12 @@
 | 2.x 离线桌面插件 | 2.0.32 | active | 插件包 + 安装包装包（2 资产） | core 1.0.4；IWP 双轮 12 项缺陷已修 |
 | 1.9.x 兼容离线插件 | 1.9.29 | active | 插件包 + manifest（2 资产） | 已切共享 core 完整作业 |
 | Hermes MCP | 1.1.14 | active | 独立包 + manifest（2 资产） | 已去过渡内核，全链共享 core |
-| 通用在线 MCP / CLI | 0.3.2 | active | 独立包 + manifest（2 资产） | OpenAI 兼容 / stdio / 共享全链 |
+| 通用在线 MCP / CLI | 0.3.3 | active | 独立包 + manifest（2 资产） | OpenAI 兼容 / stdio / 共享全链 |
 | 通用翻译技能 | 0.3.3 | active | 技能包 + manifest（2 资产） | **知识技能 + 七薄命令**（plan/extract/merge/validate/preview/review/polish） |
-| 中文语音工坊 | 0.3.7 | active | 在线插件包 + manifest（2 资产） | 三组件离线包（CPU/CUDA12/Vulkan）外部分发（已升 0.3.7）；tkui 原生界面 |
+| 中文语音工坊 | 0.3.8 | active | 在线插件包 + manifest（2 资产） | 三组件离线包（CPU/CUDA12/Vulkan）外部分发（已升 0.3.8）；tkui 原生界面 |
 
-- 统一发布列车：`suite-v2026.11.30`（标识不变，车内语音工坊资产为 0.3.7），共 **12 资产**（6 产品 × 2）。
-- 共享 core：`1.0.3`；旧 `stalker-translate-mcp`、`stalker-localization-toolkit-ai-translate` 两库已归档。
+- 统一发布列车：`suite-v2026.12.03`（上一列车 `suite-v2026.11.30` 保留作历史快照），共 **12 资产**（6 产品 × 2）。
+- 共享 core：`1.0.4`；旧 `stalker-translate-mcp`、`stalker-localization-toolkit-ai-translate` 两库已归档。
 - 12 个发布制品 SHA-256 与 `release_train.json` 逐项复算一致（2026-12-02 校验）。
 
 ## 2. 版本迭代主线（摘要）
@@ -34,6 +34,7 @@
 | 2026.12.02 | 语音工坊 0.3.4：tkui 原生界面、ASR 防幻听五件套、硬件自适应多路、质量失败不中止、断网翻译内置、移除 CUDA13 |
 | 2026.12.02 | 语音工坊 0.3.6：离线启动 BAT 双击无反应修复（百分号写法 + ASCII/CRLF），在线包与离线包同步迭代 |
 | 2026.12.02 | 语音工坊 0.3.7：全流程 BUG 修复（游戏根校验/索引原子写/取消语义/错误诊断/选档回退/通用 MOD 识别等 11 项），在线包与外部分发离线包均已升 0.3.7（SHA-256 80b6a562d59c…） |
+| 2026.12.03 | 共享 core 1.0.4 修复 `translate_file` 固定 `.part` 竞态 + CI #97；语音工坊 0.3.8 五项并发/统计修复（归档 ZIP 原子写、重编码失败保旧音频、空列表清空、base bin/cuda DLL 搜索、translated 仅计成功）；列车递进 `suite-v2026.12.03`（六产品 12 资产，旧 11.30 保留作历史） |
 
 明细见 `CHANGELOG.md`；语音逐版见 README「中文语音工坊迭代」。
 

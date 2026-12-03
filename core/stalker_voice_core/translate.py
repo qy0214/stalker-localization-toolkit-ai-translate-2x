@@ -777,6 +777,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
             jobs.append((key, group))
     completed = 0
     quality_failed = 0
+    quality_failed_requests = 0
     failure = None
     stop = threading.Event()
     if jobs:
@@ -809,6 +810,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
                                 status="failed", error=err[:300],
                                 translation_dedup_key=key, updated=stamp)
                         quality_failed += len(group["indices"])
+                        quality_failed_requests += 1
                         continue
                     except Exception as exc:
                         stop.set()
@@ -855,6 +857,7 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
         "ctx_size": getattr(config, "ctx_size", settings.get("ctx_size", 0)),
         "parallel": selected_parallel, "retries": selected_retries,
         "quality_failed": quality_failed,
+        "quality_failed_requests": quality_failed_requests,
         "unique_requests": len(jobs),
         "deduplicated_entries": sum(len(group["indices"]) - 1 for group in groups.values()),
         "source_manifest_sha256": hashlib.sha256(manifest_file.read_bytes()).hexdigest(),
@@ -879,8 +882,12 @@ def _translate_manifest_impl(manifest_file, output_file, provider, *, parallel=N
         checkpoint_path.unlink()
     return {
         "manifest_file": str(output_file), "total": len(entries),
-        "translated": len(jobs),
+        # Only requests that actually produced an accepted translation count as
+        # translated. Requests that exhausted the quality gate are reported
+        # separately and must not inflate this number.
+        "translated": resumed + completed,
         "resumed": resumed,
+        "quality_failed_requests": quality_failed_requests,
         "deduplicated_entries": output["translation"]["deduplicated_entries"],
         "already_target": sum(entry.get("translation_request_id") == "already-target"
                               for entry in entries),

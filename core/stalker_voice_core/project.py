@@ -562,11 +562,17 @@ class ProjectStore:
                     (project_id, item_id, item.get("source_path"), audio_rel, item.get("role"),
                      stage, item.get("status", "pending"), canonical_json(metadata), now))
             ids = [str(item.get("item_id") or "") for item in items]
+            # An empty item list is an explicit "clear this stage": remove all
+            # existing rows so stale entries cannot survive an empty scan.
             if ids:
                 marks = ",".join("?" for _ in ids)
                 self._db.execute(
                     "DELETE FROM items WHERE project_id=? AND stage=? AND item_id NOT IN (%s)" % marks,
                     (project_id, stage, *ids))
+            else:
+                self._db.execute(
+                    "DELETE FROM items WHERE project_id=? AND stage=?",
+                    (project_id, stage))
 
     def list_items(self, project_id, stage=None, status=None):
         query = "SELECT * FROM items WHERE project_id=?"

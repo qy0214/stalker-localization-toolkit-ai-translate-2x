@@ -363,6 +363,17 @@ class VoiceProjectPipelineTests(unittest.TestCase):
             "item_id": items[0]["item_id"], "audio_rel": items[0]["audio_rel"]}])
         self.assertEqual(self.store.list_items(project["id"])[0]["status"], "done")
 
+    def test_upsert_items_empty_list_clears_stage(self):
+        """空扫描结果必须清空该阶段条目，不能残留上一次的旧条目。"""
+        project = self.create()
+        self.store.upsert_items(project["id"], "index", [
+            {"item_id": "old-1", "audio_rel": "dialog/old.ogg"},
+            {"item_id": "old-2", "audio_rel": "dialog/old2.ogg"},
+        ])
+        self.assertEqual(len(self.store.list_items(project["id"], stage="index")), 2)
+        self.store.upsert_items(project["id"], "index", [])
+        self.assertEqual(self.store.list_items(project["id"], stage="index"), [])
+
     def test_diagnostics_package_is_metadata_only_and_redacted(self):
         project = self.create({"api_key": "sk-diagnosticsecret123456"})
         secret = "sk-diagnosticsecret123456"

@@ -407,6 +407,10 @@ def _configure_launch(report: dict) -> list[object]:
     if hasattr(os, "add_dll_directory"):
         payload = root / report["components"][report["selected_component"]]["payload_root"]
         candidates = [
+            # base 根目录的 bin/cuda 装着 ctranslate2/faster-whisper 需要的
+            # CUDA DLL；选独立加速组件后 payload 指向 components/.../payload，
+            # 不再覆盖它，必须无条件加入，否则 Windows 上 GPU 转写加载失败。
+            root / "bin/cuda",
             payload / "bin", payload / "bin/cuda",
             payload / "runtime/Lib/site-packages/torch/lib",
             *sorted((payload / "runtime/Lib/site-packages/nvidia").glob("*/lib")),

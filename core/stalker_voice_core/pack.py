@@ -356,6 +356,9 @@ def pack_voice_mod(wav_dir, game_root, mod_name, *, ffmpeg=None, ffprobe=None,
                 resumed += 1
                 continue
         target.parent.mkdir(parents=True, exist_ok=True)
+        # Remember whether a usable target already existed before this attempt.
+        # A re-encode failure must not destroy the previous successful audio.
+        target_existed_before = target.is_file()
         temporary = None
         adjusted = None
         try:
@@ -391,7 +394,10 @@ def pack_voice_mod(wav_dir, game_root, mod_name, *, ffmpeg=None, ffprobe=None,
             entry.update(status="failed", error=f"{type(exc).__name__}: {str(exc)[:300]}",
                          wav_sha1=wav_hash, updated=now)
             failed += 1
-            if target.exists():
+            # Only clean up a target created by this attempt. Keep any file
+            # that was already present so a failed re-encode cannot destroy
+            # previously generated, usable audio.
+            if not target_existed_before and target.exists():
                 target.unlink()
             continue
         finally:
@@ -507,24 +513,48 @@ def validate_voice_mod(mod_root, expected_paths=None, ffprobe=None):
     return report
 
 
+def _atomic_zip_write(archive_path, entries):
+    """把 (source, arcname) 序列写入 ZIP(stored) 并原子替换目标。
+
+    固定 "<target>.part" 在多 worker/进程同时打包同一目标时会互相覆盖或
+    unlink 对方的临时文件。这里在目标目录用 mkstemp 建唯一临时文件，写完
+    完整 payload 再 os.replace 原子替换；Windows 目标被短暂锁住时退避重试。
+    """
+    archive_path = Path(archive_path).expanduser().resolve()
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix="." + archive_path.name + ".", suffix=".part",
+        dir=str(archive_path.parent))
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    try:
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED,
+                             allowZip64=True) as archive:
+            for source, arcname in entries:
+                archive.write(source, arcname)
+        for attempt in range(6):
+            try:
+                os.replace(temporary, archive_path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
 def archive_voice_mod(mod_root, archive_path):
     mod_root = Path(mod_root).expanduser().resolve()
     archive_path = Path(archive_path).expanduser().resolve()
     report = validate_voice_mod(mod_root)
     if report["critical"]:
         raise ValueError("MOD 验收未通过，拒绝归档：%d 个关键问题" % report["critical"])
-    archive_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = archive_path.with_suffix(archive_path.suffix + ".part")
     files = sorted(path for path in mod_root.rglob("*") if path.is_file())
-    try:
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED,
-                             allowZip64=True) as archive:
-            for path in files:
-                archive.write(path, Path(mod_root.name) / path.relative_to(mod_root))
-        os.replace(temporary, archive_path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
+    _atomic_zip_write(
+        archive_path,
+        ((path, Path(mod_root.name) / path.relative_to(mod_root)) for path in files))
     digest = _sha256_file(archive_path)
     archive_path.with_suffix(archive_path.suffix + ".sha256").write_text(
         f"{digest}  {archive_path.name}\n", encoding="ascii")
@@ -740,13 +770,10 @@ def _preview_zip(preview_dir, preview_mod_name, snapshot_index, preview_root,
         top_name = Path(preview_root).name
         archive_path = preview_dir / (
             "%s_%06d.zip" % (preview_mod_name, snapshot_index))
-        temporary = archive_path.with_suffix(archive_path.suffix + ".part")
         files = sorted(path for path in preview_root.rglob("*") if path.is_file())
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED,
-                             allowZip64=True) as archive:
-            for path in files:
-                archive.write(path, Path(top_name) / path.relative_to(preview_root))
-        os.replace(temporary, archive_path)
+        _atomic_zip_write(
+            archive_path,
+            ((path, Path(top_name) / path.relative_to(preview_root)) for path in files))
         digest = _sha256_file(archive_path)
         archive_path.with_suffix(archive_path.suffix + ".sha256").write_text(
             f"{digest}  {archive_path.name}\n", encoding="ascii")

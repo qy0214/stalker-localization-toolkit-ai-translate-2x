@@ -69,8 +69,9 @@ for prod, ver in versions.items():
 if compat.get("pending_products"):
     issues.append("compatibility pending 未清空: %s" % compat["pending_products"])
 # 5) train 元数据
-if train.get("tag") != "suite-v2026.11.30":
-    issues.append("列车 tag 异常: %s" % train.get("tag"))
+expected_tag = "suite-v" + compat["release_train"]
+if train.get("tag") != expected_tag:
+    issues.append("列车 tag 异常: %s ≠ %s" % (train.get("tag"), expected_tag))
 if len(train["products"]) != 6:
     issues.append("列车产品数 %d ≠ 6" % len(train["products"]))
 

@@ -1,7 +1,7 @@
 # STALKER AI Translate Suite 发布列车
 
-- Release train：`2026.11.30`
-- Git tag：`suite-v2026.11.30`
+- Release train：`2026.12.03`
+- Git tag：`suite-v2026.12.03`
 - 共享 core：`1.0.4`
 
 ## 产品与资产
@@ -18,8 +18,8 @@
 | mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.manifest.json` | 6679 | `81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014351 | `137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f` |
-| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.zip` | 1253754 | `da38e75bbe27a3c13cbd71c2a180b3d5998984fbf6091e2bb1797d1be46d0f10` |
-| zh_voice | 0.3.7 | `dist/zh_voice_plugin_0.3.7.manifest.json` | 465 | `ebf057afd5df16ffa4acff7f69b2b8ef642deb90f6cd34df0d6ea01d4e586256` |
+| zh_voice | 0.3.8 | `dist/zh_voice_plugin_0.3.8.zip` | 1254999 | `550368bfd0045297cce09ae621e7d349cc3d17b2abd5eca2c5eafbedcc9a0bfc` |
+| zh_voice | 0.3.8 | `dist/zh_voice_plugin_0.3.8.manifest.json` | 465 | `b3b91c9ebb3deffb255a32bbdd3456f0cd18f359e850c37f9fd45e47c75af590` |
 
 ## 兼容矩阵
 
@@ -31,8 +31,8 @@
 | mcp_hermes | 1.1.14 |
 | mcp_online | 0.3.3 |
 | skill | 0.3.3 |
-| core | 1.0.3 |
-| zh_voice | 0.3.7 |
+| core | 1.0.4 |
+| zh_voice | 0.3.8 |
 | Python core | >=3.11 |
 | Python plugin_2x | host-managed |
 | Python plugin_1_9x | host-managed |

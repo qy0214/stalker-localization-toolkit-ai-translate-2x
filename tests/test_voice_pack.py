@@ -20,8 +20,8 @@ sys.path.insert(0, str(ROOT / "core"))
 sys.dont_write_bytecode = True
 
 from stalker_voice_core.pack import (  # noqa: E402
-    archive_voice_mod, load_manifest, pack_voice_mod, probe_duration,
-    validate_voice_mod)
+    _atomic_zip_write, archive_voice_mod, load_manifest, pack_voice_mod,
+    probe_duration, validate_voice_mod)
 
 
 class VoicePackTests(unittest.TestCase):
@@ -144,6 +144,41 @@ class VoicePackTests(unittest.TestCase):
         self.assertEqual(result["failed"], 2)
         self.assertTrue(all("-af" not in command for command in calls))
 
+    def test_failed_reencode_keeps_existing_target_audio(self):
+        """重编码失败不得删除上一次已成功生成的目标音频。"""
+        from unittest.mock import call
+
+        # 先正常生成一版，得到目标路径与可用旧文件。
+        calls = []
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=self._runner(calls)):
+            first = pack_voice_mod(str(self.wav), str(self.game), "NS7",
+                                   ffmpeg="ffmpeg", ffprobe="ffprobe")
+        self.assertEqual(first["generated"], 2)
+        manifest = load_manifest(str(
+            self.game / "MODS" / "ZH_Voice_NS7" / "voice_manifest.json"))
+        generated = [e for e in manifest["entries"] if e.get("status") == "generated"]
+        self.assertTrue(generated)
+        target = self.game / "MODS" / "ZH_Voice_NS7" / "gamedata" / "sounds" / \
+            generated[0]["sound"]
+        old_bytes = target.read_bytes()
+        self.assertTrue(old_bytes)
+
+        # 改动源 wav，令 wav_sha1 变化以绕过 resume，强制重新编码。
+        for wav in self.wav.glob("*.wav"):
+            wav.write_bytes(wav.read_bytes() + b"-changed")
+
+        # 第二次：ffprobe 仍可用，但 ffmpeg 编码失败。旧目标必须保留。
+        def fail_encode(argv, **_kwargs):
+            if "-show_entries" in argv:
+                return subprocess.CompletedProcess(argv, 0, stdout="2.0\n", stderr="")
+            return subprocess.CompletedProcess(argv, 1, stdout="", stderr="encode failed")
+
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=fail_encode):
+            second = pack_voice_mod(str(self.wav), str(self.game), "NS7",
+                                    ffmpeg="ffmpeg", ffprobe="ffprobe")
+        self.assertEqual(second["failed"], 2)
+        self.assertEqual(target.read_bytes(), old_bytes)
+
     def test_path_traversal_and_unsafe_mod_name_are_rejected(self):
         with open(self.wav / "_index.csv", "w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=["wav", "sound", "char", "line"])
@@ -210,6 +245,31 @@ class VoicePackTests(unittest.TestCase):
         with zipfile.ZipFile(archive) as zf:
             self.assertIn("ZH_Voice_WAVTEST/gamedata/sounds/dialog/wolf/line.wav",
                           zf.namelist())
+
+    def test_atomic_zip_write_concurrent_writers_do_not_race(self):
+        """多个 worker 同时打包同一目标：唯一临时文件 + 原子替换，不留 .part。"""
+        from concurrent.futures import ThreadPoolExecutor
+
+        source_dir = self.root / "src"
+        source_dir.mkdir()
+        payload = source_dir / "payload.txt"
+        payload.write_text("voice", encoding="utf-8")
+        target = self.root / "out" / "voice.zip"
+
+        def write_once(index):
+            _atomic_zip_write(target, ((payload, "payload_%d.txt" % index),))
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(write_once, range(8)))
+
+        self.assertTrue(target.is_file())
+        with zipfile.ZipFile(target) as zf:
+            names = zf.namelist()
+            self.assertEqual(len(names), 1, names)
+            self.assertTrue(names[0].startswith("payload_"), names)
+            self.assertEqual(zf.read(names[0]), b"voice")
+        leftovers = [p for p in target.parent.glob(".*part") if p.is_file()]
+        self.assertEqual(leftovers, [], leftovers)
 
     def test_staging_failure_keeps_previous_mod(self):
         final = self.game / "MODS" / "ZH_Voice_NS7"
