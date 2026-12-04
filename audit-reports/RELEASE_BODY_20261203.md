@@ -1,6 +1,6 @@
 # STALKER AI Translate Suite · suite-v2026.12.03（六合一）
 
-六个产品统一发布列车，按迭代日期递进（上一列车 `suite-v2026.11.30` 保留作历史快照）。**共享 core 1.0.4**；中文语音工坊 **0.3.8**——面向任意 X-Ray/IX-Ray MOD 的汉语语音工具（克隆原角色音色生成中文语音并回写游戏语音树）。
+六个产品统一发布列车，按迭代日期递进（上一列车 `suite-v2026.11.30` 保留作历史快照）。**共享 core 1.0.4**；中文语音工坊 **0.3.9**——面向任意 X-Ray/IX-Ray MOD 的汉语语音工具（克隆原角色音色生成中文语音并回写游戏语音树）。
 
 ## 下载
 
@@ -11,22 +11,20 @@
 | `stalker-translate-MCP-1.1.14.zip` | Hermes MCP（完整离线作业） |
 | `stalker-translate-online-MCP-0.3.3.zip` | 通用在线 MCP / CLI |
 | `stalker-translate-skill-0.3.3.zip` | 通用翻译技能 |
-| `zh_voice_plugin_0.3.8.zip` | **中文语音工坊在线插件**（含 core 1.0.4） |
+| `zh_voice_plugin_0.3.9.zip` | **中文语音工坊在线插件**（含 core 1.0.4） |
 
 每个包均有同名 `.sha256` 旁车；插件/MCP/技能/语音另附 `.manifest.json` 发布清单。资产 SHA-256 与字节数逐项见仓库 `release_train.json` / `RELEASE_TRAIN.md`。
 
 ## 本轮修复
 
 - **共享 core 1.0.4**：`formats.translate_file` 并发写同一目标时不再共用固定 `.part`——目标目录唯一临时文件 + `os.replace` 原子替换 + Windows 锁退避；同步 4 份 vendored core。新增 8 线程并发回归。CI #97 三类失败（F821 未导入 `Any`、Windows 8.3 路径断言、`test_all.py` 首错即退）已修。
-- **中文语音工坊 0.3.8**（含 core 1.0.4）：
-  1. `pack.py` 归档/预览 ZIP 固定 `<target>.part` 改唯一临时文件 + 原子替换 + Windows 退避（与 core 1.0.4 同修法）；
-  2. 重编码失败只清理本次新建目标，保留上一次成功音频，不再误删可用旧文件；
-  3. `upsert_items([])` 显式清空该阶段旧条目，空扫描结果不再残留；
-  4. `_configure_launch` 无条件加入 base 根 `bin/cuda` 到 DLL 搜索目录，选独立加速组件时不再漏 CUDA12 转写 DLL；
-  5. 翻译 `translated` 只计成功请求（`resumed + completed`），质量失败单列 `quality_failed_requests`，不再虚报已翻译。
-- 离线包内共享 core 亦升至 **1.0.4**（此前 0.3.7 包内为 1.0.3），五项修复的 core 文件与仓库逐字节一致。
+- **中文语音工坊 0.3.9**（含 core 1.0.4）——状态一致性两项：
+  1. **配置变更触发重跑**：此前项目配置（游戏目录、MOD 来源、参考音等）变更后，已完成阶段一律复用旧产物——阶段完成时记录的 `config_hash` 从未被比对。现改为运行前比对，失配阶段及其**下游级联失效重跑**，旧产物不再冒充当前配置的结果。
+  2. **组包镜像当前索引**：组包启用 staging 时复制现有 MOD 并按当前 `_index.csv` 更新，但清单中已删除的条目与对应旧音频仍会残留并被发布。现改为镜像当前索引——不在索引中的旧条目从 manifest 移除、旧音频删除并清理空目录。
+- **中文语音工坊 0.3.8**——并发/统计五项：归档与预览 ZIP 固定 `<target>.part` 改唯一临时文件 + 原子替换；重编码失败只清理本次新建目标（保留上一次成功音频）；`upsert_items([])` 显式清空该阶段旧条目；选独立加速组件时无条件加入 base 根 `bin/cuda` DLL 搜索目录；翻译 `translated` 只计成功请求，质量失败单列 `quality_failed_requests`。
+- 离线包内共享 core 亦为 **1.0.4**，五项 0.3.8 修复与两项 0.3.9 修复的 core 文件与仓库逐字节一致。
 
-## 中文语音工坊亮点（0.3.8）
+## 中文语音工坊亮点（0.3.9）
 
 - **tkui 原生界面**：零浏览器依赖，tkinter 优先 → WebUI 降级；固定端口 51047 + 自动弹浏览器
 - **ASR 防幻听五件套** + 源语言固定下拉：低置信丢弃、非语音阈值、压缩比、热词注入
@@ -40,7 +38,7 @@
 
 ## 完全离线包（另有分发）
 
-`zh_voice_offline_full_0.3.8.zip`（约 8.2GB，8,236,945,735 字节，SHA-256 `163051872c5faa14412ee89be83f3b2169b5579476f5dc9af85d60d9b1e4f49b`，46867 文件）三组件 CPU/CUDA12/Vulkan，内含 Python/torch/Qwen3-TTS 0.6B/Whisper/翻译引擎与模型/ffmpeg/xrkit/JSGME/tkinter，解压双击即用、零联网。**超出 GitHub 单文件上限，通过网盘或直接拷贝分发**；启动 BAT 冒烟与离线预检均为 ready。
+`zh_voice_offline_full_0.3.9.zip`（约 8.2GB，8,236,947,416 字节，SHA-256 `8451cfc687657feb62d92bf16392e17e9100bb928f54f01226171d6ebdd6034d`，46867 文件）三组件 CPU/CUDA12/Vulkan，内含 Python/torch/Qwen3-TTS 0.6B/Whisper/翻译引擎与模型/ffmpeg/xrkit/JSGME/tkinter，解压双击即用、零联网。**超出 GitHub 单文件上限，通过网盘或直接拷贝分发**；启动 BAT 冒烟与离线预检均为 ready。
 
 ## 已知边界
 
