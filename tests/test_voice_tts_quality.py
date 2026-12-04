@@ -393,6 +393,57 @@ class VoiceTTSQualityTests(unittest.TestCase):
         self.assertEqual(inspect_tts_output(zero)["reason"], "zero_duration")
         self.assertEqual(inspect_tts_output(invalid)["reason"], "decode_failed")
 
+    def test_wav_rms_dbfs_matches_known_amplitude_across_widths(self):
+        """WAV RMS 必须按样本口径换算 dBFS，不得被字节分母压低。
+
+        audioop.rms() 返回原始整数值域（16-bit 为 0..32768），配合
+        full_scale = 1 << (8*width-1) 才是正确的 dBFS 换算；块权重用字节数
+        时，字节数 = 样本数 x 宽度 x 声道数 对所有块同比例，比例因子在
+        能量与计数中相消，结果与逐样本统计一致。此测试锁死该口径，防止
+        日后被误改成"除以样本宽度"而压低 RMS。
+        """
+        import math
+        import struct
+
+        cases = ((2, 1, 16384), (2, 2, 16384), (4, 1, 2147483647))
+        for width, channels, amplitude in cases:
+            path = self.root / ("tone_w%d_c%d.wav" % (width, channels))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with wave.open(str(path), "wb") as handle:
+                handle.setnchannels(channels)
+                handle.setsampwidth(width)
+                handle.setframerate(16000)
+                if width == 2:
+                    frame = struct.pack("<h", amplitude) * channels
+                else:
+                    frame = struct.pack("<i", amplitude) * channels
+                handle.writeframes(frame * 8000)
+            report = inspect_tts_output(path)
+            full_scale = float(1 << (8 * width - 1))
+            expected = 20.0 * math.log10(amplitude / full_scale)
+            self.assertIsNotNone(report.get("rms_dbfs"), report)
+            self.assertAlmostEqual(report["rms_dbfs"], expected, places=4,
+                                   msg="width=%d ch=%d" % (width, channels))
+            # 已知振幅的正常语音绝不能被判成近静音。
+            self.assertNotEqual(report.get("reason"), "near_silence", report)
+
+    def test_quiet_but_valid_voice_is_not_flagged_near_silence(self):
+        """-24 dBFS 的轻声语音必须通过静音闸门（回归：RMS 分母写错会误判）。"""
+        import math
+        import struct
+
+        amplitude = int(32768 * (10 ** (-24.0 / 20.0)))
+        path = self.root / "quiet.wav"
+        with wave.open(str(path), "wb") as handle:
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(16000)
+            handle.writeframes(struct.pack("<h", amplitude) * 16000)
+        report = inspect_tts_output(path)
+        self.assertIsNotNone(report.get("rms_dbfs"), report)
+        self.assertAlmostEqual(report["rms_dbfs"], -24.0, places=1, msg=report)
+        self.assertNotEqual(report.get("reason"), "near_silence", report)
+
     def test_cancel_before_synthesis_writes_report_and_empty_index(self):
         self.write_manifest([{"text": "取消。"}])
         cancel = threading.Event()

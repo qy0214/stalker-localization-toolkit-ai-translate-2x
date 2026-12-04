@@ -30,6 +30,15 @@ STAGE_ORDER = (
 )
 
 
+def _downstream_map():
+    """阶段 -> 直接下游阶段集合，用于失效级联。"""
+    mapping: dict[str, set] = {name: set() for name in STAGE_ORDER}
+    for name, definition in DEFINITIONS.items():
+        for parent in definition.requires:
+            mapping.setdefault(parent, set()).add(name)
+    return mapping
+
+
 class StageCancelled(Exception):
     pass
 
@@ -79,11 +88,12 @@ class PipelineResult:
     stages: list = field(default_factory=list)
     blocked: list = field(default_factory=list)
     cancelled: bool = False
+    invalidated: list = field(default_factory=list)
 
     def as_dict(self):
         return {"project_id": self.project_id, "status": self.status,
                 "stages": self.stages, "blocked": self.blocked,
-                "cancelled": self.cancelled}
+                "cancelled": self.cancelled, "invalidated": self.invalidated}
 
 
 DEFINITIONS = {
@@ -798,6 +808,12 @@ class PipelineRunner:
         cancel = cancel or threading.Event()
         result = PipelineResult(project_id, "completed")
         dependency_failed = False
+        # 配置变更后，旧的完成阶段不再代表当前配置：先失效它们（含下游），
+        # 否则会一直复用上一次的发现/索引/翻译产物。
+        invalidated = self.store.invalidate_stale_stages(
+            project_id, downstream_of=_downstream_map())
+        if invalidated:
+            result.invalidated = list(invalidated)
         for name in selected:
             definition = DEFINITIONS[name]
             row = self.store.get_stage(project_id, name)

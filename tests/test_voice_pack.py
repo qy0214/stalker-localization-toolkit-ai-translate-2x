@@ -246,6 +246,36 @@ class VoicePackTests(unittest.TestCase):
             self.assertIn("ZH_Voice_WAVTEST/gamedata/sounds/dialog/wolf/line.wav",
                           zf.namelist())
 
+    def test_repack_drops_entries_removed_from_index(self):
+        """索引删除一条后重新组包：旧条目与旧音频都不得残留在 MOD 中。"""
+        calls = []
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=self._runner(calls)):
+            first = pack_voice_mod(str(self.wav), str(self.game), "NS7",
+                                   ffmpeg="ffmpeg", ffprobe="ffprobe")
+        self.assertEqual(first["generated"], 2)
+        mod_root = self.game / "MODS" / "ZH_Voice_NS7"
+        removed = mod_root / "gamedata/sounds/characters_voice/freedom/sidorovich/task.ogg"
+        self.assertTrue(removed.is_file())
+
+        # 从索引中删除该条（模拟用户删掉一条台词后重新组包）。
+        index_path = self.wav / "_index.csv"
+        kept = [line for line in index_path.read_text(encoding="utf-8").splitlines()
+                if "b.wav" not in line]
+        index_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+        calls.clear()
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=self._runner(calls)):
+            second = pack_voice_mod(str(self.wav), str(self.game), "NS7",
+                                    ffmpeg="ffmpeg", ffprobe="ffprobe")
+        self.assertEqual(second["generated"], 1)
+        # 旧条目既不在 manifest 里，旧音频文件也必须删除。
+        manifest = load_manifest(str(mod_root / "voice_manifest.json"))
+        sounds = {entry["sound"] for entry in manifest["entries"]}
+        self.assertNotIn("characters_voice/freedom/sidorovich/task.ogg", sounds)
+        self.assertFalse(removed.exists(), "旧音频文件必须随条目一起清理")
+        validation = validate_voice_mod(mod_root)
+        self.assertEqual(validation["critical"], 0, validation)
+
     def test_atomic_zip_write_concurrent_writers_do_not_race(self):
         """多个 worker 同时打包同一目标：唯一临时文件 + 原子替换，不留 .part。"""
         from concurrent.futures import ThreadPoolExecutor

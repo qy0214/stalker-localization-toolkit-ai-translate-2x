@@ -8,6 +8,8 @@
 
 ## 版本迭代（明细）
 
+- **zh_voice 0.3.9（2026.12.04，suite-v2026.12.03 列车）**：状态一致性两项修复。① **配置变更不触发重跑**：项目配置（游戏目录、MOD 来源、参考音等）变更后，已完成阶段此前一律复用旧产物——阶段完成时写入的 `config_hash` 从未被比对。现改为运行前比对阶段快照的 `config_hash`，失配阶段及其**下游级联失效**（`invalidate_stale_stages`），旧产物不再冒充当前配置的结果。② **组包旧内容残留**：组包启用 staging 时复制现有 MOD 并按当前 `_index.csv` 更新，但清单中已删除的条目与对应旧音频仍会残留并被发布。现改为**镜像当前索引**——不在索引中的旧条目从 manifest 移除、旧音频文件删除并清理空目录。审查另提出「WAV RMS 分母按字节累计会压低电平」，经 16-bit 单/双声道与 32-bit 已知振幅实测（−6.0206 / −24 dBFS 精确复现理论值）判定为**不成立**：`audioop.rms()` 返回原始整数值域，配合 `full_scale=1<<(8*width-1)` 换算正确，字节权重因子在能量与计数中相消；已加回归锁死该口径，防止日后被误"修正"成误判近静音。
+
 - **zh_voice 0.3.8（2026.12.03，suite-v2026.12.03 列车）**：语音链五项并发/统计修复，随包 core 1.0.4。① `pack.py` 归档 `archive_voice_mod` 与预览 `_preview_zip` 的固定 `<target>.part` 改目标目录唯一临时文件（`mkstemp`）+ `os.replace` 原子替换 + Windows 锁退避，与 core 1.0.4 同修法，新增 8 线程并发写回归；② 重编码失败只清理本次新建目标，保留上一次成功音频（`target_existed_before` 判定）；③ `ProjectStore.upsert_items([])` 由“不删除”改为显式清空该阶段旧条目，空扫描不再残留；④ `_configure_launch` 的 DLL 搜索目录无条件加入 base 根 `bin/cuda`，选独立加速组件时不再漏 CUDA12 转写 DLL；⑤ `translate_manifest` 返回 `translated` 由 `len(jobs)` 改为 `resumed + completed`（仅成功请求），质量失败单列 `quality_failed_requests`，不虚报已翻译。在线包与三组件离线完整包同步升 0.3.8，离线包内 core 亦升至 1.0.4。列车由 suite-v2026.11.30 递进为 suite-v2026.12.03（旧列车保留作历史快照）。
 
 - **core 1.0.4 / 2.0.32 / 1.9.29 / Hermes 1.1.14 / online·skill 0.3.3（2026.12.03，suite-v2026.12.03 列车）**：修复 `formats.translate_file` 并发写同一目标时共用固定 `<target>.part` 的竞态——改为在目标目录用 `tempfile.mkstemp` 建唯一临时文件、写完 `os.replace` 原子替换并保证异常清理；同步到四份 vendored core。CI：`Any` 未导入（F821×3）、Windows 8.3 短路径导致的两处资产路径断言、`test_all.py` 首个失败即退出掩盖完整失败面均已修复；tkui 测试在无 tkinter 环境正确跳过。语音工坊 0.3.7 不调用该接口，版本与 8.2GB 离线包不变。

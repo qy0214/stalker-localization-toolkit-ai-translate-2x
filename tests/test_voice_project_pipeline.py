@@ -363,6 +363,35 @@ class VoiceProjectPipelineTests(unittest.TestCase):
             "item_id": items[0]["item_id"], "audio_rel": items[0]["audio_rel"]}])
         self.assertEqual(self.store.list_items(project["id"])[0]["status"], "done")
 
+    def test_config_change_invalidates_done_stages_and_downstream(self):
+        """配置变更后，已完成阶段与下游必须失效重跑，不得复用旧产物。"""
+        project = self.create()
+        calls = []
+        runner = PipelineRunner(self.store, handlers=self.fake_handlers(calls))
+        first = runner.run(project["id"], ["discover", "preflight", "extract"])
+        self.assertEqual(first["status"], "completed", first)
+        self.assertIn("discover", calls)
+        self.assertIn("preflight", calls)
+        self.assertIn("extract", calls)
+
+        # 什么都不改 → 阶段复用，不重跑。
+        calls.clear()
+        second = runner.run(project["id"], ["discover", "preflight", "extract"])
+        self.assertEqual(calls, [], calls)
+        self.assertTrue(all(stage.get("reused") for stage in second["stages"]))
+
+        # 改配置（换 MOD 来源目录）→ 阶段与下游失效，必须重跑。
+        other = self.root / "other_src"
+        other.mkdir()
+        self.store.update_project(project["id"], config={"mod_roots": [str(other)]})
+        calls.clear()
+        third = runner.run(project["id"], ["discover", "preflight", "extract"])
+        self.assertIn("discover", calls)
+        self.assertIn("preflight", calls)
+        self.assertIn("extract", calls)
+        self.assertTrue(third["invalidated"], third)
+        self.assertIn("discover", third["invalidated"])
+
     def test_upsert_items_empty_list_clears_stage(self):
         """空扫描结果必须清空该阶段条目，不能残留上一次的旧条目。"""
         project = self.create()

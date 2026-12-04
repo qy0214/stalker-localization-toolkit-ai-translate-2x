@@ -18,8 +18,8 @@
 | mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.manifest.json` | 6679 | `81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014351 | `137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f` |
-| zh_voice | 0.3.8 | `dist/zh_voice_plugin_0.3.8.zip` | 1254999 | `550368bfd0045297cce09ae621e7d349cc3d17b2abd5eca2c5eafbedcc9a0bfc` |
-| zh_voice | 0.3.8 | `dist/zh_voice_plugin_0.3.8.manifest.json` | 465 | `b3b91c9ebb3deffb255a32bbdd3456f0cd18f359e850c37f9fd45e47c75af590` |
+| zh_voice | 0.3.9 | `dist/zh_voice_plugin_0.3.9.zip` | 1256658 | `c48c2e462c8f170eb0755410a29506cfa3ddea2294265afb77e131818c3f441f` |
+| zh_voice | 0.3.9 | `dist/zh_voice_plugin_0.3.9.manifest.json` | 465 | `9b370cddc286afa3b8183827f7332a3c093e27f3b96bf9209ebf68667b7d1992` |
 
 ## 兼容矩阵
 
@@ -32,7 +32,7 @@
 | mcp_online | 0.3.3 |
 | skill | 0.3.3 |
 | core | 1.0.4 |
-| zh_voice | 0.3.8 |
+| zh_voice | 0.3.9 |
 | Python core | >=3.11 |
 | Python plugin_2x | host-managed |
 | Python plugin_1_9x | host-managed |

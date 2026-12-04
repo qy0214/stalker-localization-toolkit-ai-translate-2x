@@ -1,7 +1,7 @@
 {
   "id": "zh_voice",
   "name": "STALKER 中文语音工坊",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "status": "active",
   "entry": "plugins/zh_voice/plugin.py",
   "web_entry": "core/stalker_voice_core/webui.py",
@@ -9,8 +9,8 @@
   "host_api": 1,
   "core": "1.0.4",
   "asset_source": null,
-  "package": "dist/zh_voice_plugin_0.3.8.zip",
-  "release_manifest": "dist/zh_voice_plugin_0.3.8.manifest.json",
+  "package": "dist/zh_voice_plugin_0.3.9.zip",
+  "release_manifest": "dist/zh_voice_plugin_0.3.9.manifest.json",
   "source_snapshot": "canonical core/stalker_voice_core + core/stalker_translate_core + plugins/zh_voice",
   "capabilities": [
     "轻量在线插件：完整共享 core 与下载器，不内置 runtime、模型或二进制工具链",
@@ -36,5 +36,5 @@
     "第二个不同结构 MOD 全流程金标",
     "Vulkan 真实硬件推理矩阵验收"
   ],
-  "release_note": "0.3.8 修复五项：① pack.py 归档/预览 ZIP 固定 <target>.part 并发竞态改唯一临时文件 + os.replace + Windows 锁退避；② 重编码失败误删上一次成功音频，改为仅清理本次新建目标；③ upsert_items 空列表不清旧条目，改为显式清空该阶段；④ 选独立加速组件漏加 base 根 bin/cuda DLL 搜索目录，改为无条件加入；⑤ 翻译 translated 统计把质量失败算作已翻译，改为仅计成功（resumed+completed）并单列 quality_failed_requests。0.3.7 修复全流程 BUG：游戏根空值误落 CWD、_index.csv 非原子写、queued 取消被覆盖、UI 取消误报完成、组包错误诊断、6GB 选档回退、尾空格路径、输出盘写权限预检、ASR 取消事件透传，以及任意 MOD/引擎的通用识别（不依赖固定 EXE 名）。"
+  "release_note": "0.3.9 修复配置变更不触发重跑与组包旧内容残留：① 项目配置（游戏目录/MOD 来源/参考音等）变更后，已完成阶段不再复用旧产物——按阶段快照的 config_hash 比对，失配阶段及其下游级联失效重跑；② 组包改为镜像当前 _index.csv：已不在索引中的旧条目从 manifest 移除，对应旧音频一并删除，不再随包发布残留语音。0.3.8 修复五项：① pack.py 归档/预览 ZIP 固定 <target>.part 并发竞态改唯一临时文件 + os.replace + Windows 锁退避；② 重编码失败误删上一次成功音频，改为仅清理本次新建目标；③ upsert_items 空列表不清旧条目，改为显式清空该阶段；④ 选独立加速组件漏加 base 根 bin/cuda DLL 搜索目录，改为无条件加入；⑤ 翻译 translated 统计把质量失败算作已翻译，改为仅计成功（resumed+completed）并单列 quality_failed_requests。"
 }

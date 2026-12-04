@@ -348,6 +348,77 @@ class ProjectStore:
             return [self._stage_row(r) for r in self._db.execute(
                 "SELECT * FROM stages WHERE project_id=? ORDER BY position,name", (project_id,))]
 
+    def invalidate_stale_stages(self, project_id, downstream_of=None):
+        """把配置已变的已完成阶段重置为 pending，并级联失效其下游阶段。
+
+        阶段完成时会把当时的 ``config_hash`` 写进 input_snapshot。项目配置
+        （游戏目录、MOD 来源、参考音等）变更后，旧快照对应的产物不再代表当前
+        配置，必须重跑，否则会一直复用上一次的结果。
+
+        ``downstream_of`` 是阶段名到其下游阶段集合的映射（可传空）。
+        返回被失效的阶段名列表。
+        """
+        now = utc_now()
+        invalidated: list[str] = []
+        seen: set[str] = set()
+        with self.transaction():
+            project = self._project(project_id)
+            current_hash = project["config_hash"]
+            rows = {row["name"]: row for row in self.list_stages(project_id)}
+            for name, row in rows.items():
+                if row["status"] != "done":
+                    continue
+                snapshot = row.get("input") or {}
+                recorded = snapshot.get("config_hash") if isinstance(snapshot, dict) else None
+                # 旧数据没有记录 config_hash 的阶段无法判定，保持原状不误伤。
+                if recorded is None or recorded == current_hash:
+                    continue
+                self._db.execute(
+                    "UPDATE stages SET status='pending',error_code=NULL,error_message=NULL,"
+                    "finished_at=NULL,lease_owner=NULL,lease_until=NULL,run_id=NULL,"
+                    "input_snapshot=NULL,output_snapshot=NULL,updated_at=? "
+                    "WHERE project_id=? AND name=?", (now, project_id, name))
+                self._db.execute(
+                    "UPDATE items SET status='pending',error_code=NULL,error_message=NULL "
+                    "WHERE project_id=? AND stage=? AND status IN ('failed','cancelled')",
+                    (project_id, name))
+                self.event(project_id, name, code="STAGE_INVALIDATED",
+                           message="配置已变更，阶段需重跑",
+                           data={"recorded_config_hash": recorded,
+                                  "current_config_hash": current_hash})
+                invalidated.append(name)
+                seen.add(name)
+            # 级联：失效阶段的下游同样不再可信。
+            pending = list(invalidated)
+            while pending:
+                parent = pending.pop()
+                for child in (downstream_of or {}).get(parent, ()):
+                    if child in seen:
+                        continue
+                    child_row = rows.get(child)
+                    if child_row is None or child_row["status"] != "done":
+                        continue
+                    self._db.execute(
+                        "UPDATE stages SET status='pending',error_code=NULL,error_message=NULL,"
+                        "finished_at=NULL,lease_owner=NULL,lease_until=NULL,run_id=NULL,"
+                        "input_snapshot=NULL,output_snapshot=NULL,updated_at=? "
+                        "WHERE project_id=? AND name=?", (now, project_id, child))
+                    self._db.execute(
+                        "UPDATE items SET status='pending',error_code=NULL,error_message=NULL "
+                        "WHERE project_id=? AND stage=? AND status IN ('failed','cancelled')",
+                        (project_id, child))
+                    self.event(project_id, child, code="STAGE_INVALIDATED",
+                               message="上游阶段已失效，需重跑",
+                               data={"because": parent})
+                    invalidated.append(child)
+                    seen.add(child)
+                    pending.append(child)
+            if invalidated:
+                self._db.execute(
+                    "UPDATE projects SET status='active',updated_at=? WHERE id=?",
+                    (now, project_id))
+        return invalidated
+
     def claim_stage(self, project_id, stage, lease_seconds=300, owner=None):
         owner = owner or self.owner
         lease_seconds = max(1, float(lease_seconds))

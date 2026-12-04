@@ -31,7 +31,7 @@ from build_voice_offline import compose_offline_package  # noqa: E402
 INJECT_FILES = [
     "products/zh_voice/manifest.json",
     *("core/stalker_voice_core/" + name for name in (
-        "pack.py", "project.py", "offline.py", "translate.py",
+        "pack.py", "project.py", "offline.py", "translate.py", "pipeline.py",
     )),
 ]
 

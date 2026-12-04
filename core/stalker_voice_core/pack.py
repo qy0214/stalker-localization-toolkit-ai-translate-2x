@@ -264,6 +264,23 @@ def _encode_audio(source, target, ffmpeg):
             f"ffmpeg exit {proc.returncode}: {proc.stderr.strip()[-300:]}")
 
 
+def _prune_empty_dirs(root, directory):
+    """从 directory 向上清理空目录，直到 root 为止（不删除 root 本身）。"""
+    root = Path(root).resolve()
+    current = Path(directory)
+    while current.is_dir() and current.resolve() != root:
+        try:
+            next(current.iterdir())
+            return
+        except StopIteration:
+            pass
+        try:
+            current.rmdir()
+        except OSError:
+            return
+        current = current.parent
+
+
 def pack_voice_mod(wav_dir, game_root, mod_name, *, ffmpeg=None, ffprobe=None,
                    orig_root=None, cancel=None, progress=None, staging=False,
                    allow_failed_publish=False):
@@ -417,6 +434,27 @@ def pack_voice_mod(wav_dir, game_root, mod_name, *, ffmpeg=None, ffprobe=None,
             _atomic_json(manifest_path, manifest)
         if progress is not None:
             progress(index, len(rows), row["sound"])
+    # 镜像当前索引：上一版 manifest 中已不在本次 _index.csv 的条目必须移除，
+    # 否则被删掉的旧台词会连同旧音频继续发布进 MOD。
+    current_keys = {row["sound"].casefold() for row in rows}
+    stale_entries = [entry for entry in manifest["entries"]
+                     if str(entry.get("sound") or "").casefold() not in current_keys]
+    if stale_entries:
+        manifest["entries"] = [
+            entry for entry in manifest["entries"]
+            if str(entry.get("sound") or "").casefold() in current_keys]
+        for entry in stale_entries:
+            sound = str(entry.get("sound") or "")
+            if not sound:
+                continue
+            stale_target = (sounds_root / sound).resolve()
+            try:
+                stale_target.relative_to(sounds_root.resolve())
+            except ValueError:
+                continue
+            if stale_target.is_file():
+                stale_target.unlink()
+                _prune_empty_dirs(sounds_root, stale_target.parent)
     manifest["entries"] = sorted(manifest["entries"], key=lambda item: item["sound"])
     manifest["updated"] = now
     manifest["generated"] = sum(entry["status"] == "generated"
