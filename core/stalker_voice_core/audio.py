@@ -69,7 +69,7 @@ def _role(relative_path):
 
 
 def _content_hashes(path):
-    sha1, sha256 = hashlib.sha1(), hashlib.sha256()
+    sha1, sha256 = hashlib.sha1(usedforsecurity=False), hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             sha1.update(chunk)

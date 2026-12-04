@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T14:10:34+08:00",
+  "generated_at": "2026-12-04T15:31:40+08:00",
   "generation": 3,
   "scope": "六产品全量（plugin_2x/plugin_1_9x/mcp_hermes/mcp_online/skill/zh_voice）",
   "note": "与第一代运行时验证、第二代交叉比对完全不同的六种新角度",
@@ -30,14 +30,14 @@
       "ok": true,
       "findings": [],
       "blocking_count": 0,
-      "detail": "核对 7 个产品版本、15 个 CHANGELOG 日期、0.3.9 制品时间"
+      "detail": "核对 7 个产品版本、16 个 CHANGELOG 日期、0.3.10 制品时间"
     },
     {
       "method": "T5 发布态不变量",
       "ok": true,
       "findings": [],
       "blocking_count": 0,
-      "detail": "核对 6 产品四元组 + 16 条修复提交的升版闭环"
+      "detail": "核对 6 产品四元组 + 17 条修复提交的升版闭环"
     },
     {
       "method": "T6 隐私与路径边界",

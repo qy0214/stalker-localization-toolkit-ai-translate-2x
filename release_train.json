@@ -61,21 +61,21 @@
       ]
     },
     "mcp_online": {
-      "version": "0.3.3",
+      "version": "0.3.4",
       "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/stalker-translate-online-MCP-0.3.3.zip",
-          "size": 1000042,
-          "sha256": "8eb4abafeb858b5634ae3aef85525f96da304ffb7383455b4f4d852747c7fa72"
+          "path": "dist/stalker-translate-online-MCP-0.3.4.zip",
+          "size": 1000264,
+          "sha256": "5d78bfea2c43cf6a0c9cd533ef15c9435ffe6e6fb55d91d79d58f4f97306c4f5"
         },
         {
           "role": "manifest",
-          "path": "dist/stalker-translate-online-MCP-0.3.3.manifest.json",
+          "path": "dist/stalker-translate-online-MCP-0.3.4.manifest.json",
           "size": 6679,
-          "sha256": "81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a"
+          "sha256": "9aa52ef47abbf72844770f6ffdde065133494f7a5d3566fcdaf262d4d264c9ed"
         }
       ]
     },
@@ -99,21 +99,21 @@
       ]
     },
     "zh_voice": {
-      "version": "0.3.9",
+      "version": "0.3.10",
       "core": "1.0.4",
       "status": "active",
       "artifacts": [
         {
           "role": "package",
-          "path": "dist/zh_voice_plugin_0.3.9.zip",
-          "size": 1256658,
-          "sha256": "c48c2e462c8f170eb0755410a29506cfa3ddea2294265afb77e131818c3f441f"
+          "path": "dist/zh_voice_plugin_0.3.10.zip",
+          "size": 1256600,
+          "sha256": "ae9d16071124b9cd2740b08cc63660bab53ca526e4eaf2eec4477230ddce33aa"
         },
         {
           "role": "manifest",
-          "path": "dist/zh_voice_plugin_0.3.9.manifest.json",
-          "size": 465,
-          "sha256": "9b370cddc286afa3b8183827f7332a3c093e27f3b96bf9209ebf68667b7d1992"
+          "path": "dist/zh_voice_plugin_0.3.10.manifest.json",
+          "size": 468,
+          "sha256": "8f0efe6f850d403ecffd0ac544bacfe55e1ad999bad3376770ecad81b2057487"
         }
       ]
     }
@@ -125,10 +125,10 @@
       "plugin_2x": "2.0.32",
       "plugin_1_9x": "1.9.29",
       "mcp_hermes": "1.1.14",
-      "mcp_online": "0.3.3",
+      "mcp_online": "0.3.4",
       "skill": "0.3.3",
       "core": "1.0.4",
-      "zh_voice": "0.3.9"
+      "zh_voice": "0.3.10"
     },
     "python": {
       "core": ">=3.11",

@@ -32,6 +32,11 @@ def allowed_path(value: str | Path, cfg: Config, require_dir: bool = False) -> P
 def output_path(value: str | Path, input_dir: Path, cfg: Config) -> Path:
     path = Path(value).expanduser().resolve()
     allowed_path(path, cfg)
-    if path == input_dir or _within(input_dir, path):
+    # input_dir 必须同样 resolve 后再比较：Windows 8.3 短路径（如
+    # C:\Users\RUNNER~1\...）与长路径指向同一目录但字符串不同，若直接拿
+    # 已解析的 path 与未解析的 input_dir 比，"输出目录等于输入目录"这条
+    # 防护会被静默绕过。
+    resolved_input = Path(input_dir).expanduser().resolve()
+    if path == resolved_input or _within(resolved_input, path):
         raise SecurityError("输出目录不能等于输入目录或成为其祖先")
     return path

@@ -494,7 +494,8 @@ class VoiceTranslationPipelineTests(unittest.TestCase):
             str(output), str(self.root / "wav"), str(self.refs), tts)
         self.assertEqual(synthesized["generated"], 1)
         self.assertEqual(tts.calls[0][0], "你好，潜行者。")
-        self.assertEqual(tts.calls[0][2], str(self.root / "wav" / ("a" * 16 + ".wav")))
+        self.assertEqual(tts.calls[0][2],
+                         str((self.root / "wav" / ("a" * 16 + ".wav")).resolve()))
 
     def test_pipeline_quality_failure_marks_entry_failed_and_keeps_output(self):
         # 现行产品决策（0.3.2+）：质量失败标记条目 failed 并继续，

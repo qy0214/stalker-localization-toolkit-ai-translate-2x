@@ -197,17 +197,17 @@ class VoiceOfflinePackageTests(unittest.TestCase):
                 self.assertEqual(report["selected_backend"], expected)
                 if expected == "cpu":
                     self.assertEqual(
-                        Path(report["pythonpath"][0]),
-                        extracted / "runtime/Lib/site-packages",
+                        Path(report["pythonpath"][0]).resolve(),
+                        (extracted / "runtime/Lib/site-packages").resolve(),
                     )
                 else:
                     component = "offline-cuda12" if expected == "cuda" else (
                         "offline-" + expected
                     )
                     self.assertEqual(
-                        Path(report["pythonpath"][0]),
-                        extracted / "components" / component / "payload"
-                        / "runtime/Lib/site-packages",
+                        Path(report["pythonpath"][0]).resolve(),
+                        (extracted / "components" / component / "payload"
+                         / "runtime/Lib/site-packages").resolve(),
                     )
 
     def test_selected_component_and_missing_optional_components_are_explicit(self):

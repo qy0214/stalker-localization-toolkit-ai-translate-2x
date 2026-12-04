@@ -60,7 +60,7 @@ def safe_logical_path(value: str) -> str | None:
 
 
 def _hashes(path: str) -> tuple[str, str]:
-    sha1 = hashlib.sha1()
+    sha1 = hashlib.sha1(usedforsecurity=False)
     sha256 = hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -297,7 +297,8 @@ class ZipModAdapter(SourceAdapter):
                     if compute_hashes:
                         try:
                             with archive.open(info) as handle:
-                                one, two = hashlib.sha1(), hashlib.sha256()
+                                one, two = (hashlib.sha1(usedforsecurity=False),
+                                            hashlib.sha256())
                                 for chunk in iter(lambda: handle.read(1024 * 1024), b""):
                                     one.update(chunk)
                                     two.update(chunk)
@@ -348,7 +349,7 @@ class SevenZipModAdapter(SourceAdapter):
                     sha1 = sha256 = ""
                     if compute_hashes:
                         data = archive.read(targets=[name])[name]
-                        sha1 = hashlib.sha1(data).hexdigest()
+                        sha1 = hashlib.sha1(data, usedforsecurity=False).hexdigest()
                         sha256 = hashlib.sha256(data).hexdigest()
                     assets.append(Asset(
                         logical, self.path, self.kind, self.priority, self.name,

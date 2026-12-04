@@ -14,12 +14,12 @@
 | plugin_1_9x | 1.9.29 | `dist/ai_translate_plugin_v1.9.29.manifest.json` | 6182 | `827b48dde8e47ad6bb04c3ec4230ad25caa27fc920ebd0c351d545de69d553fb` |
 | mcp_hermes | 1.1.14 | `dist/stalker-translate-MCP-1.1.14.zip` | 12120282 | `bd03dcc0195d60d3e3899f2218a953be29fabcfebc2fd6636302ad78ffd66262` |
 | mcp_hermes | 1.1.14 | `dist/stalker-translate-MCP-1.1.14.manifest.json` | 7166 | `6f401846d78020768656bb6d34ebc85b805cbfa22ea519e441a9d4f1a0d9dd58` |
-| mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.zip` | 1000042 | `8eb4abafeb858b5634ae3aef85525f96da304ffb7383455b4f4d852747c7fa72` |
-| mcp_online | 0.3.3 | `dist/stalker-translate-online-MCP-0.3.3.manifest.json` | 6679 | `81bec2e551cf65682cd01fcb8879190965465a4ea396bc72138ae69cf5738b2a` |
+| mcp_online | 0.3.4 | `dist/stalker-translate-online-MCP-0.3.4.zip` | 1000264 | `5d78bfea2c43cf6a0c9cd533ef15c9435ffe6e6fb55d91d79d58f4f97306c4f5` |
+| mcp_online | 0.3.4 | `dist/stalker-translate-online-MCP-0.3.4.manifest.json` | 6679 | `9aa52ef47abbf72844770f6ffdde065133494f7a5d3566fcdaf262d4d264c9ed` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014351 | `137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887` |
 | skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f` |
-| zh_voice | 0.3.9 | `dist/zh_voice_plugin_0.3.9.zip` | 1256658 | `c48c2e462c8f170eb0755410a29506cfa3ddea2294265afb77e131818c3f441f` |
-| zh_voice | 0.3.9 | `dist/zh_voice_plugin_0.3.9.manifest.json` | 465 | `9b370cddc286afa3b8183827f7332a3c093e27f3b96bf9209ebf68667b7d1992` |
+| zh_voice | 0.3.10 | `dist/zh_voice_plugin_0.3.10.zip` | 1256600 | `ae9d16071124b9cd2740b08cc63660bab53ca526e4eaf2eec4477230ddce33aa` |
+| zh_voice | 0.3.10 | `dist/zh_voice_plugin_0.3.10.manifest.json` | 468 | `8f0efe6f850d403ecffd0ac544bacfe55e1ad999bad3376770ecad81b2057487` |
 
 ## 兼容矩阵
 
@@ -29,10 +29,10 @@
 | plugin_2x | 2.0.32 |
 | plugin_1_9x | 1.9.29 |
 | mcp_hermes | 1.1.14 |
-| mcp_online | 0.3.3 |
+| mcp_online | 0.3.4 |
 | skill | 0.3.3 |
 | core | 1.0.4 |
-| zh_voice | 0.3.9 |
+| zh_voice | 0.3.10 |
 | Python core | >=3.11 |
 | Python plugin_2x | host-managed |
 | Python plugin_1_9x | host-managed |

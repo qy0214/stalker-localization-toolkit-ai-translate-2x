@@ -47,6 +47,16 @@ def check(name, ok, detail=""):
     return ok
 
 
+def same_path(left, right):
+    """比较两条路径是否指向同一目录，忽略 Windows 8.3 短路径形式。
+
+    normcase 只统一大小写，不会把 C:\\Users\\RUNNER~1\\... 展开成长路径，
+    因此 CI 的短路径 TEMP 下会误判"不相等"。realpath 会解析短名与符号链接。
+    """
+    return os.path.normcase(os.path.realpath(str(left))) == \
+        os.path.normcase(os.path.realpath(str(right)))
+
+
 def load(path, name="ait"):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
@@ -196,8 +206,8 @@ with open(os.path.join(portable_dir, "portable.txt"), "w", encoding="utf-8") as 
     f.write("")
 mod_portable = load(os.path.join(portable_dir, "plugin.py"), "ait_portable")
 check("B8 portable.txt 存在时数据根切回插件 assets（绿色版）",
-      os.path.normcase(mod_portable._DATA_ROOT) == os.path.normcase(
-          os.path.join(portable_dir, "assets")),
+      same_path(mod_portable._DATA_ROOT,
+                os.path.join(portable_dir, "assets")),
       mod_portable._DATA_ROOT)
 
 # ---------------------------------------------------------------- C 只读位置可用
@@ -235,8 +245,7 @@ try:
 finally:
     os.makedirs, open = real_makedirs, real_open
 
-fallback_ok = (os.path.normcase(mod_ro._DATA_ROOT)
-               == os.path.normcase(mod_ro._LOCAL_ROOT)
+fallback_ok = (same_path(mod_ro._DATA_ROOT, mod_ro._LOCAL_ROOT)
                and "STALKER Localization Toolkit" in mod_ro._DATA_ROOT)
 check("C1 portable.txt + 只读目录 ⇒ 自动改用 %LOCALAPPDATA%（不崩、不写只读位置）",
       fallback_ok, mod_ro._DATA_ROOT)

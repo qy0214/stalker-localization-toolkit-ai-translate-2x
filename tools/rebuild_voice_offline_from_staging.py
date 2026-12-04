@@ -32,6 +32,7 @@ INJECT_FILES = [
     "products/zh_voice/manifest.json",
     *("core/stalker_voice_core/" + name for name in (
         "pack.py", "project.py", "offline.py", "translate.py", "pipeline.py",
+        "audio.py", "discovery.py",
     )),
 ]
 

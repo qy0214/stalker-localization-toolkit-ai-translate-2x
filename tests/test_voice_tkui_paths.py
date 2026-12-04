@@ -74,7 +74,7 @@ class TkuiGameRootTests(unittest.TestCase):
             mf = str(work / "translated_manifest.json")
             VoiceWorkshopUI.mark_translated(stub, {"manifest_file": mf})
             self.assertEqual(stub.translated_manifest, mf)
-            self.assertEqual(stub.translated_manifest_root, str(work))
+            self.assertEqual(stub.translated_manifest_root, str(work.resolve()))
 
 
 if __name__ == "__main__":

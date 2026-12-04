@@ -176,7 +176,8 @@ class VoiceTTSQualityTests(unittest.TestCase):
         references = json.loads(
             (self.wav / "tts_references.json").read_text(encoding="utf-8")
         )["references"]
-        self.assertEqual(Path(references["wolf"]), self.refs / "wolf.wav")
+        self.assertEqual(Path(references["wolf"]).resolve(),
+                         (self.refs / "wolf.wav").resolve())
 
     def test_auto_reference_scores_confidence_and_two_second_duration(self):
         audio_root = self.root / "audio"
@@ -199,7 +200,8 @@ class VoiceTTSQualityTests(unittest.TestCase):
         references = json.loads(
             (self.wav / "tts_references.json").read_text(encoding="utf-8")
         )["references"]
-        self.assertEqual(Path(references["dialogs/cit_doctor"]), first)
+        self.assertEqual(Path(references["dialogs/cit_doctor"]).resolve(),
+                         first.resolve())
         metadata = self.quality_report()["references"]["dialogs/cit_doctor"]
         self.assertEqual(metadata["source"], "audio_root")
         self.assertGreater(metadata["score"], 0.8)

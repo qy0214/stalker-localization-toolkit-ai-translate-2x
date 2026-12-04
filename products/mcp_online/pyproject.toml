@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "stalker-translate-online"
-version = "0.3.3"
+version = "0.3.4"
 description = "Generic STALKER translation MCP and CLI using OpenAI-compatible providers"
 requires-python = ">=3.11"
 dependencies = []

@@ -207,9 +207,9 @@ class VoiceSetupTests(unittest.TestCase):
         self.assertEqual(job["status"], "done")
         self.assertEqual(len(calls), 2)
         self.assertEqual(os.environ["STALKER_VOICE_TTS_MODEL"],
-                         str(Path(tmp) / "Qwen3-TTS-12Hz-0.6B-Base"))
+                         str((Path(tmp) / "Qwen3-TTS-12Hz-0.6B-Base").resolve()))
         self.assertEqual(os.environ["STALKER_VOICE_ASR_MODEL"],
-                         str(Path(tmp) / "faster-whisper-small"))
+                         str((Path(tmp) / "faster-whisper-small").resolve()))
 
     def test_model_metadata_has_offline_hash_fallback(self):
         with patch("stalker_voice_core.setup._request", side_effect=OSError("blocked")):
@@ -234,7 +234,7 @@ class VoiceSetupTests(unittest.TestCase):
             with patch("stalker_voice_core.setup.sys.executable",
                        str(root / "python/python.exe")), \
                     patch("stalker_voice_core.setup.shutil.which", return_value=""):
-                self.assertEqual(_find_tool("ffmpeg"), str(tool))
+                self.assertEqual(_find_tool("ffmpeg"), str(tool.resolve()))
 
     def test_environment_assessment_lists_missing_items_and_offline_advice(self):
         result = assess_environment(
