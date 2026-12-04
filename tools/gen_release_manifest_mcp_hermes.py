@@ -98,6 +98,34 @@ def entries() -> dict[str, Path]:
     return result
 
 
+CRLF_SUFFIXES = (".cmd", ".bat", ".ps1")
+TEXT_SUFFIXES = (".py", ".md", ".json", ".txt", ".cfg", ".ini") + CRLF_SUFFIXES
+
+
+def is_text_entry(arcname: str) -> bool:
+    """判断打包条目是否为文本；二进制资产（xray_pkg.zip 等）绝不能改写。"""
+    lowered = arcname.lower()
+    if lowered in {"license", "third_party_notices.md", "third_party_notices.txt"}:
+        return True
+    return lowered.endswith(TEXT_SUFFIXES)
+
+
+def entry_bytes(arcname: str, source: Path) -> bytes:
+    """读取条目并归一化行尾，保证不同 checkout 设置下 zip 字节完全一致。
+
+    - 统一先折成 LF，避免 Windows 上 CRLF 与 Linux 上 LF 产生不同包体；
+    - Windows 安装脚本（.cmd/.bat/.ps1）再统一转回 CRLF，避免 cmd 的
+      goto/chcp 在 LF 下出现兼容问题。
+    """
+    data = source.read_bytes()
+    if not is_text_entry(arcname):
+        return data
+    data = data.replace(b"\r\n", b"\n")
+    if arcname.lower().endswith(CRLF_SUFFIXES):
+        data = data.replace(b"\n", b"\r\n")
+    return data
+
+
 def build_zip(out_dir: Path = DIST) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = zip_path(out_dir)
@@ -107,7 +135,7 @@ def build_zip(out_dir: Path = DIST) -> Path:
             info = zipfile.ZipInfo(arcname, date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            archive.writestr(info, source.read_bytes())
+            archive.writestr(info, entry_bytes(arcname, source))
         info = zipfile.ZipInfo("config.json", date_time=ZIP_DATE)
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
@@ -165,7 +193,7 @@ def check(out_dir: Path = DIST) -> int:
         if names != expected_names:
             errors.append("zip 条目集合与源文件不一致")
         for arcname, source in expected.items():
-            if arcname in archive.namelist() and archive.read(arcname) != source.read_bytes():
+            if arcname in archive.namelist() and archive.read(arcname) != entry_bytes(arcname, source):
                 errors.append("zip 内容不一致：%s" % arcname)
         if "config.json" in archive.namelist() \
                 and archive.read("config.json") != default_config_bytes():
