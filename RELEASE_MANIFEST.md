@@ -1,9 +1,9 @@
 # AI 离线翻译插件（2.x）· 发布清单
 
-- 生成时间：`2026-12-03T21:28:30+08:00`
+- 生成时间：`2026-12-04T20:18:41+08:00`
 - 范围：**AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x**
-- Git：`main` @ `6543b4b`（有未提交改动）
-- 已跟踪文件：1761 个，89.17 MB
+- Git：`main` @ `3d040a9`（有未提交改动）
+- 已跟踪文件：1786 个，94.02 MB
 
 ## 1. 版本与交付物
 
@@ -17,9 +17,9 @@
 | 角色 | 路径 | 大小 | SHA-256 | 说明 |
 |---|---|---:|---|---|
 | 插件入口 | `plugins\ai_translate\plugin.py` | 217.35 KB | `25ba3336b1e566cf5a062940ec8ca976d931f3ea5da907a61edd427738a9bf2a` | 2.x 目录插件（api.ui 门面） |
-| 插件分享目录 | `plugins\ai_translate` | 2.87 MB | — | 42 个文件（目录） |
-| 插件发布 zip | `dist\ai_translate_plugin_v2.0.32.zip` | 984.51 KB | `858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99` | 当前发布包 |
-| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.32_install.zip` | 983.85 KB | `29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f` | 给平台插件管理器直接解压用 |
+| 插件分享目录 | `plugins\ai_translate` | 2.86 MB | — | 42 个文件（目录） |
+| 插件发布 zip | `dist\ai_translate_plugin_v2.0.32.zip` | 983.96 KB | `1e4804c9c4a76874479b02a93f577f6a3d9afd148bd6c24a1e7fecd9dd6e9c9b` | 当前发布包 |
+| 平台安装包（顶层 ai_translate/） | `dist\ai_translate_plugin_v2.0.32_install.zip` | 983.31 KB | `979bebc71b3868e5ccfb084dd70bfa36833d9235c9a63098d6b912a475630966` | 给平台插件管理器直接解压用 |
 | 术语库（随包，只读） | `plugins\ai_translate\assets\glossary_builtin.json` | 1.04 MB | `ad3b12caa67541c3509660c946e2eb1fcc43d2d24a05377ab4214319d580bfbb` | 运行时匹配的内置层 |
 | 术语基表（分类） | `plugins\ai_translate\assets\stalker_termbase.json` | 1.05 MB | `71b138ee7a9ba8964e2da15b4666ab4f800710c443469a18eb6a849633ec1a0d` | 导入用 |
 | X-Ray 解析器 | `plugins\ai_translate\assets\xray_pkg.zip` | 9.06 KB | `603b11069eb69aa4148df260e7f14bfb07993044bf04cb70a745ab62923205f2` | 解析 XML/LTX/脚本 |

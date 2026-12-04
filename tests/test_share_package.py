@@ -23,6 +23,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import normalize as eol  # noqa: E402  发布包按归一化行尾构建，比对也必须归一化
 SHARE = (sys.argv[1] if len(sys.argv) > 1 else
          os.path.join(ROOT, "plugins", "ai_translate"))
 WORK = sys.argv[2] if len(sys.argv) > 2 else SHARE
@@ -293,7 +295,8 @@ else:
         diffs = []
         for n in names:
             disk = os.path.join(SHARE, n[len("plugins/ai_translate/"):])
-            if not os.path.isfile(disk) or z.read(n) != open(disk, "rb").read():
+            if not os.path.isfile(disk) or z.read(n) != \
+                    eol.normalize_bytes(n, open(disk, "rb").read()):
                 diffs.append(n)
         check("D1b zip 内容 == 分享目录（逐字节）", not diffs, str(diffs[:4]))
     ver = mod_share.PLUGIN_INFO.get("version", "")
@@ -317,7 +320,8 @@ else:
         diffs = []
         for n in inames:
             disk = os.path.join(SHARE, n[len("ai_translate/"):])
-            if not os.path.isfile(disk) or z.read(n) != open(disk, "rb").read():
+            if not os.path.isfile(disk) or z.read(n) != \
+                    eol.normalize_bytes(n, open(disk, "rb").read()):
                 diffs.append(n)
         check("D3b 平台安装包内容 == 分享目录（逐字节）", not diffs, str(diffs[:4]))
 

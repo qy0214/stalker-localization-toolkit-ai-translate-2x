@@ -11,6 +11,9 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import normalize as _eol  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCT = ROOT / "products/mcp_online"
 ASSETS = ROOT / "assets"
@@ -75,7 +78,7 @@ def build_zip(out_dir: Path = DIST) -> Path:
             info = zipfile.ZipInfo(arcname, date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            archive.writestr(info, source.read_bytes())
+            archive.writestr(info, _eol.read_entry(arcname, source))
     tmp.replace(target)
     return target
 
@@ -87,14 +90,15 @@ def build_manifest(out_dir: Path = DIST) -> dict[str, Any]:
         "transport": "stdio", "provider": "openai_compatible",
         "package": target.name, "package_size": target.stat().st_size,
         "package_sha256": sha256(target),
-        "server_sha256": sha256(PRODUCT / "server.py"),
-        "cli_sha256": sha256(PRODUCT / "cli.py"),
+        "server_sha256": _eol.entry_sha256("server.py", PRODUCT / "server.py"),
+        "cli_sha256": _eol.entry_sha256("cli.py", PRODUCT / "cli.py"),
         "core_sha256": {
             path.relative_to(PRODUCT / "stalker_translate_core").as_posix():
-            sha256(path)
+            _eol.entry_sha256(path.name, path)
             for path in sorted((PRODUCT / "stalker_translate_core").rglob("*.py"))
         },
-        "asset_sha256": {name: sha256(ASSETS / name) for name in ASSET_NAMES},
+        "asset_sha256": {name: _eol.entry_sha256("assets/" + name, ASSETS / name)
+                         for name in ASSET_NAMES},
         "entries": sorted(entries()),
     }
     manifest_path(out_dir).write_text(
@@ -124,18 +128,18 @@ def check(out_dir: Path = DIST) -> int:
         if names != sorted(expected):
             errors.append("zip 条目集合与源文件不一致")
         for arcname, source in expected.items():
-            if arcname in archive.namelist() and archive.read(arcname) != source.read_bytes():
+            if arcname in archive.namelist() and archive.read(arcname) != _eol.read_entry(arcname, source):
                 errors.append("zip 内容不一致：%s" % arcname)
     data = json.loads(manifest.read_text(encoding="utf-8"))
     if data.get("version") != version():
         errors.append("清单版本与 versions.json 不一致")
     if data.get("package_sha256") != sha256(target):
         errors.append("清单包哈希与 zip 不一致")
-    if data.get("asset_sha256") != {name: sha256(ASSETS / name)
+    if data.get("asset_sha256") != {name: _eol.entry_sha256("assets/" + name, ASSETS / name)
                                      for name in ASSET_NAMES}:
         errors.append("清单资产哈希与根 assets/ 不一致")
     expected_core = {
-        path.relative_to(PRODUCT / "stalker_translate_core").as_posix(): sha256(path)
+        path.relative_to(PRODUCT / "stalker_translate_core").as_posix(): _eol.entry_sha256(path.name, path)
         for path in sorted((PRODUCT / "stalker_translate_core").rglob("*.py"))
     }
     if data.get("core_sha256") != expected_core:

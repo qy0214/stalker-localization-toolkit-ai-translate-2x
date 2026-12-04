@@ -11,6 +11,9 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import normalize as _eol  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills/stalker-translate"
 ONLINE = ROOT / "products/mcp_online"
@@ -78,7 +81,7 @@ def build_zip(out_dir: Path = DIST) -> Path:
             info = zipfile.ZipInfo(arcname, date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            archive.writestr(info, source.read_bytes())
+            archive.writestr(info, _eol.read_entry(arcname, source))
     tmp.replace(target)
     return target
 
@@ -89,10 +92,11 @@ def build_manifest(out_dir: Path = DIST) -> dict[str, Any]:
         "product": "skill", "version": version(), "runtime": "mcp_online",
         "core": core_version(), "package": target.name,
         "package_size": target.stat().st_size, "package_sha256": sha256(target),
-        "skill_sha256": sha256(SKILL / "SKILL.md"),
-        "glossary_sha256": sha256(SKILL / "GLOSSARY-CORE.md"),
-        "wrapper_sha256": sha256(SKILL / "scripts/stalker_translate.py"),
-        "asset_sha256": {name: sha256(ASSETS / name) for name in ASSET_NAMES},
+        "skill_sha256": _eol.entry_sha256("SKILL.md", SKILL / "SKILL.md"),
+        "glossary_sha256": _eol.entry_sha256("GLOSSARY-CORE.md", SKILL / "GLOSSARY-CORE.md"),
+        "wrapper_sha256": _eol.entry_sha256("scripts/stalker_translate.py", SKILL / "scripts/stalker_translate.py"),
+        "asset_sha256": {name: _eol.entry_sha256("runtime/assets/" + name, ASSETS / name)
+                         for name in ASSET_NAMES},
         "entries": sorted(entries()),
     }
     manifest_path(out_dir).write_text(
@@ -122,14 +126,14 @@ def check(out_dir: Path = DIST) -> int:
         if names != sorted(expected):
             errors.append("zip 条目集合与源文件不一致")
         for arcname, source in expected.items():
-            if arcname in archive.namelist() and archive.read(arcname) != source.read_bytes():
+            if arcname in archive.namelist() and archive.read(arcname) != _eol.read_entry(arcname, source):
                 errors.append("zip 内容不一致：%s" % arcname)
     data = json.loads(manifest.read_text(encoding="utf-8"))
     if data.get("version") != version():
         errors.append("清单版本与 versions.json 不一致")
     if data.get("package_sha256") != sha256(target):
         errors.append("清单包哈希与 zip 不一致")
-    if data.get("asset_sha256") != {name: sha256(ASSETS / name)
+    if data.get("asset_sha256") != {name: _eol.entry_sha256("runtime/assets/" + name, ASSETS / name)
                                      for name in ASSET_NAMES}:
         errors.append("清单资产哈希与根 assets/ 不一致")
     if errors:

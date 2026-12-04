@@ -126,6 +126,15 @@ def entry_bytes(arcname: str, source: Path) -> bytes:
     return data
 
 
+def entry_sha256(arcname: str, source: Path) -> str:
+    """对归一化后的条目字节求哈希，与 zip 内实际内容严格对应。
+
+    直接用 source.read_bytes() 会把本机 CRLF 与 CI 的 LF 算成不同哈希，
+    导致清单在本地通过、CI 失败。
+    """
+    return hashlib.sha256(entry_bytes(arcname, source)).hexdigest()
+
+
 def build_zip(out_dir: Path = DIST) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     target = zip_path(out_dir)
@@ -153,13 +162,14 @@ def build_manifest(out_dir: Path = DIST) -> dict[str, Any]:
         "package": target.name,
         "package_size": target.stat().st_size,
         "package_sha256": sha256(target),
-        "server_sha256": sha256(PRODUCT / "server.py"),
+        "server_sha256": entry_sha256("server.py", PRODUCT / "server.py"),
         "core_sha256": {
             path.relative_to(PRODUCT / "stalker_translate_core").as_posix():
-            sha256(path)
+            entry_sha256(path.name, path)
             for path in sorted((PRODUCT / "stalker_translate_core").rglob("*.py"))
         },
-        "asset_sha256": {name: sha256(ASSETS / name) for name in ASSET_NAMES},
+        "asset_sha256": {name: entry_sha256("kernel/assets/" + name, ASSETS / name)
+                         for name in ASSET_NAMES},
         "entries": sorted(entries()) + ["config.json"],
         "legacy_pipeline": False,
         "note": "共享 core 提供完整离线翻译作业；不再包含过渡内核。",
@@ -206,15 +216,15 @@ def check(out_dir: Path = DIST) -> int:
         errors.append("清单 core 版本与 versions.json 不一致")
     if data.get("package_sha256") != sha256(target):
         errors.append("清单包哈希与 zip 不一致")
-    if data.get("server_sha256") != sha256(PRODUCT / "server.py"):
+    if data.get("server_sha256") != entry_sha256("server.py", PRODUCT / "server.py"):
         errors.append("清单 server 哈希不一致")
     if data.get("legacy_pipeline") is not False:
         errors.append("清单仍声明包含过渡管线")
-    if data.get("asset_sha256") != {name: sha256(ASSETS / name)
+    if data.get("asset_sha256") != {name: entry_sha256("kernel/assets/" + name, ASSETS / name)
                                      for name in ASSET_NAMES}:
         errors.append("清单资产哈希与根 assets/ 不一致")
     expected_core = {
-        path.relative_to(PRODUCT / "stalker_translate_core").as_posix(): sha256(path)
+        path.relative_to(PRODUCT / "stalker_translate_core").as_posix(): entry_sha256(path.name, path)
         for path in sorted((PRODUCT / "stalker_translate_core").rglob("*.py"))
     }
     if data.get("core_sha256") != expected_core:

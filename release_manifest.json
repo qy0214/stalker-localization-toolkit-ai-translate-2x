@@ -1,32 +1,24 @@
 {
-  "generated_at": "2026-12-03T21:28:30+08:00",
+  "generated_at": "2026-12-04T20:18:41+08:00",
   "workspace": ".",
   "scope": "AI 离线翻译插件（ai_translate）· STALKER Localization Toolkit 2.x",
   "git": {
     "branch": "main",
-    "commit": "6543b4b",
+    "commit": "3d040a9",
     "dirty": true,
     "dirty_files": [
-      "M CHANGELOG.md",
-      " M PROJECT_STATUS.md",
-      " M README.md",
-      " M RELEASE_TRAIN.md",
-      " M audit-reports/THIRD_GEN_AUDIT_20261202.json",
-      " M audit-reports/THIRD_GEN_AUDIT_20261202.md",
-      " M compatibility.json",
-      " M core/stalker_translate_core/formats/pipeline.py",
-      " D dist/ai_translate_plugin_v2.0.31.zip",
-      " D dist/ai_translate_plugin_v2.0.31_install.zip",
-      " M dist/zh_voice_plugin_0.3.7.manifest.json",
-      " M dist/zh_voice_plugin_0.3.7.zip",
-      " M dist/zh_voice_plugin_0.3.7.zip.sha256",
-      " M plugins/ai_translate/plugin.py",
-      " M plugins/ai_translate/stalker_translate_core/formats/pipeline.py",
-      " M products/mcp_hermes/manifest.json",
-      " M products/mcp_hermes/stalker_translate_core/formats/pipeline.py",
-      " M products/mcp_online/manifest.json",
-      " M products/mcp_online/pyproject.toml",
-      " M products/mcp_online/server.json"
+      "M RELEASE_TRAIN.md",
+      " M dist/ai_translate_plugin_v2.0.32.zip",
+      " M dist/ai_translate_plugin_v2.0.32.zip.sha256",
+      " M dist/ai_translate_plugin_v2.0.32_install.zip",
+      " M dist/ai_translate_plugin_v2.0.32_install.zip.sha256",
+      " M dist/stalker-translate-MCP-1.1.14.manifest.json",
+      " M release_train.json",
+      " M tools/gen_release_manifest_1_9x.py",
+      " M tools/gen_release_manifest_mcp_hermes.py",
+      " M tools/gen_release_manifest_mcp_online.py",
+      " M tools/gen_release_manifest_skill.py",
+      "?? tools/normalize.py"
     ]
   },
   "versions": {
@@ -48,7 +40,7 @@
       "role": "插件分享目录",
       "path": "plugins\\ai_translate",
       "exists": true,
-      "size": 3007226,
+      "size": 2998435,
       "sha256": "",
       "note": "42 个文件（目录）"
     },
@@ -56,16 +48,16 @@
       "role": "插件发布 zip",
       "path": "dist\\ai_translate_plugin_v2.0.32.zip",
       "exists": true,
-      "size": 1008136,
-      "sha256": "858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99",
+      "size": 1007580,
+      "sha256": "1e4804c9c4a76874479b02a93f577f6a3d9afd148bd6c24a1e7fecd9dd6e9c9b",
       "note": "当前发布包"
     },
     {
       "role": "平台安装包（顶层 ai_translate/）",
       "path": "dist\\ai_translate_plugin_v2.0.32_install.zip",
       "exists": true,
-      "size": 1007464,
-      "sha256": "29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f",
+      "size": 1006908,
+      "sha256": "979bebc71b3868e5ccfb084dd70bfa36833d9235c9a63098d6b912a475630966",
       "note": "给平台插件管理器直接解压用"
     },
     {
@@ -103,7 +95,7 @@
   ],
   "zip": {
     "path": "dist\\ai_translate_plugin_v2.0.32.zip",
-    "sha256": "858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99",
+    "sha256": "1e4804c9c4a76874479b02a93f577f6a3d9afd148bd6c24a1e7fecd9dd6e9c9b",
     "entries": [
       "plugins/ai_translate/assets/THIRD_PARTY_NOTICES.txt",
       "plugins/ai_translate/assets/glossary_builtin.json",
@@ -343,7 +335,7 @@
     "termbase_meta_total": 21581
   },
   "tracked": {
-    "files": 1761,
-    "bytes": 93504648
+    "files": 1786,
+    "bytes": 98586176
   }
 }

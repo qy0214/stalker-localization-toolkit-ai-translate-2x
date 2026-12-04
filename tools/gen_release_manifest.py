@@ -29,6 +29,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import normalize as _eol  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_MD = ROOT / "RELEASE_MANIFEST.md"
 OUT_JSON = ROOT / "release_manifest.json"
@@ -296,17 +299,37 @@ def json_count_dict(table) -> int:
     return n
 
 
+def dir_entry_size(path: Path) -> tuple[int, int]:
+    """归一化后的目录字节数，跨 CRLF/LF checkout 保持一致。"""
+    total = 0
+    count = 0
+    for base, dirs, files in os.walk(path):
+        dirs[:] = [name for name in dirs if name != "__pycache__"]
+        for name in files:
+            if name.endswith(".pyc"):
+                continue
+            full = Path(base) / name
+            rel = str(full.relative_to(ROOT))
+            try:
+                total += len(_eol.read_entry(rel, full))
+                count += 1
+            except OSError:
+                pass
+    return total, count
+
+
 def artifact(role: str, path: Path, note: str = "") -> dict[str, Any]:
     rel = str(path.relative_to(ROOT))
     if not path.exists():
         return {"role": role, "path": rel, "exists": False,
                 "size": 0, "sha256": "", "note": note or "缺失"}
     if path.is_dir():
-        total, count = dir_size(path)
+        total, count = dir_entry_size(path)
         return {"role": role, "path": rel, "exists": True,
                 "size": total, "sha256": "", "note": "%d 个文件（目录）" % count}
+    data = _eol.read_entry(rel, path)
     return {"role": role, "path": rel, "exists": True,
-            "size": path.stat().st_size, "sha256": sha256(path), "note": note}
+            "size": len(data), "sha256": _eol.sha256_bytes(data), "note": note}
 
 
 def check(name: str, ok: bool | None, detail: str) -> dict[str, Any]:
@@ -329,7 +352,7 @@ def build_zip() -> None:
             info = zipfile.ZipInfo(rel, date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, src.read_bytes())
+            z.writestr(info, _eol.read_entry(rel, src))
     os.replace(tmp, target)
 
     install_target = install_zip_path()
@@ -342,7 +365,7 @@ def build_zip() -> None:
             info = zipfile.ZipInfo(arc, date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, src.read_bytes())
+            z.writestr(info, _eol.read_entry(rel, src))
     os.replace(itmp, install_target)
 
     # 与其余四款产品一致，为两个 2.x 包落独立 .sha256 旁车文件。
@@ -474,7 +497,7 @@ def build_manifest() -> dict[str, Any]:
                     continue
                 disk = ROOT / rel
                 if not disk.is_file() or hashlib.sha256(data).digest() != \
-                        hashlib.sha256(disk.read_bytes()).digest():
+                        hashlib.sha256(_eol.read_entry(rel, disk)).digest():
                     same = False
                     details.append("%s 不同" % rel)
             checks.append(check("zip 内文件 == 工作副本", same,

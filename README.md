@@ -134,7 +134,7 @@ python tools/release.py --tag     # 仅工作区干净时创建本地 tag
 
 | 版本 | 摘要 |
 |---|---|
-| **0.3.11**（2026.12.04） | 一次收口 CI 与存档加载顺序：① 语音 E2E/增量预览测试的 `numpy` 改为与 `soundfile`/`scipy` 一致的可选依赖守卫，缺件时跳过而非整文件 `ModuleNotFoundError`，修复 CI 全量作业；② bandit 门禁改为仅 High（`-lll`），与步骤名「high severity only」一致，70 条 Medium（B310/B314/B102，均属有意设计）不再误阻断；③ **存档枚举改自然序**：`gamedata.db2` 排在 `db10` 前、`sq_patch_2` 排在 `sq_patch_10` 前，修正高编号存档被低编号反向覆盖；④ 补 `staging=True` 组包清理回归，锁死删索引后重新打包不残留旧音频；⑤ 清理 dist 中 0.3.9 与在线 MCP 0.3.3 旧资产；⑥ **Hermes 包行尾归一化**：打包与校验时统一折成 LF、Windows 安装脚本再转 CRLF，修复 CI（CRLF checkout）下 `install-plugin.cmd/.ps1`、`LICENSE` 与 zip 字节不一致导致的 Build check 失败；⑦ **`.pyd` 被误忽略**：`.gitignore` 的 `*.py[cod]` 连带忽略 `.pyd` 原生扩展，Hermes 内置运行时 21 个 `.pyd` 未入库，CI checkout 后打包条目缺失；改为 `*.py[co]` 并补入 21 个运行时扩展。在线包与三组件离线完整包同步升 0.3.11。 |
+| **0.3.11**（2026.12.04） | 一次收口 CI 与存档加载顺序：① 语音 E2E/增量预览测试的 `numpy` 改为与 `soundfile`/`scipy` 一致的可选依赖守卫，缺件时跳过而非整文件 `ModuleNotFoundError`，修复 CI 全量作业；② bandit 门禁改为仅 High（`-lll`），与步骤名「high severity only」一致，70 条 Medium（B310/B314/B102，均属有意设计）不再误阻断；③ **存档枚举改自然序**：`gamedata.db2` 排在 `db10` 前、`sq_patch_2` 排在 `sq_patch_10` 前，修正高编号存档被低编号反向覆盖；④ 补 `staging=True` 组包清理回归，锁死删索引后重新打包不残留旧音频；⑤ 清理 dist 中 0.3.9 与在线 MCP 0.3.3 旧资产；⑥ **全部发布包行尾归一化**：新增 `tools/normalize.py`，2.x/1.9.x/Hermes/在线 MCP/技能生成器打包与校验统一归一化（文本折 LF、Windows 安装脚本转 CRLF、二进制原样），修复 CI（LF checkout）与本机（CRLF）之间 zip 与清单哈希漂移导致的 Build check 失败；⑦ **`.pyd` 被误忽略**：`.gitignore` 的 `*.py[cod]` 连带忽略 `.pyd` 原生扩展，Hermes 内置运行时 21 个 `.pyd` 未入库，CI checkout 后打包条目缺失；改为 `*.py[co]` 并补入 21 个运行时扩展。在线包与三组件离线完整包同步升 0.3.11。 |
 | **0.3.10**（2026.12.04） | CI 门禁与短路径安全边界修复：① 内容指纹用的 SHA-1 统一标注 `usedforsecurity=False`，消除 bandit 高危告警（CI 独立审计作业此前因此长红）；② 多处测试路径断言改为 `resolve()` 归一化比较，修复 Windows 8.3 短路径（CI 的 `RUNNER~1`）下的误报失败。在线包与三组件离线完整包同步升 0.3.10。 |
 | **0.3.9**（2026.12.04） | 两项状态一致性修复：① 项目配置（游戏目录/MOD 来源/参考音等）变更后，已完成阶段不再复用旧产物——按阶段快照的 `config_hash` 比对，失配阶段及其下游级联失效重跑，避免结果与当前配置不一致；② 组包改为**镜像当前 `_index.csv`**：已不在索引中的旧条目从 manifest 移除、对应旧音频一并删除，不再把上次生成的旧语音发布进 MOD。另附 WAV RMS/dBFS 换算回归（16/32-bit、单/双声道已知振幅实测精确，锁死正确口径，防止误判近静音）。 |
 | **0.3.8**（2026.12.03） | 五项并发/统计修复：① `pack.py` 归档与预览 ZIP 的固定 `<target>.part` 改唯一临时文件 + 原子替换 + Windows 锁退避（与 core 1.0.4 同修法）；② 重编码失败只清理本次新建目标，保留上一次成功音频；③ `upsert_items([])` 显式清空该阶段旧条目；④ 选独立加速组件时无条件把 base 根 `bin/cuda` 加入 DLL 搜索目录（CUDA12 转写 DLL 不再漏）；⑤ 翻译 `translated` 只计成功请求（resumed+completed），质量失败单列 `quality_failed_requests`。含修复后的 core 1.0.4；在线包与三组件离线完整包同步升 0.3.8。 |
@@ -451,18 +451,18 @@ gh release create v2.0.32 dist/ai_translate_plugin_v2.0.32_install.zip --title "
 
 - 2.x 插件版本：`ai_translate 2.0.32`　宿主插件 API：`1`
 - 2.x 入口 SHA-256：`25ba3336b1e566cf5a062940ec8ca976d931f3ea5da907a61edd427738a9bf2a`
-- 2.x 发布 zip SHA-256：`858fb4b6017cd47ce6dc4d3375c0a3432384de0b0a197554ab009987eeeb5e99`
-- 2.x 平台安装包 SHA-256：`29939cd02b32eba34cb7b8ec73972b289ce26e403849718004cbf08060692f1f`
+- 2.x 发布 zip SHA-256：`1e4804c9c4a76874479b02a93f577f6a3d9afd148bd6c24a1e7fecd9dd6e9c9b`
+- 2.x 平台安装包 SHA-256：`979bebc71b3868e5ccfb084dd70bfa36833d9235c9a63098d6b912a475630966`
 - 1.9.x 插件版本：`ai_translate 1.9.29`
 - 1.9.x 入口 SHA-256：`d0cc7364dfc9dfd146b9ef412d86779c2011b5079cbfaf8a55ab91eda04a79bd`
-- 1.9.x 发布 zip SHA-256：`146477d75b0714291bf828f61a863ea07ae7f7c948fbc84d762d894282749fbd`
+- 1.9.x 发布 zip SHA-256：`b33c2cfa281c48624b0e37cee7d7a14302c10b061de726e10cadbc14078e0ac9`
 - Hermes MCP 版本：`1.1.14`
-- Hermes MCP server SHA-256：`e2219adeb7b7215e3a275d4c8ff06c9cd71e9399df6fa604beae89f140331dc4`
-- Hermes MCP 发布 zip SHA-256：`bd03dcc0195d60d3e3899f2218a953be29fabcfebc2fd6636302ad78ffd66262`
+- Hermes MCP server SHA-256：`e7935703d1da2e2ee568506fda7630b9ef2635928893242e28971e826b7db523`
+- Hermes MCP 发布 zip SHA-256：`c407181d87c1a4c40ac27cfac47608b567adda1bcfbc4c2f63b95c3a80aa4639`
 - 通用在线 MCP 版本：`0.3.4`
-- 在线 MCP server SHA-256：`70618dfb0d17a924fc9819c6fc9ea9f57a17a47849b5aadcb3e4ea785593d595`
-- 在线 CLI SHA-256：`c418f553c21109a48a6713e4c8d2ab6732e936b152b68b62a5ecea3395e64859`
-- 在线 MCP/CLI 发布 zip SHA-256：`5d78bfea2c43cf6a0c9cd533ef15c9435ffe6e6fb55d91d79d58f4f97306c4f5`
+- 在线 MCP server SHA-256：`7231f74c7ce8db8ba2716f2b47d4de4e2507f3c5f0f29e7227c367c8d2ee3756`
+- 在线 CLI SHA-256：`b5d47a4b8f872a3faee2c65f7636ed4e6e92736bb61806e24f586e7768687f66`
+- 在线 MCP/CLI 发布 zip SHA-256：`4a1aeafcc65073c6481d4732a8b61f0c6ba2b3d7ea7a02b69bea589c537a3014`
 - 在线翻译技能版本：`0.3.3`
 - 中文语音工坊版本：`0.3.11`，**active**（已接入发布列车 suite-v1.0.0）
 - 在线语音插件包 SHA-256：`f193c4f9a66bc4b4bb6fd4623dd1060dd17b8523f906c275e2aa4a816a5d31ac`
@@ -470,7 +470,7 @@ gh release create v2.0.32 dist/ai_translate_plugin_v2.0.32_install.zip --title "
 - 技能说明 SHA-256：`68c4d257d943a6c6ed40b1aa0c6fda72cb6bf8e9da26372d2ae4277c165ad27e`
 - 技能核心定译表 SHA-256：`9329c9c5551496d32709956f0b18bd9889f56ad0095236a3c212a180a274dd17`
 - 技能包装脚本 SHA-256：`25eb5522ac29a86ce2bbef9bef30409d49a3a7f479707811ca006984452e807e`
-- 技能发布 zip SHA-256：`11b65c0ada60053ce557cec46792fb779fc6f6eea4421d80df22a8a1bd52c918`
+- 技能发布 zip SHA-256：`dc60c5b91f9fc4d8ab40572dcb0dbe7f9c48554997968ac8be691159344c0722`
 - 术语规模：两张 JSON 各 **21581** 条、13 个分类、条目数一致；canon 4169 /
   names 4341 / reference 13053 / technical 18。使用审计与回滚备份见
   [`TERMBASE_COMPACTION_20261126.json`](audit-reports/TERMBASE_COMPACTION_20261126.json)。
