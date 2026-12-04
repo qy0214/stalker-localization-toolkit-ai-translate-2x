@@ -22,7 +22,7 @@
   2. **bandit 阈值与步骤名不符**：步骤名是「high severity only」，命令却是 `-ll`（MEDIUM 起阻断），70 条 Medium（B310/B314/B102，均为有意设计）把独立审计作业长期打红；现改为 `-lll`（HIGH），实测全仓 High=0。（`-llll` 会触发 bandit `IndexError`，不可用。）
   3. **存档自然序**：`detect.list_archives` 原为字典序，`gamedata.db10` 会排在 `db2` 前、`sq_patch_10` 排在 `sq_patch_2` 前，高编号补丁可能被低编号反向覆盖；现按数字段整数比较，发现流程与离线包同步生效。
   4. **staging 组包清理回归**：补充 `staging=True` 的「删索引后重新组包」测试，覆盖审计第 3 条的暂存路径（此前只有 `staging=False`）。
-  5. 清理 `dist/` 中 0.3.9 与在线 MCP 0.3.3 旧资产。\n- **Hermes MCP 1.1.14 打包确定性**：生成器此前直接读工作区字节，CI 的 CRLF checkout 下 `install-plugin.cmd/.ps1`、`LICENSE` 与已提交 zip（LF）不一致，`build.py --check` 长红；现打包与校验共用行尾归一化（文本折 LF、Windows 安装脚本转 CRLF），跨 checkout 字节一致。版本号不变，资产已重建。
+  5. 清理 `dist/` 中 0.3.9 与在线 MCP 0.3.3 旧资产。\n- **Hermes MCP 1.1.14 打包确定性**：生成器此前直接读工作区字节，CI 的 CRLF checkout 下 `install-plugin.cmd/.ps1`、`LICENSE` 与已提交 zip（LF）不一致，`build.py --check` 长红；现打包与校验共用行尾归一化（文本折 LF、Windows 安装脚本转 CRLF），跨 checkout 字节一致。另修复 `.gitignore` 的 `*.py[cod]` 误伤 `.pyd`：Hermes 内置运行时 21 个原生扩展从未入库，CI checkout 后打包条目缺失；改为 `*.py[co]` 并补入这些扩展。版本号不变，资产已重建。
 - **技能包 0.3.3 重建**：已提交 zip 与仓库内 runtime 出现内容漂移（`runtime/pyproject.toml`、`runtime/stalker_translate_online/app.py`、`security.py` 三项不一致），本次按当前 runtime 重建并更新哈希；版本号不变。
 - **在线 MCP/CLI 0.3.4——短路径安全边界修复**：`output_path` 用已 `resolve()` 的输出路径与**未** `resolve()` 的输入目录比较，在 Windows 8.3 短路径（如 CI 的 `C:\Users\RUNNER~1\...`）下二者字符串不同，导致「输出目录不能等于输入目录或成为其祖先」这条防护**静默失效**。现将输入目录一并 resolve 后再比较。
 - **中文语音工坊 0.3.10**——CI 门禁清零：内容指纹用途的 SHA-1 统一标注 `usedforsecurity=False`（消除 bandit B324 高危告警）；9 处测试路径断言改为 `resolve()` 归一化比较，修复 CI 短路径（`RUNNER~1`）下的误报失败。

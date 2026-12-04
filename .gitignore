@@ -1,6 +1,8 @@
 # Python
 __pycache__/
-*.py[cod]
+# 仅忽略字节码 .pyc/.pyo；不要用 *.py[cod]——它会误伤 Python 原生扩展 .pyd，
+# 导致 Hermes MCP 内置运行时的扩展模块无法入库、CI checkout 后打包条目缺失。
+*.py[co]
 *.egg-info/
 .venv/
 venv/
