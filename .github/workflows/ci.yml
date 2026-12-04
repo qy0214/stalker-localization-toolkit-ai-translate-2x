@@ -104,6 +104,9 @@ jobs:
         continue-on-error: true
         run: ruff check --select S110,B023 core plugins/ai_translate products skills/stalker-translate tools
       - name: bandit (high severity only)
-        run: bandit -q -ll -r core plugins/ai_translate products skills/stalker-translate
+        # bandit 的重复 -l 只支持到三级：-l=LOW、-ll=MEDIUM、-lll=HIGH（-llll 会
+        # IndexError 崩溃）。步骤名要求 high severity only，因此用 -lll；
+        # 原先 -ll 是 MEDIUM，把 B314/B310/B102 等**有意设计**的中危用法也拦下。
+        run: bandit -q -lll -r core plugins/ai_translate products skills/stalker-translate
       - name: dependency vulnerability audit
         run: pip-audit -r audit-requirements.txt

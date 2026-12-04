@@ -19,7 +19,10 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # 任意设备门禁：缺 numpy 时跳过 E2E，不阻断其余测试
+    np = None
 
 try:
     import soundfile as sf
@@ -32,7 +35,8 @@ except ImportError:
     scipy = None
 
 _NEED_AUDIO_DEPS = unittest.skipIf(
-    sf is None or scipy is None, "需要 soundfile + scipy（语音 E2E 专用依赖）")
+    np is None or sf is None or scipy is None,
+    "需要 numpy + soundfile + scipy（语音 E2E 专用依赖）")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "core"))

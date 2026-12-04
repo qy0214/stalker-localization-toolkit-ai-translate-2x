@@ -1,7 +1,7 @@
 {
   "id": "zh_voice",
   "name": "STALKER 中文语音工坊",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "status": "active",
   "entry": "plugins/zh_voice/plugin.py",
   "web_entry": "core/stalker_voice_core/webui.py",
@@ -9,8 +9,8 @@
   "host_api": 1,
   "core": "1.0.4",
   "asset_source": null,
-  "package": "dist/zh_voice_plugin_0.3.10.zip",
-  "release_manifest": "dist/zh_voice_plugin_0.3.10.manifest.json",
+  "package": "dist/zh_voice_plugin_0.3.11.zip",
+  "release_manifest": "dist/zh_voice_plugin_0.3.11.manifest.json",
   "source_snapshot": "canonical core/stalker_voice_core + core/stalker_translate_core + plugins/zh_voice",
   "capabilities": [
     "轻量在线插件：完整共享 core 与下载器，不内置 runtime、模型或二进制工具链",
@@ -36,5 +36,5 @@
     "第二个不同结构 MOD 全流程金标",
     "Vulkan 真实硬件推理矩阵验收"
   ],
-  "release_note": "0.3.10 修复 CI 门禁与短路径安全边界：① 在线 MCP 的 output_path 用已解析路径与未解析的输入目录比较，在 Windows 8.3 短路径（CI 的 RUNNER~1）下『输出目录等于输入目录』的防护被静默绕过——现将输入目录一并 resolve 后比较；② 内容指纹用的 SHA-1 统一标注 usedforsecurity=False，消除 bandit 高危告警；③ 多处测试路径断言改为 resolve 归一化比较，修复 CI 短路径下的误报失败。0.3.9 修复配置变更不触发重跑与组包旧内容残留：项目配置变更后按阶段快照 config_hash 比对并级联失效下游；组包改为镜像当前 _index.csv，移除已删条目并清理对应旧音频。"
+  "release_note": "0.3.11 收口 CI 与存档加载顺序：① 语音 E2E/预览测试的 numpy 改为与 soundfile/scipy 一致的可选依赖守卫，缺 numpy 时跳过而非整文件崩溃，修复 CI 全量作业 ModuleNotFoundError；② bandit 门禁改为仅 High（-lll），与步骤名『high severity only』一致，Medium 的 B310/B314/B102 属有意设计不再误阻断；③ 存档枚举改自然序，db2 排在 db10 前、sq_patch_2 排在 sq_patch_10 前，修正高编号存档被低编号覆盖的加载顺序；④ 补 staging=True 组包清理回归，锁死删索引后重新打包不残留旧音频；⑤ 清理 dist 中 0.3.9 与在线 MCP 0.3.3 旧资产。0.3.10 修复 CI 门禁与短路径安全边界：在线 MCP 输出目录与输入目录比较前统一 resolve；SHA-1 标注 usedforsecurity=False；测试路径断言归一化。0.3.9 修复配置变更不触发重跑与组包旧内容残留。"
 }

@@ -96,6 +96,23 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(ordered, [str(first_archive), str(second_archive)])
             self.assertEqual(len(result.assets), 2)
 
+    def test_archive_enumerator_uses_natural_numeric_order(self):
+        """db2 必须排在 db10 前；同目录多存档按数字后缀递增加载。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("gamedata.db10", "gamedata.db2", "gamedata.db1",
+                         "gamedata.db0",
+                         "bin/resources.sq_patch_10",
+                         "bin/resources.sq_patch_2"):
+                put(root / name, b"db")
+            ordered = detect.list_archives(root, recursive=True)
+            self.assertEqual(ordered, [
+                "gamedata.db0", "gamedata.db1", "gamedata.db2",
+                "gamedata.db10",
+                os.path.join("bin", "resources.sq_patch_2"),
+                os.path.join("bin", "resources.sq_patch_10"),
+            ])
+
     def test_priority_wins_even_when_sources_are_out_of_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

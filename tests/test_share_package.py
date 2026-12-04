@@ -57,6 +57,17 @@ def same_path(left, right):
         os.path.normcase(os.path.realpath(str(right)))
 
 
+def under_dir(path, directory):
+    """判断 path 是否位于 directory 之内（含短路径形式差异）。
+
+    只读目录模拟依赖前缀判断：Windows 8.3 短路径（CI 的 RUNNER~1）与长路径
+    指向同一目录但字符串不同，必须先 realpath 归一化，否则模拟失效。
+    """
+    target = os.path.normcase(os.path.realpath(str(path)))
+    root = os.path.normcase(os.path.realpath(str(directory)))
+    return target == root or target.startswith(root.rstrip("\\/") + os.sep)
+
+
 def load(path, name="ait"):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
@@ -226,13 +237,13 @@ assets = os.path.join(ro_dir, "assets")
 
 
 def fake_makedirs(path, *a, **k):
-    if os.path.normcase(str(path)).startswith(os.path.normcase(assets)):
+    if under_dir(path, assets):
         raise PermissionError("模拟只读目录")
     return real_makedirs(path, *a, **k)
 
 
 def fake_open(file, *a, **k):
-    if os.path.normcase(str(file)).startswith(os.path.normcase(assets)):
+    if under_dir(file, assets):
         mode = a[0] if a else k.get("mode", "r")
         if any(c in str(mode) for c in "wax+"):
             raise PermissionError("模拟只读目录")

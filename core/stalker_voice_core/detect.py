@@ -14,6 +14,19 @@
 import os
 import re
 
+
+def _natural_key(text):
+    """自然序键：``db2`` 必须排在 ``db10`` 前，``sq_patch_2`` 同理。
+
+    X-Ray 按数字后缀递增加载存档；直接字典序会把 ``db10`` 排到 ``db2``
+    前，把高编号补丁覆盖到低编号之上。分段后数字段按整数比较、文本段按
+    小写比较，保证任意长度编号都正确。
+    """
+    parts = re.split(r"(\d+)", str(text))
+    return tuple(int(part) if part.isdigit() else part.casefold()
+                 for part in parts)
+
+
 # X-Ray 系引擎的 EXE 命名没有固定形式：原版有 XR_3DA.exe（SoC）、
 # xrEngine.exe（CS/CoP），社区 fork 有 xrEngine_patched.exe、各 MOD 自定义 exe，
 # Anomaly/xray-monolith、OGSR、OpenXRay、IX-Ray 又各有自己的构建名。
@@ -248,7 +261,7 @@ def list_archives(root, recursive=False, max_depth=4):
                 if name.lower() not in excluded
                 and not os.path.islink(os.path.join(dirpath, name))
                 and depth < max_depth)
-            for fn in sorted(filenames):
+            for fn in sorted(filenames, key=_natural_key):
                 full = os.path.join(dirpath, fn)
                 if not os.path.islink(full) and is_archive_path(fn):
                     found.append(os.path.relpath(full, root))
@@ -257,7 +270,7 @@ def list_archives(root, recursive=False, max_depth=4):
             base = os.path.join(root, sub) if sub else root
             if not os.path.isdir(base):
                 continue
-            for fn in sorted(os.listdir(base)):
+            for fn in sorted(os.listdir(base), key=_natural_key):
                 full = os.path.join(base, fn)
                 if not os.path.islink(full) and is_archive_path(fn):
                     found.append(os.path.normpath(os.path.join(sub, fn))

@@ -276,6 +276,37 @@ class VoicePackTests(unittest.TestCase):
         validation = validate_voice_mod(mod_root)
         self.assertEqual(validation["critical"], 0, validation)
 
+    def test_repack_drops_entries_removed_from_index_with_staging(self):
+        """staging=True 同样镜像当前索引：暂存复制旧包后仍清理已删条目。"""
+        calls = []
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=self._runner(calls)):
+            first = pack_voice_mod(str(self.wav), str(self.game), "STAGED",
+                                   ffmpeg="ffmpeg", ffprobe="ffprobe",
+                                   staging=True)
+        self.assertEqual(first["generated"], 2)
+        mod_root = self.game / "MODS" / "ZH_Voice_STAGED"
+        removed = mod_root / "gamedata/sounds/characters_voice/freedom/sidorovich/task.ogg"
+        self.assertTrue(removed.is_file())
+        self.assertFalse(mod_root.with_name("." + mod_root.name + ".staging").exists())
+
+        index_path = self.wav / "_index.csv"
+        kept = [line for line in index_path.read_text(encoding="utf-8").splitlines()
+                if "b.wav" not in line]
+        index_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+        calls.clear()
+        with patch("stalker_voice_core.pack.subprocess.run", side_effect=self._runner(calls)):
+            second = pack_voice_mod(str(self.wav), str(self.game), "STAGED",
+                                    ffmpeg="ffmpeg", ffprobe="ffprobe",
+                                    staging=True)
+        self.assertEqual(second["generated"], 1)
+        manifest = load_manifest(str(mod_root / "voice_manifest.json"))
+        sounds = {entry["sound"] for entry in manifest["entries"]}
+        self.assertNotIn("characters_voice/freedom/sidorovich/task.ogg", sounds)
+        self.assertFalse(removed.exists(), "staging 路径也必须清理旧音频")
+        validation = validate_voice_mod(mod_root)
+        self.assertEqual(validation["critical"], 0, validation)
+
     def test_atomic_zip_write_concurrent_writers_do_not_race(self):
         """多个 worker 同时打包同一目标：唯一临时文件 + 原子替换，不留 .part。"""
         from concurrent.futures import ThreadPoolExecutor

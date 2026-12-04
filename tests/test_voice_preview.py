@@ -28,14 +28,18 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "core"))
 
-import numpy as np  # noqa: E402
+try:
+    import numpy as np  # noqa: E402
+except ImportError:  # 任意设备门禁：缺 numpy 时让用例跳过，而非整文件崩溃
+    np = None
 
 try:
     import soundfile as sf  # noqa: E402
 except ImportError:  # 任意设备门禁：缺可选音频依赖时让用例跳过，而非整文件崩溃
     sf = None
 
-_NEED_SOUNDFILE = unittest.skipIf(sf is None, "需要 soundfile（可选音频依赖）")
+_NEED_SOUNDFILE = unittest.skipIf(
+    np is None or sf is None, "需要 numpy + soundfile（可选音频依赖）")
 
 from stalker_voice_core.pack import (  # noqa: E402
     archive_voice_mod,

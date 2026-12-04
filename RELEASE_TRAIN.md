@@ -1,7 +1,7 @@
 # STALKER AI Translate Suite 发布列车
 
-- Release train：`2026.12.03`
-- Git tag：`suite-v2026.12.03`
+- Release train：`1.0.0`
+- Git tag：`suite-v1.0.0`
 - 共享 core：`1.0.4`
 
 ## 产品与资产
@@ -16,10 +16,10 @@
 | mcp_hermes | 1.1.14 | `dist/stalker-translate-MCP-1.1.14.manifest.json` | 7166 | `6f401846d78020768656bb6d34ebc85b805cbfa22ea519e441a9d4f1a0d9dd58` |
 | mcp_online | 0.3.4 | `dist/stalker-translate-online-MCP-0.3.4.zip` | 1000264 | `5d78bfea2c43cf6a0c9cd533ef15c9435ffe6e6fb55d91d79d58f4f97306c4f5` |
 | mcp_online | 0.3.4 | `dist/stalker-translate-online-MCP-0.3.4.manifest.json` | 6679 | `9aa52ef47abbf72844770f6ffdde065133494f7a5d3566fcdaf262d4d264c9ed` |
-| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014351 | `137f01abe1c4373677c4b9c8d69a1f60e7b9df1f43e20f4feaf1d698e86c4887` |
-| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `cab3cae07f57102fde8fb8b5efbc436a1ad99de5f8074c4dd6c1c46f690bb57f` |
-| zh_voice | 0.3.10 | `dist/zh_voice_plugin_0.3.10.zip` | 1256600 | `ae9d16071124b9cd2740b08cc63660bab53ca526e4eaf2eec4477230ddce33aa` |
-| zh_voice | 0.3.10 | `dist/zh_voice_plugin_0.3.10.manifest.json` | 468 | `8f0efe6f850d403ecffd0ac544bacfe55e1ad999bad3376770ecad81b2057487` |
+| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.zip` | 1014573 | `11b65c0ada60053ce557cec46792fb779fc6f6eea4421d80df22a8a1bd52c918` |
+| skill | 0.3.3 | `dist/stalker-translate-skill-0.3.3.manifest.json` | 4018 | `948c5e23dc25eae56f5fcd6c22f9c1b7ce546e45f50abdd4c147acb3e480e47e` |
+| zh_voice | 0.3.11 | `dist/zh_voice_plugin_0.3.11.zip` | 1257015 | `f193c4f9a66bc4b4bb6fd4623dd1060dd17b8523f906c275e2aa4a816a5d31ac` |
+| zh_voice | 0.3.11 | `dist/zh_voice_plugin_0.3.11.manifest.json` | 468 | `a01362e47acbd94ffadf296f5d41ed15310ae6f92268a2e3a6c2fe489a18de4d` |
 
 ## 兼容矩阵
 
@@ -32,7 +32,7 @@
 | mcp_online | 0.3.4 |
 | skill | 0.3.3 |
 | core | 1.0.4 |
-| zh_voice | 0.3.10 |
+| zh_voice | 0.3.11 |
 | Python core | >=3.11 |
 | Python plugin_2x | host-managed |
 | Python plugin_1_9x | host-managed |
